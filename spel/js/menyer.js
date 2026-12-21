@@ -214,7 +214,8 @@ const TYPER = {
     if(flik === 'kop'){
       const ordning = F.startpaketAktivt() ? ['startpaket', ...KOPORDNING.filter((k) => k !== 'startpaket')] : KOPORDNING;   // K24: erbjudandet överst
       for(const k of ordning){ const d = KOP[k], ager = d.once && s.kop[k];
-        rader.push(R(84, (x, y, w) => { C.g.fillStyle = m.markera === k ? 'rgba(242,184,75,0.3)' : 'rgba(95,143,126,0.10)'; C.g.fillRect(x, y + 2, w, 80);
+        const rh = Math.max(84, (d.marke ? 68 : 50) + radbryt(L(d.text), C.W - 36 - 160, 12).length * 15 - 2);   // raden växer med texten (inget rinner in i nästa)
+        rader.push(R(rh, (x, y, w) => { C.g.fillStyle = m.markera === k ? 'rgba(242,184,75,0.3)' : 'rgba(95,143,126,0.10)'; C.g.fillRect(x, y + 2, w, rh - 4);
           ikon('kop_' + k, x + 6, y + 10); text(L(d.namn), x + 48, y + 28, { storlek: 17, max: w - 160 });
           if(d.marke) { const mt = L(d.marke), mw = bredd(mt, 12) + 12; C.g.fillStyle = FARG.rod; C.g.fillRect(x + 48, y + 34, mw, 18); text(mt, x + 54, y + 48, { storlek: 12, farg: FARG.ljus }); }
           stycke(L(d.text), x + 48, y + (d.marke ? 68 : 50), w - 160, { storlek: 12, farg: FARG.gra, rad: 15 });
