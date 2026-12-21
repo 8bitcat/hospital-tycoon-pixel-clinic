@@ -66,3 +66,8 @@ Provkört i Playwright vid 390×844 (sv, en) och 430×932 (de), som ny spelare, 
   musiken och de riktiga ljuden släpps som självuppdatering efter 1.0 (`node tools/slapp.mjs 1.0.1 "…"`; capgo tar
   med hela webbmappen och därmed `audio/`). Vakten för job-000356 skriver var 5:e minut i tools/ljud/ut/vakt.log.
 - **Inget mer delas med Hotel** (likhet 27 %, nära gränsen på 30 %).
+
+## 21 dec, 21:40 – ljudet klart
+- job-000356 är klar: 3 låtar och 13 effekter (2eb7160). Nysljudet blev 0,13 s, och urvalet underkände det. Det är borttaget ur
+  manifestet, så nysningen spelar syntljudet (ljud.js) tills ett nytt nysljud görs. Ljuden går ut som självuppdatering
+  1.0.1 när 1.0 är READY_FOR_SALE (HANDOVER.md).
