@@ -37,7 +37,7 @@ const RUBRIK = {
 async function byggSjukhus(pg) {
   await pg.evaluate(async () => {
     const v = await import('./js/varld.js'), d = await import('./js/data.js'), SP = window.SPEL, S = SP.S();
-    S.guide = { steg: 7, klar: true }; S.introKlar = true; S.startpaket.visad = 1; S.sessioner = 30;
+    S.guide = { steg: 7, klar: true }; SP.T.guideSpawnStopp = false; SP.T.guideVantaLakare = false; SP.T.guide5 = false; S.introKlar = true; S.startpaket.visad = 1; S.sessioner = 30;
     for (let i = 0; i < 4; i++) { S.mynt = 1e7; SP.nastaNiva(true); SP.C.modal = null; }
     for (const typ of ['unders', 'apotek', 'wc', 'labb', 'rontgen', 'gips', 'tand', 'cafe', 'barn', 'vardsal']) { v.bygg(S); const pl = v.platsForRum(S, typ, 1); if (pl) v.nyttRum(S, typ, pl.x, pl.y, 1); }
     v.bygg(S);
@@ -45,7 +45,7 @@ async function byggSjukhus(pg) {
     for (const r of S.rum) { const R = d.RUM[r.typ];
       for (const sak of R.saker) for (let k = 0; k < (R.station.includes(sak) ? 3 : 1); k++) { const p = v.platsForSak(S, r, sak); if (!p) break; S.saker.push({ id: S.nid++, sak, rum: r.id, x: p.x, y: p.y, tier: 1 + (k % 2) }); v.bygg(S); } }
     for (const r of S.rum) { const roll = d.RUM[r.typ].roll; if (roll && !v.personalI(S, r)) v.anstall(S, roll); }
-    v.bygg(S); v.placeraPersonal(S); SP.centrera(); S.mynt = 48250; S.dia = 185; S.hjartan = Array(30).fill(96);
+    v.bygg(S); v.placeraPersonal(S); for (const e of SP.T.pers.values()) e.sover = false; SP.centrera(); S.mynt = 48250; S.dia = 185; S.hjartan = Array(30).fill(96);
     for (const k of Object.keys(d.SJUK).slice(0, 17)) S.bok[k] = 1 + (k.length % 5);
     S.gava.senast = ''; S.turboTill = Date.now() + 15 * 60e3; SP.spara();
   });
