@@ -1,0 +1,23 @@
+{
+  "music": {
+    "spel1": "music/spel1.m4a",
+    "spel2": "music/spel2.m4a",
+    "spel3": "music/spel3.m4a"
+  },
+  "sfx": {
+    "klick": "sfx/klick.m4a",
+    "oppna": "sfx/oppna.m4a",
+    "stang": "sfx/stang.m4a",
+    "nej": "sfx/nej.m4a",
+    "pling": "sfx/pling.m4a",
+    "hjarta": "sfx/hjarta.m4a",
+    "nys": "sfx/nys.m4a",
+    "ambulans": "sfx/ambulans.m4a",
+    "torka": "sfx/torka.m4a",
+    "bygg": "sfx/bygg.m4a",
+    "mynt": "sfx/mynt.m4a",
+    "kop": "sfx/kop.m4a",
+    "gava": "sfx/gava.m4a",
+    "niva": "sfx/niva.m4a"
+  }
+}
