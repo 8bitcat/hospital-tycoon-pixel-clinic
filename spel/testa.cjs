@@ -31,7 +31,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
 
   // ---- guiden som ny spelare: tryck alltid på det guiden pekar på (window.SPEL.guideMal()) ----
   await p.waitForTimeout(1000); await bild('guide-0-valkommen');
-  await p.mouse.click(195, 300); console.log('tryck utanför under guiden:', (await S()).steg === 0 ? 'ignorerat ✓' : 'FEL');
+  const steg0 = (await S()).steg; await p.mouse.click(195, 300); await p.waitForTimeout(300); console.log('tryck utanför under guiden:', (await S()).steg === steg0 && steg0 <= 1 ? 'ignorerat ✓' : 'FEL (steg ' + steg0 + ')');
   const gm = () => p.evaluate(() => window.SPEL.guideMal());
   let senast = '', varv = 0; const T0 = Date.now();
   while(varv++ < 60){

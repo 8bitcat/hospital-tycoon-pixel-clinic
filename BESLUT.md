@@ -56,3 +56,13 @@ Provkört i Playwright vid 390×844 (sv, en) och 430×932 (de), som ny spelare, 
 - **K25** Prickar på Gåva, Uppdrag, Personal och Butik. **K26** Notisfrågan är en egen ruta efter guiden («Spelet kan
   säga till när väntrummet är fullt …»). **K27** Varje App Store-bild har en rubrik, och bild 1 visar sjukhuset med
   patienter.
+
+## 21 dec, 20:30 – efter App Store-lägets granskning
+- **Guiden har 6 steg** (regeln: 3–6). Välkomsttexten står nu i receptionssteget i stället för i ett eget steg med Nästa.
+  Inga nya texter behövdes, eftersom båda texterna redan var översatta. testa.cjs ger «inga fel».
+- **Språken stämmer:** spelet har 15 språk (en och sv i koden plus 13 språkfiler), samma 15 som i ASC.
+- **Ljudet väntar inte på bygget** (App Store-läget). 1.0 byggs när ASC svarar igen. Är ljudkedjan job-000356 inte klar då,
+  har 1.0 spelets syntljud (ljud.js spelar ett litet syntljud för varje fil som saknas, så spelet är aldrig tyst), och
+  musiken och de riktiga ljuden släpps som självuppdatering efter 1.0 (`node tools/slapp.mjs 1.0.1 "…"`; capgo tar
+  med hela webbmappen och därmed `audio/`). Vakten för job-000356 skriver var 5:e minut i tools/ljud/ut/vakt.log.
+- **Inget mer delas med Hotel** (likhet 27 %, nära gränsen på 30 %).

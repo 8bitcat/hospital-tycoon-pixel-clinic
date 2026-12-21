@@ -225,13 +225,15 @@ function guideRumTyp(){ if(!S.rum.some((r) => r.typ === 'apotek')) return 'apote
 function guideMal(){
   if(S.guide.klar) return null;
   const n = S.guide.steg;
-  if(n === GS.VALKOMMEN) return { text: L(['Welcome to {0}! You have taken over the little clinic on the corner. Grow it through 10 levels into the town hospital.', 'Välkommen till {0}! Du har tagit över den lilla mottagningen på hörnet. Bygg upp den genom 10 nivåer till stadens sjukhus.'], L(['Ljungby Harbour', 'Ljungby Hamn'])), nasta: true };
+  // Välkomsten står i receptionssteget, så guiden har 6 steg (appstore.md: 3–6)
+  const valk = () => L(['Welcome to {0}! You have taken over the little clinic on the corner. Grow it through 10 levels into the town hospital.', 'Välkommen till {0}! Du har tagit över den lilla mottagningen på hörnet. Bygg upp den genom 10 nivåer till stadens sjukhus.'], L(['Ljungby Harbour', 'Ljungby Hamn'])) + ' ';
+  if(n === GS.VALKOMMEN){ guideSteg(GS.RECEPTION); return guideMal(); }
   if(n === GS.RECEPTION){
     const p = T.pat.find((p) => p.guide);
-    if(!p || p.lage !== 'beh') return { text: L(['A sneezing patient is coming in…', 'En nysande patient kliver in…']), vanta: true };
+    if(!p || p.lage !== 'beh') return { text: valk() + L(['A sneezing patient is coming in…', 'En nysande patient kliver in…']), vanta: true };
     const rec = S.rum.find((r) => r.typ === 'reception'), pr = personalI(S, rec);
     if(!T.pers.get(pr.id)?.sover){ guideSteg(GS.LAKARE); return guideMal(); }
-    return { id: new RegExp('^pers' + pr.id + '$'), text: L(['{0} the receptionist has dozed off. Tap her to wake her up!', 'Receptionisten {0} har slumrat till. Tryck på henne så vaknar hon!'], pr.namn) };
+    return { id: new RegExp('^pers' + pr.id + '$'), text: valk() + L(['{0} the receptionist has dozed off. Tap her to wake her up!', 'Receptionisten {0} har slumrat till. Tryck på henne så vaknar hon!'], pr.namn) };
   }
   if(n === GS.LAKARE){
     if(T.guideBotad){ T.guideBotad = false; toast(L(['Cured! The patient paid and left a heart.', 'Frisk! Patienten betalade och lämnade ett hjärta.']), 'hjarta'); guideSteg(GS.STOL); return guideMal(); }
