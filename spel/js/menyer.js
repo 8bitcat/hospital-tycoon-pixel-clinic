@@ -38,7 +38,7 @@ function ark(titel, ikonNamn, rader, o = {}){
   panel(6, top, Math.round((W - 12) / 2) * 2, Math.round(h / 2) * 2, 'papper');
   kn('ark', 6, top, W - 12, h, () => {});
   ikon(ikonNamn, 18, top + 8); text(titel, 56, top + 32, { storlek: 20, max: W - 130 });
-  rundKnapp('stang', W - 58, top + 6, 40, 'vit', 'stang', '', () => stang());
+  rundKnapp('stang', W - 60, top + 4, 44, 'vit', 'stang', '', () => stang());
   let y0 = top + 56;
   if(o.flikar){ const fw = Math.floor((W - 36) / o.flikar.length);
     o.flikar.forEach(([id, namn], i) => { const akt = (m.flik || o.flikar[0][0]) === id; bild(G.flik(Math.round(fw / 2) - 1, 18, akt), 18 + i * fw, y0); text(namn, 18 + i * fw + fw / 2, y0 + 24, { just: 'center', storlek: 14, farg: akt ? FARG.text : FARG.gra, max: fw - 8 });
@@ -54,6 +54,12 @@ function ark(titel, ikonNamn, rader, o = {}){
   const kn0 = C.KN.length;
   for(const r of rader){ if(y + r.h > y0 - 4 && y < y0 + regH + 4) r.rita(18, y, W - 36); y += r.h; }
   g.restore();
+  // K6: en lista som fortsätter under kanten tonas ut i tre band och säger hur många rader som är kvar
+  if(m.skMax > 0 && m.sk < m.skMax - 4){ const yb = y0 + regH; let kvar = 0, yy = y0 - m.sk; for(const r of rader){ if(yy + r.h / 2 > yb) kvar++; yy += r.h; }
+    for(let i = 0; i < 3; i++){ g.fillStyle = `rgba(255,248,236,${0.35 + i * 0.3})`; g.fillRect(8, yb - 36 + i * 12, W - 16, 12); }
+    if(kvar > 0){ const t = L(['{0} more', '{0} till'], kvar), tw = bredd(t, 13), tx = W / 2 - tw / 2 + 8; g.fillStyle = FARG.gra;
+      for(let i = 0; i < 4; i++) g.fillRect(tx - 18 + i * 2, yb - 16 + i * 2, 12 - i * 4, 2);
+      text(t, tx, yb - 6, { storlek: 13, farg: FARG.gra }); } }
   // tryckytor utanför klippet tas bort
   for(let i = C.KN.length - 1; i >= kn0; i--){ const k = C.KN[i]; if(k.y + k.h / 2 < y0 || k.y + k.h / 2 > y0 + regH) C.KN.splice(i, 1); }
   if(m.skMax > 0){ const andel = regH / (tot + 8); const bh = Math.max(30, regH * andel), by = y0 + (regH - bh) * (m.sk / m.skMax); g.fillStyle = 'rgba(95,143,126,0.6)'; g.fillRect(W - 14, Math.round(by), 4, Math.round(bh)); }
@@ -67,7 +73,7 @@ function ruta(titel, ikonNamn, rita, h, o = {}){
   panel(x, y, Math.round(W / 2) * 2, Math.round(h / 2) * 2, 'papper'); kn('ruta', x, y, W, h, () => {});
   if(ikonNamn) ikon(ikonNamn, x + 12, y + 8);
   text(titel, x + (ikonNamn ? 50 : 16), y + 32, { storlek: 20, max: W - 110 });
-  if(!o.las) rundKnapp('stang', x + W - 52, y + 6, 40, 'vit', 'stang', '', () => stang());
+  if(!o.las) rundKnapp('stang', x + W - 54, y + 4, 44, 'vit', 'stang', '', () => stang());
   rita(x + 16, y + 56, W - 32, y + h);
 }
 // En listrad med ikon, rubrik, underrad och en knapp till höger
@@ -85,7 +91,10 @@ const R = (h, rita) => ({ h, rita });
 
 export function rita(dt){
   const m = C.modal; if(!m) return;
-  const f = TYPER[m.typ]; if(!f){ C.modal = null; return; } f(m, dt);
+  const f = TYPER[m.typ]; if(!f){ C.modal = null; return; }
+  // K16: rutan glider upp och tonas in på 0,2 s
+  if(m.t0 == null) m.t0 = C.t; const a = Math.min(1, (C.t - m.t0) / 0.2), e = 1 - (1 - a) * (1 - a);
+  if(a < 1){ C.g.save(); C.g.globalAlpha = 0.35 + 0.65 * e; C.g.translate(0, Math.round((1 - e) * 12) * 2); f(m, dt); C.g.restore(); } else f(m, dt);
 }
 
 const TYPER = {
@@ -98,6 +107,16 @@ const TYPER = {
         { id: 'bygg_' + typ, las: last, av: last || fullt, knappIkon: d.pris ? 'mynt' : null, knappAv: !last && !fullt && s.mynt < d.pris, markerad: !last && !fullt && !antal });
     }));
     ark(L(['Build a room', 'Bygg ett rum']), 'bygg', rader, { huvud: (x, y, w) => { stycke(L(['Rooms are built on the floor. Patients walk in through the door.', 'Rummen byggs på golvet. Patienterna går in genom dörren.']), x, y + 14, w, { storlek: 13, farg: FARG.gra }); return 30; } });
+  },
+  // ---------- K22: för lite mynt (högst en gång per pass, aldrig i guiden) ----------
+  brist(m){
+    ruta(L(['Not enough coins', 'Inte tillräckligt med mynt']), 'mynt', (x, y, w) => {
+      stycke(L(['You need {0} more coins. Patients pay when they get well, so coins come in by themselves. Faster: swap diamonds for coins or get the Coffee Fund.', 'Det saknas {0} mynt. Patienterna betalar när de blir friska, så mynten kommer in av sig själva. Snabbare: byt diamanter mot mynt eller ta Kaffekassan.'], tal(m.saknas)), x, y + 10, w, { storlek: 14, rad: 18 });
+      knapp('bristVanta', x, y + 112, w, 44, L(['Wait for the coins', 'Vänta på mynten']), () => stang(), { farg: 'vit', storlek: 14 });
+      knapp('bristDia', x, y + 162, w, 44, L(['Diamonds for coins', 'Diamanter till mynt']), () => oppna('butik', { flik: 'dia' }), { farg: 'mint', ikon: 'diamant', storlek: 14 });
+      if(S().sessioner >= 2) knapp('bristKop', x, y + 212, w, 44, L(['Coffee Fund · {0}', 'Kaffekassan · {0}'], P.prisText('kaffekassa')), async () => { ljud('klick'); const r = await P.kop('kaffekassa', 'brist');
+        if(r === 'web') toast(L(['Purchases work in the iPhone app.', 'Köp fungerar i iPhone-appen.']), 'butik'); else if(r === 'fel') toast(L(['The purchase did not go through.', 'Köpet gick inte igenom.']), 'butik'); else if(r === 'ok' || r === true) C.modal = null; }, { farg: 'gul', ikon: 'kop_kaffekassa', storlek: 14 });
+    }, 330);
   },
   // ---------- ett rum ----------
   rum(m){
@@ -193,7 +212,8 @@ const TYPER = {
   butik(m){
     const s = S(), flik = m.flik || 'kop', rader = [];
     if(flik === 'kop'){
-      for(const k of KOPORDNING){ const d = KOP[k], ager = d.once && s.kop[k];
+      const ordning = F.startpaketAktivt() ? ['startpaket', ...KOPORDNING.filter((k) => k !== 'startpaket')] : KOPORDNING;   // K24: erbjudandet överst
+      for(const k of ordning){ const d = KOP[k], ager = d.once && s.kop[k];
         rader.push(R(84, (x, y, w) => { C.g.fillStyle = m.markera === k ? 'rgba(242,184,75,0.3)' : 'rgba(95,143,126,0.10)'; C.g.fillRect(x, y + 2, w, 80);
           ikon('kop_' + k, x + 6, y + 10); text(L(d.namn), x + 48, y + 28, { storlek: 17, max: w - 160 });
           if(d.marke) { const mt = L(d.marke), mw = bredd(mt, 12) + 12; C.g.fillStyle = FARG.rod; C.g.fillRect(x + 48, y + 34, mw, 18); text(mt, x + 54, y + 48, { storlek: 12, farg: FARG.ljus }); }
@@ -268,7 +288,8 @@ const TYPER = {
         if(tagen) ikon('ok', cx + kw - 30, cy + 2); });
       knapp('gavaTa', x, y + 206, w, 46, klar ? L(['Collect', 'Hämta']) : L(['Come back tomorrow', 'Kom tillbaka i morgon']), () => { if(!klar){ ljud('nej'); return; }
         const gv = GAVOR[s.gava.kort % 7], f = 1 + Math.min(1, (svit - 1) * 0.1); if(gv.mynt) F.mynt(Math.round(gv.mynt * f), 'kop'); if(gv.dia) s.dia += gv.dia;
-        s.gava = { senast: dagStr(), kort: (s.gava.kort + 1) % 7, svit }; F.spara(); ljud('gava'); F.fest(C.W / 2, C.H / 2); toast(L(['Gift collected!', 'Gåvan är hämtad!']), 'gava'); C.modal = null; }, { farg: klar ? 'gul' : 'gra' }); }, 330);
+        s.gava = { senast: dagStr(), kort: (s.gava.kort + 1) % 7, svit }; F.spara(); ljud('gava'); F.fest(C.W / 2, C.H / 2);
+        for(let i = 0; i < 6; i++) F.flyg(x + w / 2 + (i - 2.5) * 10, y + 200, gv.dia && !gv.mynt ? 'dia' : 'mynt', i * 0.07); toast(L(['Gift collected!', 'Gåvan är hämtad!']), 'gava'); C.modal = null; }, { farg: klar ? 'gul' : 'gra' }); }, 330);
   },
   // ---------- dagens uppdrag ----------
   uppdrag(){

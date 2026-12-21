@@ -9,7 +9,8 @@ export const C = { g: null, W: 390, H: 844, st: 0, sb: 0, dpr: 1, S: null, T: nu
 // ---------- tryckytor ----------
 // Varje ruta registrerar det som går att trycka på, i ritordning. Ett tryck går till den översta som träffas.
 // id används av guiden (vad som får tryckas) och av testerna (window.SPEL.kn()).
-export function kn(id, x, y, w, h, fn, o = {}){ const k = { id, x, y, w, h, fn, ...o }; C.KN.push(k); return k; }
+export function kn(id, x, y, w, h, fn, o = {}){ if(w < 44){ x -= (44 - w) / 2; w = 44; } if(h < 44){ y -= (44 - h) / 2; h = 44; }   // K1: minst 44×44 pt
+  const k = { id, x, y, w, h, fn, ...o }; C.KN.push(k); return k; }
 export function traff(x, y){ for(let i = C.KN.length - 1; i >= 0; i--){ const k = C.KN[i]; if(x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h) return k; } return null; }
 export const nere = (id) => C.tryck && C.tryck.id === id;
 
@@ -65,7 +66,8 @@ export function matare(x, y, w, h, andel, farg = 'gron'){ G.matare(C.g, jamn(x),
 // ---------- små meddelanden som glider upp ----------
 export function toast(s, ikonNamn = null){ C.toast = C.toast.filter((t) => t.s !== s); C.toast.push({ s, ikon: ikonNamn, t: 0 }); if(C.toast.length > 3) C.toast.shift(); }
 export function ritaToast(dt){
-  const g = C.g; let y = C.st + 128;
+  // K5: med en ruta öppen ligger lapparna längst ner, så att de inte skymmer rutans rubrik och ✕
+  const g = C.g; let y = C.modal ? C.H - C.sb - 60 - (C.toast.length - 1) * 42 : C.st + 128;
   for(const t of C.toast){ t.t += dt; const a = t.t < 0.2 ? t.t / 0.2 : t.t > 2.6 ? Math.max(0, 1 - (t.t - 2.6) / 0.4) : 1;
     g.globalAlpha = a; const w = Math.min(C.W - 40, bredd(t.s, 14) + (t.ikon ? 44 : 24)); const x = Math.round((C.W - w) / 2);
     panel(x, y, jamn(w), 36, 'mork'); if(t.ikon) ikon(t.ikon, x + 6, y + 2); text(t.s, x + (t.ikon ? 40 : 12), y + 23, { storlek: 14, farg: FARG.ljus, max: w - 20 }); y += 42; g.globalAlpha = 1; }
