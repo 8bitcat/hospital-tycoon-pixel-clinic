@@ -1,0 +1,391 @@
+// Världen: sjukhusgolvet som rutnät, rummen med väggar och dörr, sakerna, vägsökningen och simuleringen av patienter
+// och personal. Ingen ritning här (spel.js ritar). S = det som sparas, T = det som bara finns medan spelet körs.
+//
+// Koordinater: golvruta (x, y), 0 ≤ x < FB, 0 ≤ y < FH. Raderna FH … FH+2 är trottoaren och gatan utanför.
+// Entrén ligger alltid i kolumn EX i nedersta golvraden. Golvet växer uppåt och åt höger vid ny nivå, så att entrén
+// och allt som står vid nederkanten stannar där det är (spel.js flyttar rummen nedåt med lika många rader).
+import { NIVAER, RUM, SAKER, SJUK, ROLLER, NAMN, SASONGER, tierFart, tierKomfort, skillFart, RUTA } from './data.js';
+
+export const EX = 3;                       // entréns kolumn
+export const UTE = 3;                      // rader utanför (trottoar, gata)
+const FRAMFOR = new Set(['disk', 'apoteksdisk', 'labbank', 'gipsbank', 'cafebord', 'kaffebar']);
+const SITT = new Set(['stol', 'soffa', 'toalett']);           // patienten går in på saken och sätter sig
+
+export const V = { FB: 8, FH: 9, O: null, B: null, SAK: null, slots: [], staffPlats: new Map(), rumById: new Map(), sakById: new Map() };
+const idx = (x, y) => y * V.FB + x;
+const iGrid = (x, y) => x >= 0 && y >= 0 && x < V.FB && y < V.FH + UTE;
+export const ute = (y) => y >= V.FH;
+
+// ---------- hjälp ----------
+export const dagStr = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+export const vecka = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7)); const v1 = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - v1) / 864e5 - 3 + ((v1.getDay() + 6) % 7)) / 7); };
+export const sasong = (t) => SASONGER[vecka(t) % SASONGER.length];
+export const rnd = (a, b) => a + Math.random() * (b - a);
+export const valj = (l) => l[Math.floor(Math.random() * l.length)];
+export const cellPx = (x, y) => ({ x: x * RUTA + RUTA / 2, y: y * RUTA + RUTA - 6 });
+
+// ---------- nytt spel ----------
+export function nyttSpel(){
+  const S = { v: 1, niva: 0, mynt: 260, dia: 25, nid: 1, rum: [], saker: [], personal: [], nivaStat: { bota: 0, mynt: 0, akut: 0, sjuk: {} },
+    tot: { bota: 0, mynt: 0, akut: 0 }, hjartan: [], bok: {}, dag: null, gava: { senast: '', kort: 0, svit: 0 }, sallsynt: { datum: '', kommit: false },
+    kop: {}, tx: [], teman: { standard: true }, turboTill: 0, sistSedd: Date.now(), takt: 0, guide: { steg: 0, klar: false },
+    sessioner: 0, speldagar: [], startpaket: { visad: 0 }, forstaVinst: false };
+  const fh = NIVAER[0].golv[1];
+  // Reception nere till vänster om entrén, väntrummet bredvid och undersökningsrummet ovanför (konceptet: «en disk, två
+  // stolar och en trött sjuksköterska»). Apoteket bygger spelaren själv i guiden.
+  const rec = nyttRum(S, 'reception', 0, fh - 3, 0), vr = nyttRum(S, 'vantrum', 4, fh - 3, 0), ud = nyttRum(S, 'unders', 0, fh - 7, 0);
+  S.saker.push({ id: S.nid++, sak: 'disk', rum: rec.id, x: 0, y: fh - 2, tier: 0 });
+  S.saker.push({ id: S.nid++, sak: 'stol', rum: vr.id, x: 4, y: fh - 2, tier: 0 }, { id: S.nid++, sak: 'stol', rum: vr.id, x: 6, y: fh - 2, tier: 0 });
+  S.saker.push({ id: S.nid++, sak: 'brits', rum: ud.id, x: 0, y: fh - 6, tier: 0 }, { id: S.nid++, sak: 'skrivbord', rum: ud.id, x: 2, y: fh - 5, tier: 0 });
+  S.personal.push({ id: S.nid++, roll: 'reception', namn: 'Maja', look: 0, skill: 1, rum: rec.id });
+  S.personal.push({ id: S.nid++, roll: 'lakare', namn: 'Ingrid', look: 0, skill: 1, rum: ud.id });
+  return S;
+}
+export function nyttRum(S, typ, x, y, steg = 0, bygger = 0){ const r = { id: S.nid++, typ, x, y, steg, tema: 'standard', bygger }; S.rum.push(r); return r; }
+export const storlek = (r) => RUM[r.typ].storlek[Math.min(r.steg, 3)];
+export function rekt(r, x = r.x, y = r.y, steg = r.steg){
+  const [b, h] = RUM[r.typ].storlek[Math.min(steg, 3)];
+  const dx = x + Math.floor(b / 2), dy = y + h - 1;
+  return { x, y, b, h, dorr: { x: dx, y: dy }, utanfor: { x: dx, y: dy + 1 } };
+}
+export const rumKlart = (r, nu = Date.now()) => !r.bygger || r.bygger <= nu;
+
+// ---------- rutnätet ----------
+// O: −1 korridor, −2 ute, annars rummets id. B: 1 = går inte att gå på (vägg, sak). SAK: sakens id på rutan.
+export function bygg(S){
+  const [fb, fh] = NIVAER[S.niva].golv; V.FB = fb; V.FH = fh;
+  const n = fb * (fh + UTE);
+  V.O = new Int32Array(n).fill(-1); V.B = new Uint8Array(n); V.SAK = new Int32Array(n).fill(0);
+  for(let y = fh; y < fh + UTE; y++) for(let x = 0; x < fb; x++) V.O[idx(x, y)] = -2;
+  V.rumById.clear(); V.sakById.clear();
+  for(const r of S.rum){ V.rumById.set(r.id, r); const R = rekt(r);
+    for(let y = R.y; y < R.y + R.h; y++) for(let x = R.x; x < R.x + R.b; x++) if(iGrid(x, y)){ V.O[idx(x, y)] = r.id; if(y === R.y) V.B[idx(x, y)] = 1; } }
+  for(const s of S.saker){ V.sakById.set(s.id, s); const d = SAKER[s.sak];
+    for(let y = s.y; y < s.y + d.h; y++) for(let x = s.x; x < s.x + d.b; x++) if(iGrid(x, y)){ V.B[idx(x, y)] = 1; V.SAK[idx(x, y)] = s.id; } }
+  byggSlots(S);
+}
+// Får man gå från ruta a till grannrutan b?
+function kanGa(ax, ay, bx, by, mal){
+  if(!iGrid(bx, by)) return false;
+  const ib = idx(bx, by); if(V.B[ib] && !(mal && bx === mal.x && by === mal.y)) return false;
+  const oa = V.O[idx(ax, ay)], ob = V.O[ib];
+  if(oa === ob) return true;
+  const lodrat = ax === bx;
+  if(!lodrat) return false;
+  const [ux, uy, ox, oy, ou, oo] = ay > by ? [ax, ay, bx, by, oa, ob] : [bx, by, ax, ay, ob, oa]; // u = undre, o = övre
+  if(ou === -2 && oo === -1) return ux === EX && oy === V.FH - 1;           // entrén
+  if(oo >= 0){ const r = V.rumById.get(oo); if(!r) return false; const R = rekt(r); return ox === R.dorr.x && oy === R.dorr.y && (ou === -1 || (ou === -2 && r.typ === 'ambulans')); }
+  return false;
+}
+// Bredden först från (sx, sy) till (mx, my). Målet får vara en sak man sätter sig på. → [[x,y], …] utan start, eller null
+export function vag(sx, sy, mx, my){
+  if(sx === mx && sy === my) return [];
+  const W = V.FB, H = V.FH + UTE, prev = new Int32Array(W * H).fill(-1), q = new Int32Array(W * H); let qh = 0, qt = 0;
+  const s = sy * W + sx, m = my * W + mx, mal = { x: mx, y: my };
+  prev[s] = s; q[qt++] = s;
+  while(qh < qt){ const c = q[qh++]; if(c === m) break; const cx = c % W, cy = (c / W) | 0;
+    for(const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]){ const nx = cx + dx, ny = cy + dy; if(nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const ni = ny * W + nx; if(prev[ni] >= 0) continue; if(!kanGa(cx, cy, nx, ny, mal)) continue; prev[ni] = c; q[qt++] = ni; } }
+  if(prev[m] < 0) return null;
+  const ut = []; for(let c = m; c !== s; c = prev[c]) ut.push([c % W, (c / W) | 0]); return ut.reverse();
+}
+const nasbar = (sx, sy) => { const W = V.FB, H = V.FH + UTE, sett = new Uint8Array(W * H), q = [[sx, sy]]; sett[sy * W + sx] = 1;
+  while(q.length){ const [cx, cy] = q.pop(); for(const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]){ const nx = cx + dx, ny = cy + dy; if(nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const ni = ny * W + nx; if(sett[ni] || !kanGa(cx, cy, nx, ny, null)) continue; sett[ni] = 1; q.push([nx, ny]); } }
+  return sett; };
+
+// ---------- stationerna (där patienterna behandlas eller sitter) och personalens platser ----------
+function byggSlots(S){
+  V.slots = []; V.staffPlats.clear();
+  const sett = nasbar(EX, V.FH + 1), W = V.FB, nu = Date.now();
+  const fri = (x, y, r) => iGrid(x, y) && V.O[idx(x, y)] === r.id && !V.B[idx(x, y)] && sett[y * W + x];
+  const anvanda = new Set();
+  for(const r of S.rum){ const def = RUM[r.typ], R = rekt(r);
+    for(const s of S.saker.filter((s) => s.rum === r.id && def.station.includes(s.sak))){ const d = SAKER[s.sak];
+      const platser = s.sak === 'soffa' ? [[s.x, s.y], [s.x + 1, s.y]] : [[s.x, s.y]];
+      if(SITT.has(s.sak)){ for(const [x, y] of platser){ // in på saken: en granne måste gå att nå
+          const ok = [[0, 1], [0, -1], [-1, 0], [1, 0]].some(([dx, dy]) => fri(x + dx, y + dy, r) || (x + dx === R.dorr.x && y + dy === R.dorr.y));
+          if(ok) V.slots.push({ key: `${s.id}:${x}`, rum: r.id, typ: r.typ, sak: s.id, gaX: x, gaY: y, px: x * RUTA + RUTA / 2, py: y * RUTA + RUTA - 4, anim: 'sit', dir: 0, tier: s.tier }); }
+        continue; }
+      // bredvid saken: helst rutan under, annars ovanför eller vid sidan
+      const kand = []; for(let i = 0; i < d.b; i++) kand.push([s.x + i, s.y + d.h]);
+      for(let i = 0; i < d.b; i++) kand.push([s.x + i, s.y - 1]); for(let j = 0; j < d.h; j++){ kand.push([s.x - 1, s.y + j]); kand.push([s.x + d.b, s.y + j]); }
+      const g = kand.find(([x, y]) => fri(x, y, r) && !anvanda.has(x + ',' + y));
+      if(!g) continue; anvanda.add(g[0] + ',' + g[1]);
+      const ligg = !FRAMFOR.has(s.sak);
+      const cx = (s.x + d.b / 2) * RUTA, cy = (s.y + d.h) * RUTA - 6;
+      V.slots.push({ key: `${s.id}`, rum: r.id, typ: r.typ, sak: s.id, gaX: g[0], gaY: g[1], px: ligg ? cx : g[0] * RUTA + RUTA / 2, py: ligg ? cy - (d.h > 1 ? 8 : 2) : g[1] * RUTA + RUTA - 6,
+        anim: ligg ? 'lie' : (s.sak === 'cafebord' ? 'sit' : 'idle'), dir: g[1] < s.y ? 0 : g[1] >= s.y + d.h ? 1 : g[0] < s.x ? 3 : 2, tier: s.tier });
+    }
+    if(def.roll){ // personalens plats: en fri ruta bredvid första stationen som ingen patient använder
+      const st = S.saker.find((s) => s.rum === r.id && def.station.includes(s.sak));
+      let p = null;
+      if(st){ const d = SAKER[st.sak]; const k = r.typ === 'reception' ? [[st.x, st.y - 1], [st.x + 1, st.y - 1]] : [];
+        for(let j = -1; j <= d.h; j++) for(let i = -1; i <= d.b; i++) k.push([st.x + i, st.y + j]);
+        p = k.find(([x, y]) => fri(x, y, r) && !anvanda.has(x + ',' + y) && !(x === R.dorr.x && y === R.dorr.y)); }
+      if(!p) for(let y = R.y + 1; y < R.y + R.h && !p; y++) for(let x = R.x; x < R.x + R.b && !p; x++) if(fri(x, y, r) && !anvanda.has(x + ',' + y) && !(x === R.dorr.x && y === R.dorr.y)) p = [x, y];
+      if(p){ anvanda.add(p[0] + ',' + p[1]); V.staffPlats.set(r.id, { x: p[0], y: p[1], dir: st ? (p[1] < st.y ? 0 : p[1] >= st.y + SAKER[st.sak].h ? 1 : p[0] < st.x ? 3 : 2) : 0 }); }
+    }
+  }
+  void nu;
+}
+
+// ---------- placering ----------
+// Rum: inom golvet, inte på andra rum, inte på entrén, rutan under dörren är korridor (ambulanshallen: nederkanten mot gatan),
+// och alla rums dörrar går fortfarande att nå från entrén.
+export function kanRum(S, typ, x, y, steg, ignorera = null){
+  const [b, h] = RUM[typ].storlek[Math.min(steg, 3)];
+  if(x < 0 || y < 0 || x + b > V.FB || y + h > V.FH) return false;
+  for(let yy = y; yy < y + h; yy++) for(let xx = x; xx < x + b; xx++){ const o = V.O[idx(xx, yy)]; if(o >= 0 && o !== ignorera) return false; if(xx === EX && yy >= V.FH - 2) return false; }
+  const dx = x + Math.floor(b / 2), dy = y + h;
+  if(typ === 'ambulans'){ if(dy !== V.FH) return false; } else if(dy >= V.FH) return false;
+  // prova: lägg rummet i en kopia av ägarrutnätet och se att alla dörrar nås
+  const sparO = V.O, sparB = V.B; V.O = V.O.slice(); V.B = V.B.slice();
+  const tmp = { id: -99, typ, x, y, steg };
+  for(let yy = 0; yy < V.FH; yy++) for(let xx = 0; xx < V.FB; xx++) if(V.O[idx(xx, yy)] === ignorera && ignorera != null){ V.O[idx(xx, yy)] = -1; V.B[idx(xx, yy)] = 0; }
+  for(let yy = y; yy < y + h; yy++) for(let xx = x; xx < x + b; xx++){ V.O[idx(xx, yy)] = -99; V.B[idx(xx, yy)] = yy === y ? 1 : 0; }
+  V.rumById.set(-99, tmp);
+  let ok = typ === 'ambulans' || V.O[idx(dx, dy)] === -1;
+  if(ok){ const sett = nasbar(EX, V.FH + 1);
+    for(const r of S.rum.concat([tmp])){ if(r.id === ignorera) continue; const R = r.id === -99 ? rekt(tmp) : rekt(r); if(!sett[R.dorr.y * V.FB + R.dorr.x]){ ok = false; break; } } }
+  V.rumById.delete(-99); V.O = sparO; V.B = sparB;
+  return ok;
+}
+export function platsForRum(S, typ, steg, nara = null){
+  const [b, h] = RUM[typ].storlek[Math.min(steg, 3)], kand = [];
+  for(let y = 0; y + h <= V.FH; y++) for(let x = 0; x + b <= V.FB; x++) kand.push([x, y]);
+  const cx = nara ? nara.x : V.FB / 2, cy = nara ? nara.y : V.FH / 2;
+  kand.sort((a, c) => Math.hypot(a[0] + b / 2 - cx, a[1] + h / 2 - cy) - Math.hypot(c[0] + b / 2 - cx, c[1] + h / 2 - cy));
+  for(const [x, y] of kand) if(kanRum(S, typ, x, y, steg)) return { x, y };
+  return null;
+}
+// Sak: inne i rummet (inte bakväggen), inte på dörren, inte på andra saker, och alla saker i rummet nås från dörren.
+export function kanSak(S, rum, sak, x, y, ignorera = null){
+  const r = typeof rum === 'object' ? rum : V.rumById.get(rum); if(!r) return false;
+  const R = rekt(r), d = SAKER[sak];
+  if(x < R.x || y < R.y + 1 || x + d.b > R.x + R.b || y + d.h > R.y + R.h) return false;
+  for(let yy = y; yy < y + d.h; yy++) for(let xx = x; xx < x + d.b; xx++){ if(xx === R.dorr.x && yy === R.dorr.y) return false; const s = V.SAK[idx(xx, yy)]; if(s && s !== ignorera) return false; }
+  // nåbarhet inne i rummet
+  const fritt = (xx, yy) => xx >= R.x && yy > R.y && xx < R.x + R.b && yy < R.y + R.h && !(xx >= x && yy >= y && xx < x + d.b && yy < y + d.h) && (!V.SAK[idx(xx, yy)] || V.SAK[idx(xx, yy)] === ignorera);
+  const sett = new Set([R.dorr.x + ',' + R.dorr.y]), q = [[R.dorr.x, R.dorr.y]];
+  while(q.length){ const [cx, cy] = q.pop(); for(const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]){ const nx = cx + dx, ny = cy + dy, k = nx + ',' + ny; if(sett.has(k) || !fritt(nx, ny)) continue; sett.add(k); q.push([nx, ny]); } }
+  const narSak = (sx, sy, sb, sh) => { for(let yy = sy - 1; yy <= sy + sh; yy++) for(let xx = sx - 1; xx <= sx + sb; xx++){ const kant = (yy === sy - 1 || yy === sy + sh) !== (xx === sx - 1 || xx === sx + sb); if(kant && sett.has(xx + ',' + yy)) return true; } return false; };
+  if(!narSak(x, y, d.b, d.h)) return false;
+  for(const s of S.saker){ if(s.rum !== r.id || s.id === ignorera) continue; const e = SAKER[s.sak]; if(!narSak(s.x, s.y, e.b, e.h)) return false; }
+  return true;
+}
+export function platsForSak(S, rum, sak){
+  const r = typeof rum === 'object' ? rum : V.rumById.get(rum); const R = rekt(r), d = SAKER[sak], kand = [];
+  for(let y = R.y + 1; y + d.h <= R.y + R.h; y++) for(let x = R.x; x + d.b <= R.x + R.b; x++) kand.push([x, y]);
+  kand.sort((a, b) => (a[1] - b[1]) || (a[0] - b[0]));     // bakifrån, så att dörren hålls fri
+  for(const [x, y] of kand) if(kanSak(S, r, sak, x, y)) return { x, y };
+  return null;
+}
+export const sakerIRum = (S, r) => S.saker.filter((s) => s.rum === r.id);
+export const stationer = (r) => V.slots.filter((s) => s.rum === r.id);
+
+// ---------- personalen ----------
+export const personalI = (S, r) => S.personal.find((p) => p.rum === r.id);
+export function placeraPersonal(S){ // ledig personal tar rum av sin roll som saknar personal
+  for(const p of S.personal){ if(p.rum && V.rumById.has(p.rum) && RUM[V.rumById.get(p.rum).typ].roll === p.roll) continue; p.rum = null; }
+  for(const r of S.rum){ const roll = RUM[r.typ].roll; if(!roll || personalI(S, r)) continue; const p = S.personal.find((q) => q.roll === roll && !q.rum); if(p) p.rum = r.id; }
+}
+export function anstall(S, roll, namn = null){
+  const anvanda = new Set(S.personal.map((p) => p.namn));
+  const n = namn || NAMN.find((x) => !anvanda.has(x)) || valj(NAMN);
+  const p = { id: S.nid++, roll, namn: n, look: Math.floor(Math.random() * 6), skill: 1, rum: null };
+  S.personal.push(p); placeraPersonal(S); return p;
+}
+
+// ---------- komfort och fart ----------
+export function komfort(S, r){ let k = 0; for(const s of sakerIRum(S, r)) k += (SAKER[s.sak].komfort || 0) * tierKomfort(s.tier); const [b, h] = storlek(r); return Math.min(60, k * 9 / (b * h)); }
+export function fart(S, r){ let f = 0; for(const s of sakerIRum(S, r)) f += (SAKER[s.sak].fart || 0) * tierFart(s.tier); return 1 + Math.min(0.8, f); }
+
+// ---------- simuleringen ----------
+// T: { pat: [], pers: Map(id → {x,y,dir,anim,…}), upp: Map(slotKey → patientId), fx: [], flackar: [], amb: null, … }
+export function nyT(){ return { pat: [], pers: new Map(), upp: new Map(), fx: [], flackar: [], amb: null, spawn: 3, flackTid: 30, ambTid: 60, tid: 0, pid: 1, hint: null, hintTid: 0, valt: null }; }
+
+function behovsRum(S, typ, nu){ return S.rum.filter((r) => r.typ === typ && rumKlart(r, nu)); }
+function harRum(S, typ){ return S.rum.some((r) => r.typ === typ); }
+function ledigSlot(S, T, typ, nu, p){
+  let bast = null, bd = 1e9;
+  for(const r of behovsRum(S, typ, nu)){
+    const roll = RUM[typ].roll; if(roll && !personalI(S, r)) continue;
+    if(roll && T.pers.get(personalI(S, r).id)?.borta) continue;      // personalen har inte kommit fram än
+    for(const s of stationer(r)){ if(T.upp.has(s.key)) continue; const d = Math.abs(s.gaX - p.cx) + Math.abs(s.gaY - p.cy); if(d < bd){ bd = d; bast = s; } }
+  }
+  return bast;
+}
+function vantplats(S, T, p, nu){ // en stol i ett väntrum, annars en ståplats i korridoren nära receptionen
+  const s = ledigSlot(S, T, 'vantrum', nu, p); if(s) return s;
+  return null;
+}
+function staPlats(S, T, p){
+  const upptagna = new Set(T.pat.filter((q) => q !== p && q.lage === 'star').map((q) => q.mx + ',' + q.my));
+  const kand = [];
+  for(let y = Math.max(0, V.FH - 5); y < V.FH; y++) for(let x = 0; x < V.FB; x++) if(V.O[idx(x, y)] === -1 && !upptagna.has(x + ',' + y) && !(x === EX && y === V.FH - 1)) kand.push([x, y]);
+  kand.sort((a, b) => Math.abs(a[0] - EX) + Math.abs(a[1] - (V.FH - 2)) - Math.abs(b[0] - EX) - Math.abs(b[1] - (V.FH - 2)));
+  return kand[Math.min(kand.length - 1, Math.floor(Math.random() * 3))] || [EX, V.FH + 1];
+}
+function ga(p, mx, my){ const v = vag(p.cx, p.cy, mx, my); if(!v) return false; p.vag = v; p.mx = mx; p.my = my; return true; }
+
+export function nyPatient(S, T, sjuk, o = {}){
+  const d = SJUK[sjuk];
+  const plan = o.akut ? d.vag.slice() : ['reception', 'unders', ...d.vag];
+  const start = o.start || [Math.random() < 0.5 ? 0 : V.FB - 1, V.FH + 2];
+  const p = { id: T.pid++, sjuk, plan, i: 0, cx: start[0], cy: start[1], ...cellPx(start[0], start[1]), vag: [], lage: 'behov', slot: null, t: 0, nojd: 100, vantat: 0,
+    look: Math.floor(Math.random() * 16), barn: !!d.barn, akut: !!o.akut, akutTid: o.akut ? 90 : 0, sallsynt: !!d.sallsynt, guide: !!o.guide, dir: 1, fi: 0, bubbla: null, bubblaT: 0, kandSjuk: !!o.akut, behov: null };
+  T.pat.push(p); return p;
+}
+function valjSjuk(S, nu){
+  const sas = sasong(nu), l = [];
+  for(const [k, d] of Object.entries(SJUK)){ if(d.niva > S.niva || d.sallsynt || d.akut) continue;
+    let w = 1; if(sas.fler.includes(k)) w *= 3; if(!d.vag.every((t) => harRum(S, t))) w *= 0.12; if(k === 'forkyld') w = S.niva < 2 ? 1.2 : 0.4; l.push([k, w]); }
+  let t = Math.random() * l.reduce((a, b) => a + b[1], 0); for(const [k, w] of l){ t -= w; if(t <= 0) return k; } return l[0][0];
+}
+
+// Ett steg i simuleringen. h = krokar till spel.js: botad(p, mynt, nojd), lamnar(p), fx(…), hint(typ, rum), ljud(namn)
+export function steg(S, T, dt, h){
+  const nu = Date.now(); T.tid += dt;
+  const fartF = (S.turboTill > nu ? 2 : 1);
+  const sdt = dt * fartF;
+  // personalen: kommer gående från entrén när de anställs, står sedan på sin plats
+  for(const p of S.personal){
+    let e = T.pers.get(p.id);
+    const plats = p.rum ? V.staffPlats.get(p.rum) : null;
+    if(!e){ const ny = T.forsta; e = { cx: ny ? (plats?.x ?? EX) : EX, cy: ny ? (plats?.y ?? V.FH - 1) : V.FH + 1, vag: [], dir: 0, fi: 0, anim: 'idle', arbetar: 0, borta: !ny }; Object.assign(e, cellPx(e.cx, e.cy)); T.pers.set(p.id, e); }
+    if(p.roll === 'vaktmastare'){ vaktmastare(S, T, p, e, sdt); continue; }
+    const mal = plats || null;
+    if(mal && (e.cx !== mal.x || e.cy !== mal.y) && !e.vag.length){ const v = vag(e.cx, e.cy, mal.x, mal.y); if(v) e.vag = v; else { e.cx = mal.x; e.cy = mal.y; Object.assign(e, cellPx(mal.x, mal.y)); } }
+    if(e.vag.length) stega(e, sdt, 62); else if(mal){ e.borta = false; e.dir = mal.dir; }
+    e.anim = e.vag.length ? 'walk' : (e.sover ? 'sleep' : (e.arbetar > 0 ? 'work' : 'idle')); e.arbetar = Math.max(0, e.arbetar - dt);
+  }
+  for(const id of [...T.pers.keys()]) if(!S.personal.some((p) => p.id === id)) T.pers.delete(id);
+
+  // nya patienter
+  const rec = S.rum.find((r) => r.typ === 'reception');
+  const kap = 4 + V.slots.length + S.niva;
+  if(!T.paus){
+    T.spawn -= sdt;
+    if(T.spawn <= 0 && rec && T.pat.length < kap && !T.guideSpawnStopp){
+      const hj = hjartan(S);
+      T.spawn = Math.max(2.4, 8.5 - S.niva * 0.55) * (hj < 50 ? 1.4 : hj > 85 ? 0.85 : 1) * rnd(0.7, 1.3);
+      nyPatient(S, T, valjSjuk(S, nu));
+    }
+    // dagens sällsynta patient (samlarboken), efter en minuts spel
+    if(S.sallsynt.datum !== dagStr(nu) && T.tid > 60 && rec){
+      const kand = Object.keys(SJUK).filter((k) => SJUK[k].sallsynt && SJUK[k].niva <= S.niva && SJUK[k].vag.every((t) => harRum(S, t)));
+      if(kand.length){ const dagnr = Math.floor(nu / 864e5); const k = kand[dagnr % kand.length]; S.sallsynt = { datum: dagStr(nu), sjuk: k, kommit: false };
+        nyPatient(S, T, k); h.fx?.('sallsynt'); }
+    }
+    // ambulansen (från nivå 6, med ambulanshall och akutrum)
+    const hall = S.rum.find((r) => r.typ === 'ambulans' && rumKlart(r, nu));
+    if(hall && behovsRum(S, 'akut', nu).length && !T.amb){ T.ambTid -= sdt; if(T.ambTid <= 0){ T.ambTid = rnd(80, 140); T.amb = { rum: hall.id, t: 0, lage: 'kor', y: V.FH + 2.5 }; h.ljud?.('ambulans'); } }
+  }
+  if(T.amb){ const a = T.amb; a.t += dt; if(a.lage === 'kor' && a.t > 2.2) a.lage = 'vantar'; if(a.lage === 'vantar' && a.t > 40) a.lossa = true;
+    if(a.lossa){ const hall = V.rumById.get(a.rum); if(hall){ const R = rekt(hall); const k = valj(Object.keys(SJUK).filter((k) => SJUK[k].akut && SJUK[k].niva <= S.niva));
+        const p = nyPatient(S, T, k, { akut: true, start: [R.dorr.x, R.dorr.y] }); p.bubbla = 'utrop'; p.bubblaT = 3; }
+      T.amb = { ...a, lage: 'aker', t: 0, lossa: false }; }
+    if(a.lage === 'aker' && a.t > 2.4) T.amb = null; }
+
+  // fläckar som vaktmästaren torkar
+  T.flackTid -= sdt;
+  if(T.flackTid <= 0 && T.pat.length >= 3 && T.flackar.length < 4){ T.flackTid = rnd(35, 60);
+    const kand = []; for(let y = 0; y < V.FH; y++) for(let x = 0; x < V.FB; x++) if(V.O[idx(x, y)] === -1 && !(x === EX && y >= V.FH - 1)) kand.push([x, y]);
+    if(kand.length){ const [x, y] = valj(kand); T.flackar.push({ id: T.pid++, x, y, v: Math.floor(Math.random() * 3) }); } }
+
+  // patienterna
+  const forut = T.pat.slice().sort((a, b) => (b.akut - a.akut) || (a.id - b.id));
+  for(const p of forut) patient(S, T, p, dt, sdt, nu, h);
+  T.pat = T.pat.filter((p) => !p.ute);
+  for(const f of T.fx) f.t += dt; T.fx = T.fx.filter((f) => f.t < (f.liv || 1.4));
+  if(T.hintTid > 0) T.hintTid -= dt;
+}
+function stega(e, dt, fart){
+  let kvar = fart * dt;
+  while(kvar > 0 && e.vag.length){ const [nx, ny] = e.vag[0], m = cellPx(nx, ny), dx = m.x - e.x, dy = m.y - e.y, d = Math.hypot(dx, dy);
+    if(Math.abs(dx) > Math.abs(dy)) e.dir = dx < 0 ? 2 : 3; else if(Math.abs(dy) > 0.1) e.dir = dy < 0 ? 1 : 0;
+    if(d <= kvar){ e.x = m.x; e.y = m.y; e.cx = nx; e.cy = ny; e.vag.shift(); kvar -= d; } else { e.x += dx / d * kvar; e.y += dy / d * kvar; kvar = 0; } }
+}
+function vaktmastare(S, T, p, e, dt){
+  if(e.flack && !T.flackar.includes(e.flack)) e.flack = null;
+  if(!e.flack && T.flackar.length && !e.vag.length){ const f = T.flackar.filter((f) => !f.tas).sort((a, b) => Math.abs(a.x - e.cx) + Math.abs(a.y - e.cy) - Math.abs(b.x - e.cx) - Math.abs(b.y - e.cy))[0];
+    if(f){ const v = vag(e.cx, e.cy, f.x, f.y); if(v){ e.vag = v; e.flack = f; f.tas = true; } } }
+  if(e.vag.length){ stega(e, dt, 66 * skillFart(p.skill)); e.anim = 'walk'; e.borta = false; return; }
+  e.borta = false;
+  if(e.flack && e.cx === e.flack.x && e.cy === e.flack.y){ e.anim = 'work'; e.torka = (e.torka || 0) + dt * skillFart(p.skill); if(e.torka > 1.8){ T.flackar = T.flackar.filter((f) => f !== e.flack); e.flack = null; e.torka = 0; } return; }
+  e.anim = 'idle';
+  if(!e.flack && Math.random() < dt * 0.15){ // promenerar lite i korridoren
+    const kand = []; for(let y = 0; y < V.FH; y++) for(let x = 0; x < V.FB; x++) if(V.O[idx(x, y)] === -1) kand.push([x, y]);
+    if(kand.length){ const [x, y] = valj(kand); const v = vag(e.cx, e.cy, x, y); if(v) e.vag = v.slice(0, 6); } }
+}
+export function hjartan(S){ const l = S.hjartan; return l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : 80; }
+
+function patient(S, T, p, dt, sdt, nu, h){
+  p.fi += dt * 8; if(p.bubblaT > 0) p.bubblaT -= dt;
+  if(p.akut) p.akutTid -= dt;
+  const r0 = p.vag.length;
+  if(p.vag.length){ stega(p, sdt, p.lage === 'gar_ut' ? 50 : 44); if(p.vag.length) return; }
+  void r0;
+  const nara = (typ) => T.flackar.some((f) => Math.abs(f.x - p.cx) + Math.abs(f.y - p.cy) <= 1) ? 1.5 : 1;
+  switch(p.lage){
+    case 'gar_ut': if(p.cy >= V.FH + 2){ p.ute = true; } return;
+    case 'till': { // framme vid stationen
+      const s = V.slots.find((s) => s.key === p.slot);
+      if(!s){ p.lage = 'behov'; return; }
+      p.lage = s.typ === 'vantrum' ? 'sitter' : 'beh'; p.t = 0; p.dir = s.dir;
+      return; }
+    case 'beh': { // behandlas
+      const s = V.slots.find((s) => s.key === p.slot); const r = s && V.rumById.get(s.rum);
+      if(!s || !r){ T.upp.delete(p.slot); p.slot = null; p.lage = 'behov'; return; }
+      const pers = personalI(S, r), def = RUM[r.typ];
+      const f = (pers ? skillFart(pers.skill) : 1) * tierFart(s.tier) * fart(S, r);
+      const tid = (p.guide && r.typ === 'unders' ? 2.5 : def.tid) / f;
+      if(pers){ const e = T.pers.get(pers.id); if(e){ if(e.sover){ return; } e.arbetar = 0.3; } }
+      if(r.typ === 'unders' && p.guide && T.guideVantaLakare) return;   // guiden: läkaren ropar in när spelaren trycker
+      p.t += sdt;
+      if(p.t >= tid){ T.upp.delete(p.slot); p.slot = null; p.i++;
+        if(r.typ === 'unders'){ p.kandSjuk = true; const nasta = p.plan[p.i]; p.bubbla = nasta ? 'rum_' + nasta : 'hjarta'; p.bubblaT = 2.2; h.ljud?.('pling'); }
+        if(r.typ === 'wc' || r.typ === 'cafe') p.nojd = Math.min(100, p.nojd + 12);
+        if(p.i >= p.plan.length) return frisk(S, T, p, h, nu);
+        p.lage = 'behov'; }
+      return; }
+    case 'sitter': case 'star': case 'behov': {
+      if(p.lage !== 'behov'){ p.vantat += dt;
+        const vr = p.slot && V.slots.find((s) => s.key === p.slot), rum = vr && V.rumById.get(vr.rum);
+        const k = rum ? komfort(S, rum) : 0;
+        p.nojd -= dt * (p.lage === 'star' ? 2.2 : 0.9) * (1 - k / 100) * nara() * (p.akut ? 0.5 : 1) * 0.5;
+        // vill gå på toaletten eller ta en kaffe
+        if(p.lage === 'sitter' && !p.behov && p.vantat > 9 && Math.random() < dt * 0.04){ p.behov = Math.random() < 0.6 ? 'wc' : 'cafe';
+          if(harRum(S, p.behov)){ p.plan.splice(p.i, 0, p.behov); } else { p.bubbla = p.behov === 'wc' ? 'wc' : 'kaffe'; p.bubblaT = 2.5; p.nojd -= 8; } }
+        if(p.nojd <= 0) return lamna(S, T, p, h, 'arg');
+        p.tick = (p.tick || 0) - dt; if(p.tick > 0) return; p.tick = 0.4;
+      }
+      const typ = p.plan[p.i];
+      if(!harRum(S, typ)){ // rummet finns inte: patienten går hem och spelet tipsar om rummet
+        p.bubbla = 'rum_' + typ; p.bubblaT = 2.6; h.hint?.('saknar', typ); return lamna(S, T, p, h, 'saknar'); }
+      const s = ledigSlot(S, T, typ, nu, p);
+      if(s && ga(p, s.gaX, s.gaY)){ if(p.slot) T.upp.delete(p.slot); T.upp.set(s.key, p.id); p.slot = s.key; p.lage = 'till'; return; }
+      if(s === null){ const finns = behovsRum(S, typ, nu); if(finns.length && RUM[typ].roll && !finns.some((r) => personalI(S, r))) h.hint?.('personal', typ); }
+      if(p.lage === 'behov' || p.lage === 'star'){ // vänta: sätt dig i väntrummet, annars stå i korridoren
+        const v = typ === 'reception' ? null : vantplats(S, T, p, nu);
+        if(v && ga(p, v.gaX, v.gaY)){ T.upp.set(v.key, p.id); p.slot = v.key; p.lage = 'till'; return; }
+        if(p.lage === 'behov'){ const [x, y] = staPlats(S, T, p); if(ga(p, x, y)){ p.lage = 'star'; p.slot = null; return; } p.lage = 'star'; } }
+      return; }
+  }
+}
+function frisk(S, T, p, h, nu){
+  const d = SJUK[p.sjuk];
+  let mynt = d.betalt * (0.6 + Math.max(0, p.nojd) / 100 * 0.7);
+  const sas = sasong(nu); if(p.plan.includes(sas.rum)) mynt *= 1.25;
+  if(S.kop.guldstetoskop || S.kop.helasjukhuset) mynt *= 2;
+  mynt = Math.max(1, Math.round(mynt));
+  const nojd = Math.round(Math.max(0, Math.min(100, p.nojd)));
+  p.frisk = true; p.bebis = p.sjuk === 'vantar';
+  h.botad?.(p, mynt, nojd);
+  ut(p);
+}
+function lamna(S, T, p, h, varfor){ if(p.slot) T.upp.delete(p.slot); p.slot = null; h.lamnar?.(p, varfor); ut(p); }
+function ut(p){ p.lage = 'gar_ut'; p.slot = null; const v = vag(p.cx, p.cy, Math.random() < 0.5 ? 0 : V.FB - 1, V.FH + 2); p.vag = v || []; if(!v){ p.ute = true; } }
+// Spelaren trycker på en patient: lägger patienten först i kön (används inte i 1.0, men guiden kallar den)
+export function spawnNu(T){ T.spawn = 0; }
+export { ROLLER };

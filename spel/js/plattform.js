@@ -4,6 +4,7 @@
 import { L, LANG } from './i18n.js';
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
 import { vanner } from './vanner.js';
+import { KOP } from './data.js';
 export { vanner };
 
 const Q = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(); } })();
@@ -19,15 +20,7 @@ export const h = (n, f) => { try { st8()?.h(n, f); } catch { /* ok */ } };
 // ---------- köpen (StoreKit 2 via @capgo/native-purchases) ----------
 // Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.hospitaltycoonpixelclinic.<nyckel>).
 // once = engångsköp (går att återställa), annars förbrukningsköp. usd = reservpris innan App Store svarat.
-export const PRODUKTER = {
-  femstjarne: { usd: '$11.99', kr: 119, once: true, namn: ['Five-Star Pack', 'Femstjärnepaketet'], text: ['Everything: the Golden Key, 1,000 diamonds, theme rooms and Vera, who upgrades rooms.', 'Allt: Guldnyckeln, 1 000 diamanter, temarummen och Vera som uppgraderar rummen.'], marke: ['Best value', 'Bäst värde'] },
-  guldnyckel: { usd: '$5.99', kr: 59, once: true, namn: ['Golden Key', 'Guldnyckeln'], text: ['Double income forever. The till holds 24 hours instead of 8.', 'Dubbla intäkter för alltid. Kassan rymmer 24 timmar i stället för 8.'], marke: ['Most popular', 'Populärast'] },
-  valkomst: { usd: '$1.99', kr: 19, once: true, namn: ['Welcome Bag', 'Välkomstväskan'], text: ['5,000 coins, 50 diamonds and Bo the bellhop, who checks guests in.', '5 000 mynt, 50 diamanter och piccolon Bo som checkar in gäster.'], marke: ['Starter', 'Start'] },
-  lyxsvit: { usd: '$3.99', kr: 39, once: true, namn: ['Luxury Suite', 'Lyxsviten'], text: ['Two theme rooms: Beach Villa and Retro Disco. Looks only.', 'Två temarum: Strandvilla och Retrodisco. Bara utseende.'] },
-  diamantpase: { usd: '$2.99', kr: 29, namn: ['Diamond Pouch', 'Diamantpåse'], text: ['150 diamonds to finish buildings right away.', '150 diamanter för att bygga klart direkt.'] },
-  dricks: { usd: '$0.99', kr: 10, namn: ['Tip Jar', 'Dricksburken'], text: ['2,000 coins and 20 diamonds.', '2 000 mynt och 20 diamanter.'] },
-  diamantkista: { usd: '$19.99', kr: 199, namn: ['Diamond Chest', 'Diamantkistan'], text: ['2,500 diamonds for buildings, turbo and coins.', '2 500 diamanter till byggen, turbo och mynt.'], marke: ['Biggest', 'Störst'] },
-};
+export const PRODUKTER = KOP;   // köpen står i data.js (KOP)
 const PFX = BUNDLE + '.';
 const TESTKOP = Q.has('testkop');
 const NP = () => plug('NativePurchases');
@@ -91,7 +84,7 @@ export function startaButik(nar){
 }
 
 // ---------- betygsfrågan (Apples egen ruta, bara i glada ögonblick) ----------
-const RK = 'pixelresort.betyg';
+const RK = 'pixelclinic.betyg';
 export function gladtOgonblick(varfor, speldagar){
   let s = {}; try { s = JSON.parse(localStorage.getItem(RK) || '{}') || {}; } catch { /* ok */ }
   s.glad = (s.glad | 0) + 1;
@@ -135,15 +128,15 @@ export function flerIkon(a, px = 22){
 }
 export function oppnaSpel(a){ try { st8()?.flerSpel(String(a.namn || a.id).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30)); } catch { /* ok */ } oppna(a.url || storeUrl(a.id)); }
 export function dela(){
-  const text = L(['Turn a worn seaside inn into a five-star pixel hotel with me in Hospital Tycoon: Pixel Clinic!', 'Bygg ut ett slitet strandpensionat till ett femstjärnigt pixelhotell med mig i Hospital Tycoon: Pixel Clinic!']);
+  const text = L(['Grow a tiny corner clinic into a whole pixel hospital with me in Hospital Tycoon: Pixel Clinic!', 'Bygg upp en liten hörnmottagning till ett helt pixelsjukhus med mig i Hospital Tycoon: Pixel Clinic!']);
   if(window.flerspel8) return window.flerspel8.dela({ id: APP_STORE_ID, titel: 'Hospital Tycoon: Pixel Clinic', text });
   return Promise.resolve('avbruten');
 }
 
 // ---------- notiser ----------
-// Lokala, schemalagda när appen går i bakgrunden: kassan är full, dagens VIP-gäst, gåvan, och en påminnelse
+// Lokala, schemalagda när appen går i bakgrunden: kassan är full, dagens sällsynta patient, gåvan, och en påminnelse
 // efter 3 och 7 dagar. Högst 2 per dag, aldrig 21–08, inget efter 14 dagar. Push-koden skickas till vår server.
-const NK = 'pixelresort.notis';
+const NK = 'pixelclinic.notis';
 const TESTN = Q.has('testnotis');
 const LN = () => plug('LocalNotifications') || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
 const PN = () => plug('PushNotifications');
@@ -153,15 +146,15 @@ const IDS = { kassa: 601, vip: 602, gava: 603, tre: 604, sju: 605 };
 const tillat = (ms) => { const d = new Date(ms); if(d.getHours() >= 21){ d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if(d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); };
 const kl = (dagar, t, m = 0) => { const d = new Date(); d.setDate(d.getDate() + dagar); d.setHours(t, m, 0, 0); return d.getTime(); };
 let lage = () => ({});
-// lage() → { kassaFull: ms|null, hotell, vip: bool }
+// lage() → { kassaFull: ms|null, sjukhus }
 export function notisPlan(t = Date.now()){
   const s = lage(), ut = [], tim = Math.min(20, Math.max(9, N.timme | 0));
-  if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 0, t: s.kassaFull, body: L(['The till at {0} is full. Your guests have paid while you were away!', 'Kassan på {0} är full. Gästerna har betalat medan du var borta!'], s.hotell) });
-  ut.push({ id: IDS.vip, prio: 1, t: kl(1, tim, 5), body: L(['Today\'s VIP guest is waiting at the reception and wants a sea view.', 'Dagens VIP-gäst står i receptionen och vill ha havsutsikt.']) });
-  ut.push({ id: IDS.gava, prio: 2, t: kl(2, tim, 5), body: L(['A gift from the hotel guide is waiting for you at {0}.', 'En gåva från hotellguiden väntar på dig på {0}.'], s.hotell) });
+  if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 0, t: s.kassaFull, body: L(['The till at {0} is full. Your patients have paid while you were away!', 'Kassan på {0} är full. Patienterna har betalat medan du var borta!'], s.sjukhus) });
+  ut.push({ id: IDS.vip, prio: 1, t: kl(1, tim, 5), body: L(['A patient with a very rare illness is in the waiting room today. Can you cure it?', 'En patient med en mycket sällsynt sjukdom sitter i väntrummet i dag. Kan du bota den?']) });
+  ut.push({ id: IDS.gava, prio: 2, t: kl(2, tim, 5), body: L(['Your daily gift is waiting at {0}.', 'Dagens gåva väntar på dig på {0}.'], s.sjukhus) });
   const server = !!(N.token && !N.av);
-  if(!server) ut.push({ id: IDS.tre, prio: 2, t: kl(3, tim, 10), body: L(['The bus is full of new guests. Is there a free room?', 'Bussen är full av nya gäster. Finns det ett ledigt rum?']) });
-  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, tim, 10), body: L(['The hotel guide is coming soon. One more star for {0}?', 'Hotellguiden kommer snart. En stjärna till åt {0}?'], s.hotell) });
+  if(!server) ut.push({ id: IDS.tre, prio: 2, t: kl(3, tim, 10), body: L(['The waiting room is full and the doctors need you!', 'Väntrummet är fullt och läkarna behöver dig!']) });
+  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, tim, 10), body: L(['{0} is waiting for you. One more level to go?', '{0} väntar på dig. En nivå till?'], s.sjukhus) });
   for(const n of ut){ n.t = tillat(n.t); n.title = 'Hospital Tycoon'; }
   const perDag = new Map(), beh = [];
   for(const n of ut.sort((a, b) => a.prio - b.prio)){ const d = new Date(n.t).toDateString(), c = perDag.get(d) || 0; if(c < 2){ perDag.set(d, c + 1); beh.push(n); } }
@@ -176,7 +169,7 @@ async function schemalagg(){
 }
 let serverInfo = () => ({});
 // «jag är här» till clinic.8bitcat.io: språk, pushkod (null = notiser av), stjärnor och svit. Servern skickar
-// kom tillbaka-push efter 3/7/14 dagar och «din kompis har gäster nu» till kompisarna. Kastar aldrig.
+// kom tillbaka-push efter 3/7/14 dagar och «din kompis botar patienter nu» till kompisarna. Kastar aldrig.
 let senastDag = '';
 export function tillServern(){
   try {
