@@ -19,9 +19,8 @@
   8bitcat-token och inte byter gh-konto.
 
 ## Nästa steg
-1. **Ljudet:** job-000356 (`tools/ljud/hc_kedja.sh`) gör musik i 3 låtar och sedan 16 effektljud. Låt 1 och 2 var klara 20:31.
-   När kedjan är klar committar `tools/ljud/hc_commit.sh` bara `spel/audio/` och säger till Carl.
-   Vakten skriver var 5:e minut i `tools/ljud/ut/vakt.log`.
+1. **Ljudet är klart** (job-000356 slutade 21:35): 3 låtar och 13 effekter i `spel/audio/`, commit 2eb7160 och 23b56bb.
+   Nysljudet blev för kort (0,13 s), så nysningen spelar syntljudet. Ett nytt nysljud kan göras med `gen_hc_sfx.py` i grafikkortets kö.
 2. **1.0.1 = musiken och ljuden som självuppdatering**, men **först när 1.0 är READY_FOR_SALE**. Ingen självuppdatering
    (OTA) medan versionen granskas (App Store-läget 21 dec). Lyssna först igenom ljuden, kör `cd spel && node testa.cjs`
    och sedan `node tools/slapp.mjs 1.0.1 "Musik och ljud"`. Det bumpar VERSION, packar
