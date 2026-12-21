@@ -13,3 +13,13 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - **Tio nivåer (Carls kommentar):** från Hörnmottagningen (8×9 rutor) till Ljungby Hamns sjukhus (16×27). Varje nivå har tre mål och låser upp nya rumstyper. Rummen kan byggas ut i fyra storlekar (större väntrum, fler sängar), och utrustningen finns i tre nivåer (Enkel, Bättre, Lyx). Allt står i `spel/js/data.js`.
 - Konceptets «fem våningar» blir de tio nivåerna, eftersom Carl bad om tio vid släppet.
 - Köpen följer betalplanen i KONCEPT.md: Startpaketet $1.99 (19 kr), Guldstetoskop $4.99 (49 kr), Ambulanshelikopter $5.99 (59 kr), Diamanthög $9.99 (99 kr, förbrukas) och Hela sjukhuset $24.99 (249 kr). Kaffekassan $0.99 (förbrukas) läggs till, så att prisstegen har ett köp på högst $0.99 (G3). Inga slumplådor och ingen reklam.
+
+## 21 dec, kväll – grafiken och första genomspelningen
+- Korset på fasaden, i appikonen, på ambulansen och på helikoptern är grönt i stället för rött. Det röda korset på vitt
+  är ett skyddat emblem (Genèvekonventionerna), och Apple brukar avslå appar som använder det.
+- Startrummen står en rad upp från nederkanten, så att nedersta golvraden är en korridor från entrén. Förut låg
+  receptionens och väntrummets dörrar mot gatan, och patienterna kunde inte gå in.
+- Provrummet i kanRum har ett positivt id (999999). Med −99 räknade vägsökningen det inte som ett rum, och inga nya
+  rum gick att placera.
+- Guidens textruta räknar höjden från de riktiga radbrytningarna.
+- Testet `spel/testa.cjs` följer guidens eget mål (`window.SPEL.guideMal()`) och spelar alla sex stegen utan fel.

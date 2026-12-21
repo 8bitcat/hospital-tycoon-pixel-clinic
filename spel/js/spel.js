@@ -6,7 +6,7 @@ import * as G from './grafik.js';
 import { NIVAER, RUM, SAKER, SJUK, KOP, RUTA, GAVOR, KASSA_TIM, KASSA_TIM_HELI, klarDia, rumNiva, RUMORDNING, NAMN } from './data.js';
 import { V, EX, UTE, nyttSpel, bygg, rekt, rumKlart, steg, nyT, nyPatient, hjartan, kanRum, kanSak, platsForRum, platsForSak, nyttRum,
   placeraPersonal, anstall, cellPx, dagStr, sasong, personalI, stationer } from './varld.js';
-import { C, FARG, kn, traff, text, bredd, stycke, ikon, bild, panel, rundKnapp, knapp, matare, toast, ritaToast, tal, tid } from './ui.js';
+import { C, FARG, kn, traff, text, bredd, radbryt, stycke, ikon, bild, panel, rundKnapp, knapp, matare, toast, ritaToast, tal, tid } from './ui.js';
 import * as M from './menyer.js';
 import { ljudStart, ljud, musik } from './ljud.js';
 import * as P from './plattform.js';
@@ -102,8 +102,8 @@ export const personalTak = () => NIVAER[S.niva].personal + (S.kop.startpaket || 
 export const sjukhusNamn = () => L(NIVAER[S.niva].namn);
 
 // Nästa nivå: golvet växer uppåt och åt höger, allt flyttas ner lika många rader så att entrén står kvar
-export function nastaNiva(){
-  if(!nivaKlar()) return;
+export function nastaNiva(tvinga){
+  if(S.niva >= NIVAER.length - 1 || (tvinga !== true && !nivaKlar())) return;
   const [, fh0] = NIVAER[S.niva].golv; S.niva++; const [, fh1] = NIVAER[S.niva].golv, dy = fh1 - fh0;
   for(const r of S.rum) r.y += dy; for(const s of S.saker) s.y += dy;
   S.nivaStat = { bota: 0, mynt: 0, akut: 0, sjuk: {} };
@@ -430,8 +430,8 @@ function ritaGuide(){
   } else if(!m.plac) g.fillRect(0, 0, C.W, C.H);
   // textrutan: uppe om målet är långt ner, annars nere
   const tw = C.W - 32, rader = stycke.length && 1; void rader;
-  const bw = tw - 24, st = 16; const hTxt = Math.max(1, Math.ceil(bredd(m.text, st) / (bw - 64))) * 21;
-  const bh = Math.max(96, hTxt + (m.nasta ? 92 : 58));
+  const bw = tw - 24, st = 16; const hTxt = Math.max(1, radbryt(m.text, bw - 64, st).length) * 21;
+  const bh = Math.max(110, hTxt + 88);
   const nere = !mal || mal.y < C.H * 0.5;
   const by = nere ? Math.min(C.H - C.sb - bh - 100, mal ? Math.max(mal.y + mal.h + 40, C.H * 0.5) : C.H * 0.42) : Math.max(C.st + 96, (mal ? mal.y : C.H) - bh - 60);
   const bx = 16;
@@ -548,5 +548,7 @@ document.fonts?.load?.('16px Pix').catch(() => {});
 requestAnimationFrame(loop);
 
 // för testerna och skärmbilderna
-window.SPEL = { S: () => S, T, C, V, kn: () => C.KN.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })), cam, nastaNiva, centrera, guideStart, oppna: (...a) => M.oppna(...a), anstall: (r) => anstall(S, r), bygg: () => { bygg(S); placeraPersonal(S); }, spara };
+window.SPEL = { S: () => S, T, C, V, kn: () => C.KN.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
+  guideMal: () => { const m = guideMal(); if(!m) return null; const k = m.id ? C.KN.filter((k) => m.id.test(k.id)).pop() : null; return { text: m.text, vanta: !!m.vanta, nasta: !!m.nasta, mal: k ? { id: k.id, x: k.x, y: k.y, w: k.w, h: k.h } : null }; },
+  cam, nastaNiva, centrera, guideStart, oppna: (...a) => M.oppna(...a), anstall: (r) => anstall(S, r), bygg: () => { bygg(S); placeraPersonal(S); }, spara };
 void NAMN; void GAVOR; void klarDia; void stationer;

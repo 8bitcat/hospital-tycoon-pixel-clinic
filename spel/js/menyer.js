@@ -343,7 +343,7 @@ const TYPER = {
   valkommen(m){
     const s = S(), heli = s.kop.helikopter || s.kop.helasjukhuset;
     ruta(L(['Welcome back!', 'Välkommen tillbaka!']), 'kassa', (x, y, w) => {
-      stycke(L(['While you were away the hospital kept curing patients. The till holds {0}:', 'Medan du var borta fortsatte sjukhuset att bota patienter. I kassan finns {0}:'], L(['{0} hours', '{0} timmar'], F.kassaTim())), x, y + 10, w, { storlek: 14 });
+      stycke(L(['While you were away your staff kept curing patients. This is in the till (it fills for up to {0}):', 'Medan du var borta fortsatte personalen att bota patienter. Det här finns i kassan (den fylls i upp till {0}):'], L(['{0} hours', '{0} timmar'], F.kassaTim())), x, y + 10, w, { storlek: 14 });
       ikon('mynt', x + w / 2 - 70, y + 64, 2); text(tal(m.summa), x + w / 2 - 30, y + 90, { storlek: 26 });
       let yy = y + 112;
       if(m.full && !heli){ stycke(L(['The till was full after {0} hours, so some coins were lost. The Air Ambulance keeps it filling for 24 hours.', 'Kassan var full efter {0} timmar, så en del mynt gick förlorade. Ambulanshelikoptern fyller den i 24 timmar.'], F.kassaTim()), x, yy, w, { storlek: 13, farg: FARG.rod, rad: 16 });

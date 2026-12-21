@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital Tycoon: Pixel Clinic – granskningsark</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; padding: 0 0 40px; background: #efe6d4; color: #3a2a34; font: 13px/1.3 Verdana, sans-serif; width: 1400px; }
+  h1 { margin: 0; padding: 8px 12px; background: #5f8f7e; color: #fff8ec; font-size: 16px; }
+  section { padding: 6px 12px 10px; border-bottom: 2px solid #d8c2a0; }
+  section.gras { background: #86c04a; } section.mork { background: #4a6e60; color: #fff8ec; }
+  h2 { margin: 4px 0 6px; font-size: 14px; }
+  .rad { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-end; margin-bottom: 8px; }
+  .sak { display: flex; flex-direction: column; align-items: center; font-size: 10px; }
+  canvas { image-rendering: pixelated; display: block; }
+</style>
+</head>
+<body>
+<h1>Hospital Tycoon: Pixel Clinic – all grafik (js/grafik.js), 1 bildpunkt = 2×2</h1>
+<div id="ark"></div>
+<script src="js/kit.js"></script>
+<script src="js/figur.js"></script>
+<script type="module">
+import * as G from './js/grafik.js';
+import { RUM, RUMORDNING, SAKER, SJUK, ROLLER, KOP, TEMAN, NIVAER } from './js/data.js';
+const ark = document.getElementById('ark');
+let sek, rad;
+const sektion = (titel, klass) => { sek = document.createElement('section'); if(klass) sek.className = klass; sek.id = 's' + (ark.children.length + 1); const h = document.createElement('h2'); h.textContent = titel; sek.appendChild(h); ark.appendChild(sek); nyRad(); };
+const nyRad = () => { rad = document.createElement('div'); rad.className = 'rad'; sek.appendChild(rad); };
+const duk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+const lagg = (c, text) => { const d = document.createElement('div'); d.className = 'sak'; d.appendChild(c); if(text){ const s = document.createElement('span'); s.textContent = text; d.appendChild(s); } rad.appendChild(d); return c; };
+// en bild i bildpunkter → ×2
+const x2 = (b, text) => { const [c, g] = duk(b.width * 2, b.height * 2); G.rit(g, b, 0, 0); return lagg(c, text); };
+const fig = (o, text) => { const [c, g] = duk(88, 92); G.figur(g, o, 44, 80); return lagg(c, text); };
+const SYMPTOM = [...new Set(Object.values(SJUK).map(s => s.symptom))];
+
+// ---------- 1. översikt: ett litet sjukhus ----------
+sektion('Översikt – nivå 4, klassiskt tema', 'gras');
+{
+  const FB = 12, FH = 10, n = 4, ox = 3, oy = 2, W = (FB + 8) * 32, H = (FH + 5) * 32 + 16, [c, g] = duk(W, H);
+  for(let y = 0; y < FH + 6; y++) for(let x = 0; x < FB + 8; x++) G.rit(g, x >= FB + 5 ? G.gata(x === FB + 5 ? 'trottoar' : x === FB + 6 ? 'linje' : 'gata', x, y) : G.ute(x, y), x * 32, y * 32);
+  G.rit(g, G.gata('infart', 1, 6), (FB + 7) * 32, 6 * 32);
+  const X = x => (ox + x) * 32, Y = y => (oy + y) * 32 + 16;
+  for(let y = 0; y < FH; y++) for(let x = 0; x < FB; x++) G.rit(g, G.korridor(x, y, n), X(x), Y(y));
+  G.rit(g, G.ytterVagg(FB, FH, n), X(0) - 8, Y(0) - 48);
+  const rum = [['reception', 4, 0, 4, 3], ['vantrum', 0, 0, 4, 4], ['unders', 8, 0, 4, 3], ['apotek', 0, 5, 4, 3], ['rontgen', 8, 4, 4, 4], ['barn', 4, 5, 4, 3]];
+  const saker = [['disk', 5, 1, 1], ['vaxt', 4, 1, 0], ['nummer', 7, 2, 0], ['stol', 0, 1, 1], ['stol', 1, 1, 0], ['soffa', 2, 3, 1], ['kaffe', 3, 1, 0], ['akvarium', 0, 3, 1], ['brits', 9, 1, 0], ['skrivbord', 11, 1, 1], ['skelett', 8, 1, 0],
+    ['apoteksdisk', 1, 7, 0], ['hylla', 0, 6, 1], ['hylla', 3, 6, 0], ['rontgen', 9, 6, 1], ['skarm', 11, 7, 0], ['ljuslada', 8, 5, 1], ['barnsang', 4, 6, 1], ['leksaker', 7, 6, 0], ['ballonger', 6, 7, 1], ['gunghast', 4, 7, 2]];
+  for(const [t, x, y, b, h] of rum){ G.rit(g, G.rumBak(t, b, h, 'standard', n), X(x), Y(y)); G.rit(g, G.rumSkylt(t), X(x) + b * 16 - 16, Y(y) + 4); }
+  const lista = [];
+  for(const [id, x, y, t] of saker) lista.push({ y: Y(y + 1), f: () => { const s = G.sak(id, t, 1); G.rit(g, s, X(x), Y(y + SAKER[id].h) - s.height * 2); } });
+  const folk = [[{ roll: 'reception', look: 0, anim: 'work', dir: 0, fi: 1 }, 6, 1.1], [{ roll: 'patient', look: 0, anim: 'walk', dir: 1, fi: 2, symptom: 'snuva' }, 5.5, 4.6], [{ roll: 'patient', look: 1, anim: 'sit', dir: 0, fi: 0, symptom: 'prickar' }, 0.5, 2], [{ roll: 'patient', look: 4, anim: 'sit', dir: 0, fi: 0, symptom: 'trott' }, 1.5, 2],
+    [{ roll: 'lakare', look: 0, anim: 'work', dir: 2, fi: 0 }, 10.6, 2.3], [{ roll: 'patient', look: 2, anim: 'lie', dir: 0, fi: 0, symptom: 'mage' }, 10, 1.75], [{ roll: 'skoterska', look: 0, anim: 'work', dir: 0, fi: 0 }, 2, 6.9], [{ roll: 'patient', look: 3, anim: 'idle', dir: 1, fi: 0, symptom: 'hosta' }, 2, 8.6],
+    [{ roll: 'skoterska', look: 2, anim: 'idle', dir: 2, fi: 0 }, 11.5, 6.6], [{ roll: 'barn', look: 1, anim: 'happy', dir: 0, fi: 2, frisk: true }, 6, 9.4], [{ roll: 'vaktmastare', look: 0, anim: 'walk', dir: 3, fi: 3 }, 4.6, 9.3], [{ roll: 'patient', look: 5, anim: 'walk', dir: 2, fi: 5, symptom: 'ben' }, 9, 9.5],
+    [{ roll: 'patient', look: 7, anim: 'walk', dir: 3, fi: 1, symptom: 'kastrull' }, 6.8, 4.5], [{ roll: 'barn', look: 0, anim: 'lie', dir: 0, fi: 0, symptom: 'feber' }, 5, 6.75], [{ roll: 'lakare', look: 1, anim: 'walk', dir: 0, fi: 6 }, 4.4, 4.2]];
+  for(const [o, x, y] of folk) lista.push({ y: Y(y), f: () => G.figur(g, o, X(x), Y(y)) });
+  lista.sort((a, b) => a.y - b.y).forEach(q => q.f());
+  G.rit(g, G.flack(0), X(7.2), Y(9.2)); G.rit(g, G.bubbla('rum_apotek'), X(5.5) - 18, Y(4.6) - 90); G.rit(g, G.bubbla('hjarta'), X(6) - 18, Y(9.4) - 84);
+  for(const [t, x, y, b, h] of rum) G.rit(g, G.rumFram(t, b, 'standard'), X(x), Y(y + h) - 8);
+  G.rit(g, G.ytterFram(FB, n), X(0) - 8, Y(FH) - 4);
+  G.ritFot(g, G.trad(0), 50, Y(3)); G.ritFot(g, G.trad(2), 44, Y(8)); G.ritFot(g, G.buske(1), X(2), Y(FH) + 40); G.ritFot(g, G.lykta(), X(5) + 10, Y(FH) + 52); G.ritFot(g, G.bank(), X(9), Y(FH) + 44); G.ritFot(g, G.blomrabatt(0), X(8), Y(FH) + 30); G.ritFot(g, G.blomrabatt(1), X(4), Y(FH) + 30);
+  G.ritFot(g, G.ambulans(0, true), (FB + 7) * 32, 180); G.ritFot(g, G.bil(1, 0), (FB + 7) * 32, 420);
+  G.rit(g, G.journal(150, 26), 8, 6); G.rit(g, G.ikon('mynt'), 22, 22); G.rit(g, G.ikon('hjarta'), 120, 22); G.rit(g, G.ikon('diamant'), 216, 22); G.matare(g, 156, 30, 48, 12, 0.7, 'rod');
+  lagg(c);
+}
+
+// ---------- 2. mark och golv ----------
+sektion('Mark: gräs, gata (gata, linje, infart, trottoar) och korridorgolvet nivå 0–9');
+{ const [c, g] = duk(8 * 32, 3 * 32); for(let y = 0; y < 3; y++) for(let x = 0; x < 8; x++) G.rit(g, G.ute(x, y), x * 32, y * 32); lagg(c, 'ute'); }
+{ const [c, g] = duk(5 * 32, 3 * 32); const t = ['gata', 'linje', 'infart', 'gata', 'trottoar']; for(let y = 0; y < 3; y++) for(let x = 0; x < 5; x++) G.rit(g, G.gata(t[x], x, y), x * 32, y * 32); lagg(c, 'gata · linje · infart · gata · trottoar'); }
+nyRad();
+for(let n = 0; n < 10; n++){ const [c, g] = duk(4 * 32, 3 * 32); for(let y = 0; y < 3; y++) for(let x = 0; x < 4; x++) G.rit(g, G.korridor(x, y, n), x * 32, y * 32); lagg(c, 'nivå ' + n); }
+
+// ---------- 3. ytterväggen ----------
+sektion('Ytterväggen nivå 0–9 (ytterVagg + ytterFram, golv = korridor)', 'gras');
+for(let n = 0; n < 10; n++){ const fb = 7, fh = 2, [c, g] = duk((fb * 16 + 8) * 2, (fh * 16 + 28 + 6) * 2);
+  for(let y = 0; y < fh; y++) for(let x = 0; x < fb; x++) G.rit(g, G.korridor(x, y, n), 8 + x * 32, 48 + y * 32);
+  G.rit(g, G.ytterVagg(fb, fh, n), 0, 0); G.rit(g, G.ytterFram(fb, n), 0, 48 + fh * 32 - 4); lagg(c, 'nivå ' + n); if(n === 4) nyRad(); }
+
+// ---------- 4. rummen ----------
+sektion('Rummen (rumBak + rumSkylt + rumFram), största storleken, klassiskt tema');
+const ritaRum = (t, b, h, tema, niva, text) => { const [c, g] = duk(b * 32, h * 32 + 6); G.rit(g, G.rumBak(t, b, h, tema, niva), 0, 0); G.rit(g, G.rumSkylt(t), b * 16 - 16, 4); G.rit(g, G.rumFram(t, b, tema), 0, h * 32 - 8); lagg(c, text); };
+for(const t of RUMORDNING){ const s = RUM[t].storlek[3]; ritaRum(t, s[0], s[1], 'standard', 5, t + ' ' + s[0] + '×' + s[1]); }
+nyRad();
+for(const t of RUMORDNING){ const s = RUM[t].storlek[0]; ritaRum(t, s[0], s[1], 'standard', 0, t + ' ' + s[0] + '×' + s[1]); }
+sektion('Teman (standard, bla, sol, skog, godis)');
+for(const t of ['unders', 'vantrum', 'barn', 'rontgen', 'cafe']){ for(const tema of Object.keys(TEMAN)) ritaRum(t, 4, 3, tema, 9, t + ' · ' + tema); nyRad(); }
+sektion('Byggplats (fi 0–3)');
+for(let f = 0; f < 4; f++) x2(G.byggplats(4, 3, f), 'fi ' + f);
+x2(G.byggplats(6, 5, 1), '6×5'); x2(G.byggplats(3, 3, 2), '3×3');
+
+// ---------- 5. sakerna ----------
+sektion('Sakerna: nivå 0, 1, 2 och menybilden (på golv)');
+for(const id of Object.keys(SAKER)){ const D = SAKER[id], [c, g] = duk(D.b * 32 * 3 + 12 + 36, D.h * 32 + 34);
+  for(let t = 0; t < 3; t++){ const x = t * (D.b * 32 + 4); for(let j = 0; j < D.h; j++) for(let i = 0; i < D.b; i++) G.rit(g, G.korridor(i, j, 6), x + i * 32, 32 + j * 32); G.rit(g, G.sak(id, t, 1), x, 0); }
+  G.rit(g, G.sakIkon(id), D.b * 32 * 3 + 14, D.h * 32); lagg(c, id); }
+sektion('Saker som rör sig (fi 0–3)');
+for(const id of ['akvarium', 'tv', 'kaffe', 'vatten', 'centrifug', 'labbank', 'monitor', 'skarm', 'ballonger', 'gunghast', 'oplampa', 'rontgen', 'skanner', 'droppstall']){ const D = SAKER[id], [c, g] = duk(D.b * 32 * 4, D.h * 32 + 32); for(let f = 0; f < 4; f++) G.rit(g, G.sak(id, 2, f), f * D.b * 32, 0); lagg(c, id); }
+
+// ---------- 6. figurerna ----------
+sektion('Figurerna: alla utseenden (idle, framifrån)', 'gras');
+for(const roll of Object.keys(G.LOOKS)){ for(let l = 0; l < G.LOOKS[roll]; l++) fig({ roll, look: l, anim: 'idle', dir: 0, fi: 0 }, roll + ' ' + l); }
+sektion('Riktningar och animationer', 'gras');
+for(const roll of ['lakare', 'skoterska', 'patient', 'barn', 'reception', 'vaktmastare']){ for(let d = 0; d < 4; d++) fig({ roll, look: roll === 'patient' ? 1 : 0, anim: 'walk', dir: d, fi: 2 }, roll + ' gå ' + d); for(let f = 0; f < 8; f += 2) fig({ roll, look: 0, anim: 'walk', dir: 3, fi: f }, 'fi ' + f); for(let f = 0; f < 8; f += 2) fig({ roll, look: 0, anim: 'walk', dir: 0, fi: f }, 'fi ' + f); nyRad(); }
+for(const anim of ['idle', 'sit', 'work', 'happy', 'sleep', 'lie']){ for(let d = 0; d < 4; d++) fig({ roll: 'lakare', look: 2, anim, dir: d, fi: anim === 'happy' ? 2 : 1 }, anim + ' ' + d); for(let d = 0; d < 4; d++) fig({ roll: 'patient', look: 3, anim, dir: d, fi: anim === 'happy' ? 3 : 5 }, anim + ' ' + d); fig({ roll: 'barn', look: 1, anim, dir: 0, fi: 2 }, 'barn'); fig({ roll: 'skoterska', look: 1, anim, dir: 3, fi: 2 }, 'sköterska'); nyRad(); }
+sektion('Sjukdomstecknen (framifrån, från sidan, bakifrån, liggande, barn)', 'gras');
+for(const s of SYMPTOM){ fig({ roll: 'patient', look: SYMPTOM.indexOf(s) % 8, anim: 'idle', dir: 0, fi: 1, symptom: s }, s); fig({ roll: 'patient', look: SYMPTOM.indexOf(s) % 8, anim: 'idle', dir: 0, fi: 2, symptom: s }, 'fi 2'); fig({ roll: 'patient', look: (SYMPTOM.indexOf(s) + 3) % 8, anim: 'walk', dir: 3, fi: 2, symptom: s }, 'sida'); if(SYMPTOM.indexOf(s) % 3 === 2) nyRad(); }
+nyRad();
+for(const s of SYMPTOM){ fig({ roll: 'patient', look: 0, anim: 'lie', dir: 0, fi: 1, symptom: s }, s + ' ligg'); fig({ roll: 'barn', look: SYMPTOM.indexOf(s) % 4, anim: 'sit', dir: 0, fi: 1, symptom: s }, 'barn sitt'); fig({ roll: 'patient', look: 1, anim: 'walk', dir: 1, fi: 1, symptom: s }, 'bak'); if(SYMPTOM.indexOf(s) % 3 === 2) nyRad(); }
+nyRad();
+fig({ roll: 'patient', look: 1, anim: 'idle', dir: 0, fi: 0, bebis: true }, 'bebis'); fig({ roll: 'patient', look: 1, anim: 'walk', dir: 3, fi: 2, bebis: true }, 'bebis sida'); fig({ roll: 'patient', look: 1, anim: 'lie', dir: 0, fi: 0, bebis: true }, 'bebis ligg');
+fig({ roll: 'patient', look: 0, anim: 'idle', dir: 0, fi: 0, symptom: 'snuva', frisk: true }, 'frisk'); fig({ roll: 'patient', look: 0, anim: 'happy', dir: 0, fi: 2, frisk: true }, 'frisk glad');
+sektion('Porträtt 20×20');
+for(const roll of Object.keys(G.LOOKS)) for(let l = 0; l < G.LOOKS[roll]; l++) x2(G.portratt(roll, l), roll + ' ' + l);
+
+// ---------- 7. ikoner och menyer ----------
+const IKONER = 'mynt hjarta diamant stjarna bygg personal butik mer gava uppdrag bok kompisar installningar ljud musik notis sprak fler dela stang ok las pil klocka ambulans helikopter stetoskop turbo plus flytta salja uppgradera utbygg tema kassa sasong betyg integritet support aterstall guide kalender'.split(' ');
+sektion('Ikonerna 16×16', 'mork');
+for(const n of IKONER) x2(G.ikon(n), n);
+nyRad(); for(const t of RUMORDNING) x2(G.ikon('rum_' + t), t);
+nyRad(); for(const r of Object.keys(ROLLER)) x2(G.ikon('roll_' + r), r); for(const s of SYMPTOM) x2(G.ikon('sjuk_' + s), s);
+nyRad(); for(const k of Object.keys(KOP)) x2(G.ikon('kop_' + k), k);
+sektion('Ikonerna på papper, pratbubblor och rumsskyltar');
+{ const [c, g] = duk(700, 120); G.rit(g, G.panel(350, 60, 'papper'), 0, 0); let i = 0; for(const n of [...IKONER, ...Object.keys(KOP).map(k => 'kop_' + k), ...RUMORDNING.map(t => 'rum_' + t)]){ G.rit(g, G.ikon(n), 12 + (i % 19) * 36, 28 + ((i / 19) | 0) * 30); i++; } lagg(c); }
+nyRad(); for(const n of [...SYMPTOM.map(s => 'sjuk_' + s), 'hjarta', 'arg', 'zzz', 'utrop', 'mynt', 'kaffe', 'wc', 'bebis']) x2(G.bubbla(n), n.replace('sjuk_', ''));
+nyRad(); for(const t of RUMORDNING){ x2(G.bubbla('rum_' + t), t); } nyRad(); for(const t of RUMORDNING) x2(G.rumSkylt(t), t);
+sektion('Menyerna: journaltavla, ark, bricka, knappar, flikar, mätare');
+x2(G.journal(180, 30), 'journal 180×30'); x2(G.journal(90, 44), 'journal 90×44');
+nyRad(); x2(G.panel(150, 90, 'papper'), 'panel papper'); x2(G.panel(90, 60, 'mint'), 'panel mint'); x2(G.panel(60, 18, 'mork'), 'panel mork'); x2(G.panel(80, 20, 'papper'), 'papper låg');
+nyRad();
+{ const [c, g] = duk(390, 110); G.rit(g, G.bricka(195, 55), 0, 0); const F = ['rod', 'mint', 'gul', 'bla', 'gra', 'vit'], IK2 = ['bygg', 'personal', 'butik', 'uppdrag', 'bok', 'mer']; F.forEach((f, i) => { G.rit(g, G.rundKnapp(26, f, i === 4), 10 + i * 62, 30); G.rit(g, G.ikon(IK2[i]), 20 + i * 62, 38 + (i === 4 ? 4 : 0)); }); G.rit(g, G.prick(), 50, 26); lagg(c, 'bricka + rundKnapp 26 (den grå är nertryckt) + prick'); }
+nyRad(); for(const f of ['rod', 'mint', 'gul', 'bla', 'gra', 'vit']){ x2(G.knapp(48, 16, f, false), f); x2(G.knapp(48, 16, f, true), 'nere'); } x2(G.rundKnapp(16, 'rod', false), '16'); x2(G.rundKnapp(12, 'mint', false), '12'); x2(G.rundKnapp(34, 'gul', false), '34');
+nyRad(); x2(G.flik(40, 14, true), 'flik aktiv'); x2(G.flik(40, 14, false), 'flik'); x2(G.prick(), 'prick'); for(let i = 0; i < 6; i++) x2(G.konfetti(i)); for(let i = 0; i < 4; i++) x2(G.smaMynt(i)); x2(G.hjartaLiten(), 'hjärta'); for(let v = 0; v < 3; v++) x2(G.flack(v), 'fläck ' + v); x2(G.hand(0), 'hand'); x2(G.hand(1)); x2(G.ledig(true), 'ledig'); x2(G.ledig(false)); x2(G.ram(2, 2, true), 'ram'); x2(G.ram(3, 2, false)); for(let f = 0; f < 4; f++) x2(G.puff(f), 'puff ' + f);
+nyRad(); { const [c, g] = duk(420, 60); G.rit(g, G.panel(210, 30, 'papper'), 0, 0); ['rod', 'gron', 'gul', 'bla'].forEach((f, i) => G.matare(g, 12 + i * 70, 28, 60, 12, 0.25 + i * 0.22, f)); G.ekg(g, 300, 24, 100, 24, 1.3); lagg(c, 'matare och ekg'); }
+
+// ---------- 8. ute och fordon ----------
+sektion('Utemiljön och fordonen', 'gras');
+for(let v = 0; v < 3; v++) x2(G.trad(v), 'träd ' + v); for(let v = 0; v < 3; v++) x2(G.buske(v), 'buske ' + v); x2(G.lykta(), 'lykta'); x2(G.bank(), 'bänk'); for(let v = 0; v < 3; v++) x2(G.blomrabatt(v), 'rabatt ' + v);
+nyRad(); for(let v = 0; v < 5; v++) x2(G.bil(v, 0), 'bil ' + v); x2(G.bil(0, 1, true), 'bakifrån'); x2(G.ambulans(0, false), 'ambulans'); x2(G.ambulans(1, true), 'blink'); x2(G.ambulans(0, true, true), 'bakifrån');
+for(let f = 0; f < 4; f++) x2(G.helikopter(f), 'helikopter ' + f); x2(G.helipad(), 'helipad');
+sektion('Appikonen 64×64 (×2 och ×4) och startbilden 96×96');
+x2(G.appikon(), '×2'); { const b = G.appikon(), [c, g] = duk(256, 256); g.drawImage(b, 0, 0, 256, 256); lagg(c, '×4'); } { const b = G.appikon(), [c, g] = duk(64, 64); g.drawImage(b, 0, 0); lagg(c, '×1'); }
+{ const b = G.splash(), [c, g] = duk(288, 288); g.drawImage(b, 0, 0, 288, 288); lagg(c, 'splash ×3'); }
+window.__klar = true;
+</script>
+</body>
+</html>

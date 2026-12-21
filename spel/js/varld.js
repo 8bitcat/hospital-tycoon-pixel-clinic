@@ -33,10 +33,11 @@ export function nyttSpel(){
   const fh = NIVAER[0].golv[1];
   // Reception nere till vänster om entrén, väntrummet bredvid och undersökningsrummet ovanför (konceptet: «en disk, två
   // stolar och en trött sjuksköterska»). Apoteket bygger spelaren själv i guiden.
-  const rec = nyttRum(S, 'reception', 0, fh - 3, 0), vr = nyttRum(S, 'vantrum', 4, fh - 3, 0), ud = nyttRum(S, 'unders', 0, fh - 7, 0);
-  S.saker.push({ id: S.nid++, sak: 'disk', rum: rec.id, x: 0, y: fh - 2, tier: 0 });
-  S.saker.push({ id: S.nid++, sak: 'stol', rum: vr.id, x: 4, y: fh - 2, tier: 0 }, { id: S.nid++, sak: 'stol', rum: vr.id, x: 6, y: fh - 2, tier: 0 });
-  S.saker.push({ id: S.nid++, sak: 'brits', rum: ud.id, x: 0, y: fh - 6, tier: 0 }, { id: S.nid++, sak: 'skrivbord', rum: ud.id, x: 2, y: fh - 5, tier: 0 });
+  // Rummen står en rad upp från nederkanten: nedersta golvraden är korridoren från entrén, och varje dörr går ut mot en korridor.
+  const rec = nyttRum(S, 'reception', 0, fh - 4, 0), vr = nyttRum(S, 'vantrum', 4, fh - 4, 0), ud = nyttRum(S, 'unders', 0, fh - 8, 0);
+  S.saker.push({ id: S.nid++, sak: 'disk', rum: rec.id, x: 0, y: fh - 3, tier: 0 });
+  S.saker.push({ id: S.nid++, sak: 'stol', rum: vr.id, x: 4, y: fh - 3, tier: 0 }, { id: S.nid++, sak: 'stol', rum: vr.id, x: 6, y: fh - 3, tier: 0 });
+  S.saker.push({ id: S.nid++, sak: 'brits', rum: ud.id, x: 0, y: fh - 7, tier: 0 }, { id: S.nid++, sak: 'skrivbord', rum: ud.id, x: 2, y: fh - 6, tier: 0 });
   S.personal.push({ id: S.nid++, roll: 'reception', namn: 'Maja', look: 0, skill: 1, rum: rec.id });
   S.personal.push({ id: S.nid++, roll: 'lakare', namn: 'Ingrid', look: 0, skill: 1, rum: ud.id });
   return S;
@@ -132,6 +133,7 @@ function byggSlots(S){
 // ---------- placering ----------
 // Rum: inom golvet, inte på andra rum, inte på entrén, rutan under dörren är korridor (ambulanshallen: nederkanten mot gatan),
 // och alla rums dörrar går fortfarande att nå från entrén.
+const TMPID = 999999;   // provrummet i kanRum (positivt, så att kanGa räknar det som ett rum)
 export function kanRum(S, typ, x, y, steg, ignorera = null){
   const [b, h] = RUM[typ].storlek[Math.min(steg, 3)];
   if(x < 0 || y < 0 || x + b > V.FB || y + h > V.FH) return false;
@@ -140,14 +142,14 @@ export function kanRum(S, typ, x, y, steg, ignorera = null){
   if(typ === 'ambulans'){ if(dy !== V.FH) return false; } else if(dy >= V.FH) return false;
   // prova: lägg rummet i en kopia av ägarrutnätet och se att alla dörrar nås
   const sparO = V.O, sparB = V.B; V.O = V.O.slice(); V.B = V.B.slice();
-  const tmp = { id: -99, typ, x, y, steg };
+  const tmp = { id: TMPID, typ, x, y, steg };
   for(let yy = 0; yy < V.FH; yy++) for(let xx = 0; xx < V.FB; xx++) if(V.O[idx(xx, yy)] === ignorera && ignorera != null){ V.O[idx(xx, yy)] = -1; V.B[idx(xx, yy)] = 0; }
-  for(let yy = y; yy < y + h; yy++) for(let xx = x; xx < x + b; xx++){ V.O[idx(xx, yy)] = -99; V.B[idx(xx, yy)] = yy === y ? 1 : 0; }
-  V.rumById.set(-99, tmp);
+  for(let yy = y; yy < y + h; yy++) for(let xx = x; xx < x + b; xx++){ V.O[idx(xx, yy)] = TMPID; V.B[idx(xx, yy)] = yy === y ? 1 : 0; }
+  V.rumById.set(TMPID, tmp);
   let ok = typ === 'ambulans' || V.O[idx(dx, dy)] === -1;
   if(ok){ const sett = nasbar(EX, V.FH + 1);
-    for(const r of S.rum.concat([tmp])){ if(r.id === ignorera) continue; const R = r.id === -99 ? rekt(tmp) : rekt(r); if(!sett[R.dorr.y * V.FB + R.dorr.x]){ ok = false; break; } } }
-  V.rumById.delete(-99); V.O = sparO; V.B = sparB;
+    for(const r of S.rum.concat([tmp])){ if(r.id === ignorera) continue; const R = r.id === TMPID ? rekt(tmp) : rekt(r); if(!sett[R.dorr.y * V.FB + R.dorr.x]){ ok = false; break; } } }
+  V.rumById.delete(TMPID); V.O = sparO; V.B = sparB;
   return ok;
 }
 export function platsForRum(S, typ, steg, nara = null){
