@@ -1,5 +1,5 @@
-# Hospital Tycoon: Pixel Clinic – servern: kompisar via sexsiffrig kod, dagens resultat (ben hittade i dag),
-# kompispush («din kompis gräver nu») och kom tillbaka-push (tysta timmar 21–08). Gratisnivån: Worker + en SQLite-Durable
+# Hospital Tycoon: Pixel Clinic – servern: kompisar via sexsiffrig kod, dagens resultat (patienter botade i dag),
+# kompispush («din kompis driver sitt sjukhus nu») och kom tillbaka-push (tysta timmar 21–08). Gratisnivån: Worker + en SQLite-Durable
 # Object (larm i stället för cron). Kopierad från heroes-tycoon/server 2026-12-20.
 # Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står i README.md.
 # Hemligheter: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), TEST_NYCKEL = nyckeln för /test/*.
