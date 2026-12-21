@@ -23,3 +23,36 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
   rum gick att placera.
 - Guidens textruta räknar höjden från de riktiga radbrytningarna.
 - Testet `spel/testa.cjs` följer guidens eget mål (`window.SPEL.guideMal()`) och spelar alla sex stegen utan fel.
+
+## 21 dec, kväll – kontrollen K1–K27 före första inskicket
+Provkört i Playwright vid 390×844 (sv, en) och 430×932 (de), som ny spelare, med notch och hemlinje (`?notch=1`).
+- **K1** Alla tryckytor är minst 44×44 pt: `kn()` i ui.js gör små ytor större, och ✕ är 44 pt. **K2** HUD och brickan
+  ligger innanför notch och hemlinje. **K3** Sidoknapparna har ord under sig (Gåva, Uppdrag, Journal, Kompisar, Veckan,
+  Turbo). **K4** Inga fel i i18n-koll på 13 språk. Bredare ord är kortade där de ligger på knappar.
+- **K5** Guidebubblan läggs under målet om det får plats, annars ovanför. Lappar ligger längst ner när en ruta är öppen.
+  **K6** Långa listor tonas ut nedtill med «▼ N till». **K7** ✕ uppe till höger, «Hoppa över» i bubblans hörn.
+- **K8** Ingen pausknapp. Spelet är ett lugnt idle-spel där tiden går även när appen är stängd, så paus skulle inte
+  betyda något. Inställningarna (musik, ljud, notiser, språk, guiden) ligger samlade under Mer.
+- **K9** Rutor som öppnas av sig själva (notisfrågan, välkommen tillbaka, erbjudandet) öppnas bara när ingen annan ruta
+  är öppen och aldrig under guiden. **K10** Målraden visar nästa mål med siffror, till exempel «Bota 18 patienter 2/18».
+- **K11** Låsta rum säger «Öppnar på nivå N». **K12** Nya rum byggs direkt från byggmenyn.
+- **K13** Första passet (en, 390×844): guiden startar på 0,3 s, första patienten är botad på 8,8 s och guiden är klar
+  på 30 s. Guidens patient går och behandlas fort, så ingen väntan blir längre än ~3 s. Inga akutfall eller temaveckor
+  innan guiden är klar.
+- **K14** Guiden går igenom receptionen, läkaren, att ställa ut en sak, att bygga ett rum och målen, och den slutar med
+  att spelaren hämtar dagens gåva. **K15** Steg som pekar på något har ingen Nästa-knapp, och ett fel tryck skakar målet
+  med röd ram.
+- **K16** Rutor glider upp och tonas in på 0,2 s. **K17** Mynt från botade patienter och dagens gåva flyger i en båge till
+  mynträknaren, som studsar. **K18** En ny nivå ger konfetti, ljud och nivårutan. Ett nytt rum står med byggställning
+  tills det är klart.
+- **K19** Patienterna kommer in från gatan genom entrén och rumsdörrarna, med gångcykel och riktning. **K20** Fel tryck
+  ger nej-ljud och skakning.
+- **K21** Händelserna `guide_steg_N`, `butik_oppnad` (med flik), `erbjudande_visat`, `kop_start`, `kop`, `kop_avbrutet`,
+  `kop_fel` och `pengar_racker_inte` skickas.
+- **K22** «För lite mynt» öppnar en ruta med det som saknas, gratisvägen, diamanter till mynt och Kaffekassan. Rutan
+  visas en gång per pass och aldrig i guiden, och mynträknaren öppnar butiken. **K23** Ingen köpknapp i bristrutan
+  under första passet. Startpaketet visas tidigast vid pass 3, på nivå 3, och Butik har en prick medan det gäller.
+- **K24** Butiken visar erbjudandet överst. Alla sex köpen och Återställ köp syns utan att man rullar, vid 390×844.
+- **K25** Prickar på Gåva, Uppdrag, Personal och Butik. **K26** Notisfrågan är en egen ruta efter guiden («Spelet kan
+  säga till när väntrummet är fullt …»). **K27** Varje App Store-bild har en rubrik, och bild 1 visar sjukhuset med
+  patienter.
