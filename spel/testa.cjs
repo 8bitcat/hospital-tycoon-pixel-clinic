@@ -33,7 +33,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await p.waitForTimeout(1000); await bild('guide-0-valkommen');
   await p.mouse.click(195, 300); console.log('tryck utanför under guiden:', (await S()).steg === 0 ? 'ignorerat ✓' : 'FEL');
   const gm = () => p.evaluate(() => window.SPEL.guideMal());
-  let senast = '', varv = 0;
+  let senast = '', varv = 0; const T0 = Date.now();
   while(varv++ < 60){
     const s = await S(); if(s.klar) break;
     let m = await gm(); const t0 = Date.now();
@@ -42,7 +42,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if(m.vanta){ fel.push('guiden står och väntar: ' + m.text + ' ' + JSON.stringify(await S())); break; }
     const namn = 'guide-' + s.steg + '-' + (m.mal ? m.mal.id : 'nasta');
     if(namn !== senast){ await bild(namn); senast = namn; }
-    console.log('guide steg', s.steg, '→', m.mal ? m.mal.id : (m.nasta ? 'Nästa' : '?'), '|', m.text.slice(0, 70));
+    console.log(((Date.now() - T0) / 1000).toFixed(1) + ' s', 'guide steg', s.steg, '→', m.mal ? m.mal.id : (m.nasta ? 'Nästa' : '?'), '|', m.text.slice(0, 70));
     if(m.mal){ await p.mouse.click(m.mal.x + m.mal.w / 2, m.mal.y + m.mal.h / 2); await p.waitForTimeout(600); }
     else if(m.nasta) await tryck(/^gnasta$/, 900);
     else { fel.push('guiden pekar inte på något: ' + m.text); break; }

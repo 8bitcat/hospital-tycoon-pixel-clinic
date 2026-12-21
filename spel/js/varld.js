@@ -326,7 +326,7 @@ function patient(S, T, p, dt, sdt, nu, h){
   p.fi += dt * 8; if(p.bubblaT > 0) p.bubblaT -= dt;
   if(p.akut) p.akutTid -= dt;
   const r0 = p.vag.length;
-  if(p.vag.length){ stega(p, sdt, p.lage === 'gar_ut' ? 50 : 44); if(p.vag.length) return; }
+  if(p.vag.length){ stega(p, sdt, p.guide ? 150 : p.lage === 'gar_ut' ? 50 : 44); if(p.vag.length) return; }   // K13: guidens patient går fort, ingen väntan över 2–3 s
   void r0;
   const nara = (typ) => T.flackar.some((f) => Math.abs(f.x - p.cx) + Math.abs(f.y - p.cy) <= 1) ? 1.5 : 1;
   switch(p.lage){
@@ -341,7 +341,7 @@ function patient(S, T, p, dt, sdt, nu, h){
       if(!s || !r){ T.upp.delete(p.slot); p.slot = null; p.lage = 'behov'; return; }
       const pers = personalI(S, r), def = RUM[r.typ];
       const f = (pers ? skillFart(pers.skill) : 1) * tierFart(s.tier) * fart(S, r);
-      const tid = (p.guide && r.typ === 'unders' ? 2.5 : def.tid) / f;
+      const tid = (p.guide ? (r.typ === 'unders' ? 2 : 1) : def.tid) / f;
       if(pers){ const e = T.pers.get(pers.id); if(e){ if(e.sover){ return; } e.arbetar = 0.3; } }
       if(r.typ === 'unders' && p.guide && T.guideVantaLakare) return;   // guiden: läkaren ropar in när spelaren trycker
       p.t += sdt;
