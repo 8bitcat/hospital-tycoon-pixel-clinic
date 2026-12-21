@@ -1,42 +1,46 @@
-# Hospital Tycoon: Pixel Clinic: överlämning (21 dec 2026, kväll)
+# Hospital Tycoon: Pixel Clinic: avslutande överlämning (21 dec 2026, cirka 21:50)
 
-## Läget
-- **1.0 (bygge 1) är inskickad till App Review** 21 dec cirka 20:40: inskick 60324349, AFTER_APPROVAL, med alla 6 köp i samma inskick.
-  Byggt hemma (xtool/WSL, byggkön bygg:282). inskickskoll gav 0 fel och 0 varningar.
-- **TestFlight:** bygget är VALID och IN_BETA_TESTING i den interna gruppen «Intern». Carl stod som INVITED, så inbjudan
-  skickades igen. Kör `node D:/GamesProjects/mobilfabriken/app/tools/asc-testflight.mjs --bundle io.eightbitcat.hospitaltycoonpixelclinic`
-  och kolla att han står som ACCEPTED/INSTALLED.
-- **Apprapporten för 1.0** är inte beställd än. Beställ den i tornet (`POST /api/rapport`, se rules/rapport.md och appstore.md)
-  när Carl står som ACCEPTED. Tornet kan också göra det.
-- **ASC:**
-  - namn, undertitel och texter på 15 språk, med 5 bilder per språk (6,9 tum; Apple skalar ner till 6,5 tum);
-  - granskningsnoten (6 guidesteg, köpen, notiserna);
-  - App Privacy (7 rader, publicerad);
-  - köpen kaffekassa 0.99, startpaket 1.99, guldstetoskop 4.99, helikopter 5.99, diamanthog 9.99 och
-    helasjukhuset 24.99, alla med översättningar och granskningsbild.
-- **Server:** Cloudflare Worker «clinic» på clinic.8bitcat.io, med push på 15 språk. `node server/test.mjs` ger GODKÄNT.
-- **GitHub:** 8bitcat/hospital-tycoon-pixel-clinic, Pages på master. Pusha med `bash tools/push.sh origin master`, som använder
-  8bitcat-token och inte byter gh-konto.
+## Läget nu
+- **1.0 (bygge 1) är hos App Review.** Inskickad 21 dec cirka 20:40, inskick 60324349, AFTER_APPROVAL, med alla 6 köp i samma inskick.
+  **Den här sessionen väntar bara på Apple.** Inget arbete pågår, och inga bakgrundsskal, vakter eller köjobb finns kvar
+  (byggjobb job-000364 och ljudjobb job-000356 är båda klara och släppta i köerna).
+- **TestFlight:** bygget är VALID och IN_BETA_TESTING i gruppen «Intern». Carl stod som INVITED kl. 20:38, så inbjudan skickades igen.
+- **Ljudet är klart** men inte med i 1.0: 3 låtar och 13 effekter i `spel/audio/` (2eb7160 och 23b56bb, pushat).
+  Nysljudet (0,13 s) underkändes och togs bort, så nysningen spelar syntljud.
+- **GitHub:** 8bitcat/hospital-tycoon-pixel-clinic, allt pushat. Pages på master, där privacy och support svarar 200.
 
-## Nästa steg
-1. **Ljudet är klart** (job-000356 slutade 21:35): 3 låtar och 13 effekter i `spel/audio/`, commit 2eb7160 och 23b56bb.
-   Nysljudet blev för kort (0,13 s), så nysningen spelar syntljudet. Ett nytt nysljud kan göras med `gen_hc_sfx.py` i grafikkortets kö.
-2. **1.0.1 = musiken och ljuden som självuppdatering**, men **först när 1.0 är READY_FOR_SALE**. Ingen självuppdatering
-   (OTA) medan versionen granskas (App Store-läget 21 dec). Lyssna först igenom ljuden, kör `cd spel && node testa.cjs`
-   och sedan `node tools/slapp.mjs 1.0.1 "Musik och ljud"`. Det bumpar VERSION, packar
-   `app-paket/hospital-1.0.1.zip`, skriver `version.json` i repots rot, taggar och pushar. Appen hämtar paketet vid nästa start.
-3. Om Apple avvisar: läs svaret, rätta och bygg igen med
-   `jobb.mjs ny --ko bygg …` och `MSYS_NO_PATHCONV=1 node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/hospital-tycoon-pixel-clinic/ios-linux/bygg.sh hospital 1.0 --bygge <n+1>`.
-   Kör sedan `node asc/asc-app.mjs bygge` och `node asc/asc-app.mjs skicka`.
+## När jag väcks
+1. **När 1.0 är READY_FOR_SALE:** släpp ljudet som självuppdatering. Kör `cd spel && node testa.cjs` (ska ge «inga fel»)
+   och sedan `node tools/slapp.mjs 1.0.1 "Musik och ljud"`. Det bumpar VERSION i spel/js/config.js, packar
+   `app-paket/hospital-1.0.1.zip`, skriver `version.json` i repots rot, taggar v1.0.1 och pushar med tools/push.sh.
+   Kolla att `https://8bitcat.github.io/hospital-tycoon-pixel-clinic/version.json` svarar med 1.0.1. Kör sedan
+   `klart.mjs --typ musik`. **Ingen självuppdatering medan en version är hos Apple** (App Store-läget 21 dec).
+   slapp.mjs är nytt (kopierat från Car Wash och anpassat). Paketeringen är provkörd, men hämtningen på en telefon är inte provad.
+2. **Om Apple avvisar:**
+   - läs svaret, rätta det och skriv en rad i BESLUT.md;
+   - registrera bygget med `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg --session "Hospital Tycoon: Pixel Clinic" --jobb "Hospital Tycoon 1.0 bygge 2" --tid "~25 min"`;
+   - kör det med `MSYS_NO_PATHCONV=1 node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/hospital-tycoon-pixel-clinic/ios-linux/bygg.sh hospital 1.0 --bygge 2`;
+   - koppla bygget och skicka in igen med `node asc/asc-app.mjs bygge` och `node asc/asc-app.mjs skicka`.
+   Bygge 2 får då med ljudet direkt.
+3. **TestFlight:** kör `node D:/GamesProjects/mobilfabriken/app/tools/asc-testflight.mjs --bundle io.eightbitcat.hospitaltycoonpixelclinic`.
+   Står Carl som ACCEPTED/INSTALLED och finns ingen rapport än, beställ apprapporten för 1.0 i tornet
+   (`POST http://127.0.0.1:7377/api/rapport`, se rules/rapport.md). Tornet kan också göra det.
+
+## Öppna frågor
+- Ett nytt nysljud (cirka 0,5 s) kan göras med `tools/ljud/gen_hc_sfx.py` i grafikkortets kö, till exempel till 1.0.1 eller 1.0.2. Det brådskar inte.
+- Inga beslut väntar på Carl.
+
+## Var bevisen finns
+- **BESLUT.md:** alla val, bland annat K1–K27, guiden med 6 steg, de gröna vårdkorsen, planlösningen och ljudet efter 1.0.
+- **Bygget:** loggen sa «inskickskoll: 0 fel, 0 varningar», «1.0 (1) VALID» 19:37 Apple-tid och «inskickad till App Review: 1.0 med bygge 1».
+- **Köpen:** alla 6 är READY_TO_SUBMIT på 15 språk med granskningsbild (app/store/iap/granskning.jpg).
+- **ASC:** 15 språk med 5 bilder vardera (6,9 tum, app/store/skarmbilder/), granskningsnoten och App Privacy (7 rader, publicerad).
+- **Likhetskollen:** Hotel 27 % som mest (gränsen är 30 %). **Dela ingen mer kod med Hotel.**
+- **Test:** `cd spel && node testa.cjs [--snabb] [--lang de] [--stor]` ger «inga fel». Bilderna hamnar i spel/bilder/, som git ignorerar.
+- **Server:** clinic.8bitcat.io, där `node server/test.mjs` ger GODKÄNT.
 
 ## Bra att veta
-- **Likhetskollen:** Hotel 27 % (gränsen är 30 %). **Dela ingen mer kod med Hotel.**
-- **Vårdkorset är grönt överallt** (VARD i grafik.js), eftersom Röda korset är ett skyddat märke. Använd aldrig KORS till ett kors.
-- **Spelets test:** `cd spel && node testa.cjs [--snabb] [--lang de] [--stor]`. Den följer guiden med `window.SPEL.guideMal()`.
-  Bilderna hamnar i `spel/bilder/`, som git ignorerar.
-- **App Store-bilderna:** `node tools/storebilder.cjs alla` och `node tools/storebilder.cjs iap`.
-  Uppladdning: `node asc/asc-app.mjs bilder --om`, där md5-kontrollen hoppar över färdiga set.
-  Den delade ASC-nyckeln ger ofta 429. Vänta då 20 minuter och kör en sak i taget.
-- **Texter:** `node tools/texter.mjs` och sedan `node tools/i18n-koll.mjs`, som ska ge 0 fel på 13 språk.
-  Tecknet ✓ finns inte i pixeltypsnittet.
-- **Besluten** står i BESLUT.md: K1–K27, guiden med 6 steg, ljudet efter 1.0, de gröna korsen och planlösningen.
+- Vårdkorset är grönt överallt (VARD i grafik.js), eftersom Röda korset är ett skyddat märke. Använd aldrig KORS till ett kors.
+- Den delade ASC-nyckeln ger ofta 429. Vänta då 20 minuter och kör en sak i taget. `asc-app.mjs bilder --om` hoppar över färdiga set (md5).
+- Texter: `node tools/texter.mjs` och sedan `node tools/i18n-koll.mjs`, som ska ge 0 fel på 13 språk. Tecknet ✓ finns inte i pixeltypsnittet.
+- Pusha alltid med `bash tools/push.sh origin master`, som använder 8bitcat-token och inte byter gh-konto.
