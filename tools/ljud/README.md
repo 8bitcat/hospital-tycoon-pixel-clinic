@@ -6,10 +6,10 @@ med venv:erna i `D:\GamesProjects\ai-ljud` (samma kedja som Dino Zoo Tycoon), in
 
 | Del | Antal | Modell | Skript |
 |---|---|---|---|
-| Musik: `lounge` (hotellet), sömlös slinga 60–90 s | 1 låt × 2 tagningar | ACE-Step | `gen_ht_musik.py` |
-| Effekter: grav, borste, klonk, krasch, hacka, spricka, hitta, trasig, mynt, kassa, kop, klick, pussla, vral, oh, fanfar | 16 ljud × 3 tagningar | Stable Audio Open | `gen_ht_sfx.py`, promptarna i `ht_promptar.py` |
-| Val, trimning, nivå, kodning till `spel/audio/`, `manifest.json`, README, kontroll | – | ingen GPU | `ht_valj.py auto` |
-| Commit av `spel/audio/` och notis till Carl i Tornet | – | – | `ht_commit.sh` |
+| Musik: `spel1`–`spel3` (lo-fi-marimba, en slinga per del av nivåerna), sömlösa slingor 60–90 s | 3 låtar × 2 tagningar | ACE-Step | `gen_hc_musik.py` |
+| Effekter: klick, oppna, stang, nej, pling, hjarta, nys, ambulans, torka, bygg, mynt, kop, gava, niva | 14 ljud × 3 tagningar | Stable Audio Open | `gen_hc_sfx.py`, promptarna i `hc_promptar.py` |
+| Val, trimning, nivå, kodning till `spel/audio/`, `manifest.json`, README, kontroll | – | ingen GPU | `hc_valj.py auto` |
+| Commit av `spel/audio/` och notis till Carl i Tornet | – | – | `hc_commit.sh` |
 
 Utdata: `spel/audio/music/<namn>.m4a` (stereo AAC 128 kbit/s), `spel/audio/sfx/<namn>.m4a` (mono AAC 96 kbit/s,
 ungefär samma ljudstyrka), toppar högst −1 dBFS, och `spel/audio/manifest.json` (`{ "music": {...}, "sfx": {...} }`).
@@ -22,17 +22,17 @@ type C:\GamesProjects\hospital-tycoon-pixel-clinic\tools\ljud\ut\kedja.log  # va
 type C:\GamesProjects\hospital-tycoon-pixel-clinic\tools\ljud\ut\vakt.log   # vakten, en rad var 5:e minut
 ```
 
-`ht_start.cmd gpu:<nr>` väntar själv på sin tur (`jobb.mjs kor`), kör `ht_kedja.sh` (vakt var 5:e minut; står
-loggen still i 15 min med grafikkortet under 5 % stoppas och körs vårt eget steg om), sedan `ht_valj.py auto` och
-`ht_commit.sh`. Raden lämnar kön av sig själv när GPU-delen är klar.
+`hc_start.cmd gpu:<nr>` väntar själv på sin tur (`jobb.mjs kor`), kör `hc_kedja.sh` (vakt var 5:e minut; står
+loggen still i 15 min med grafikkortet under 5 % stoppas och körs vårt eget steg om), sedan `hc_valj.py auto` och
+`hc_commit.sh`. Raden lämnar kön av sig själv när GPU-delen är klar.
 
 ## Köra om
 
 ```
-node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko gpu --session "hospital-tycoon-pixel-clinic" --jobb "Hospital Tycoon-ljud" --tid "~40 min"
-tools\ljud\ht_start.cmd gpu:<nr>          # färdiga filer i ut/ hoppas över
+node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko gpu --session "hospital-tycoon-pixel-clinic" --jobb "Hospital Tycoon-ljud" --tid "~45 min"
+tools\ljud\hc_start.cmd gpu:<nr>          # färdiga filer i ut/ hoppas över
 ```
 
 Ett enskilt ljud på nytt (bara när du står först i kön):
-`cd D:\GamesProjects\ai-ljud && venv\Scripts\python.exe <repo>\tools\ljud\gen_ht_sfx.py vral --om --fran 4`,
-sedan `venv-ace\Scripts\python.exe <repo>\tools\ljud\ht_valj.py auto` (eller `koda vral=5`).
+`cd D:\GamesProjects\ai-ljud && venv\Scripts\python.exe <repo>\tools\ljud\gen_hc_sfx.py nys --om --fran 4`,
+sedan `venv-ace\Scripts\python.exe <repo>\tools\ljud\hc_valj.py auto` (eller `koda nys=2`).

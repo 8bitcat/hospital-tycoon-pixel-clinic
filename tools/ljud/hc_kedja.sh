@@ -1,6 +1,6 @@
 #!/bin/bash
 # Hospital Tycoon: Pixel Clinic: musik -> ljud på grafikkortet, en sak åt gången. Kopia av dino-zoo-tycoon-1.1/tools/ljud/dz_kedja.sh.
-# Startas av jobbsystemet (ht_start.cmd): jobb.mjs kor gpu:<nr> --utan-heavy -- bash ht_kedja.sh
+# Startas av jobbsystemet (hc_start.cmd): jobb.mjs kor gpu:<nr> --utan-heavy -- bash hc_kedja.sh
 # kor väntar på turen i KO.md; varje steg körs genom ai-ljud/santa_kor.py (minnesvakt + stoppvakt) och skripten tar
 # heavy.lock per låt/ljud själva. Färdiga filer hoppas över, så kedjan kan startas om.
 # Vakt (appstore.md, Carl 13 dec): var 5:e minut skrivs en rad i ut/vakt.log om jobbet rör sig (loggen, grafikkortet).
@@ -47,11 +47,11 @@ steg() {   # steg <logg> <venv-python> <skript> [args]
 }
 
 N=0
-for LAT in lounge; do   # en process per låt (KO.md tips 6); ett dödat försök körs om
+for LAT in spel1 spel2 spel3; do   # en process per låt (KO.md tips 6); ett dödat försök körs om
   framsteg $N "ACE-Step: Hospital Tycoon musik $LAT"
   OK=""
   for FORSOK in 1 2 3 4; do
-    steg $MT/ut/musik-$LAT-$FORSOK.log venv-ace/Scripts/python.exe $MT/gen_ht_musik.py $LAT && { OK=1; break; }
+    steg $MT/ut/musik-$LAT-$FORSOK.log venv-ace/Scripts/python.exe $MT/gen_hc_musik.py $LAT && { OK=1; break; }
     sleep 10
   done
   [ -n "$OK" ] || { echo "MUSIK $LAT MISSLYCKADES, se $MT/ut/musik-$LAT-*.log"; exit 1; }
@@ -60,7 +60,7 @@ done
 framsteg 1 "Stable Audio: Hospital Tycoon ljud (16 st)"
 OK=""
 for FORSOK in 1 2 3; do
-  steg $MT/ut/sfx-$FORSOK.log venv/Scripts/python.exe $MT/gen_ht_sfx.py && { OK=1; break; }
+  steg $MT/ut/sfx-$FORSOK.log venv/Scripts/python.exe $MT/gen_hc_sfx.py && { OK=1; break; }
   sleep 10
 done
 [ -n "$OK" ] || { echo "LJUD MISSLYCKADES, se $MT/ut/sfx-*.log"; exit 1; }

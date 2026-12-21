@@ -1,11 +1,11 @@
 """HOTEL TYCOON: PIXEL RESORT — efterbehandling, val och kodning till spelet. Ingen GPU.
 Kopia av dino-zoo-tycoon-1.1/tools/ljud/dz_valj.py.
 
-  venv-ace/Scripts/python ht_valj.py auto       trimma + mät alla varianter, välj bästa, koda sfx och musik,
+  venv-ace/Scripts/python hc_valj.py auto       trimma + mät alla varianter, välj bästa, koda sfx och musik,
                                                 manifest.json, README, kontroll
-  venv-ace/Scripts/python ht_valj.py koda vral=2 klick=1 ...   tvinga ett val (sedan manifest + kontroll)
-  venv-ace/Scripts/python ht_valj.py musik lounge=1
-  venv-ace/Scripts/python ht_valj.py kontroll   längd, nivå och klipp för de kodade filerna
+  venv-ace/Scripts/python hc_valj.py koda nys=2 klick=1 ...   tvinga ett val (sedan manifest + kontroll)
+  venv-ace/Scripts/python hc_valj.py musik spel1=1
+  venv-ace/Scripts/python hc_valj.py kontroll   längd, nivå och klipp för de kodade filerna
 Ingen lyssnar: valet görs på mått (tystnad, längd, klipp, sömmen i musiken).
 Effekterna jämnas till ungefär samma ljudstyrka (RMS i den hörbara delen), toppar högst -1,5 dBFS före AAC och
 högst -1 dBFS efter.
@@ -31,19 +31,19 @@ FFMPEG = shutil.which("ffmpeg") or (r"C:\Users\palss\AppData\Local\Microsoft\Win
                                      r".Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.1-full_build\bin\ffmpeg.exe")
 
 # musik: (slinga?, min s, max s)
-LATAR = {"lounge": (True, 60.0, 90.0)}
+LATAR = {"spel1": (True, 60.0, 90.0), "spel2": (True, 60.0, 90.0), "spel3": (True, 60.0, 90.0)}
 # sfx: (minsta önskade längd, längsta längd) i s
-LANGD = {"pling": (0.4, 1.2), "dorr": (0.2, 0.8), "buss": (0.8, 2.0), "hjarta": (0.3, 0.9), "oj": (0.2, 0.7),
-         "stad": (0.4, 1.2), "bygg": (0.5, 1.4), "mynt": (0.15, 0.6), "kassa": (0.5, 1.2), "kop": (0.3, 0.9),
-         "gava": (0.5, 1.4), "klick": (0.03, 0.15), "fanfar": (1.2, 2.6)}
+LANGD = {"klick": (0.03, 0.15), "oppna": (0.1, 0.5), "stang": (0.1, 0.5), "nej": (0.2, 0.7), "pling": (0.4, 1.2),
+         "hjarta": (0.3, 0.9), "nys": (0.3, 0.9), "ambulans": (1.0, 2.6), "torka": (0.3, 0.9), "bygg": (0.5, 1.4),
+         "mynt": (0.15, 0.6), "kop": (0.3, 0.9), "gava": (0.5, 1.4), "niva": (1.2, 2.6)}
 NYA = list(LANGD)
 TOPP = 10 ** (-1.5 / 20)   # -1,5 dBFS: marginal för AAC, så att inget klipper efter kodningen
 MAL_RMS = -16.0            # dBFS i den hörbara delen: effekterna låter ungefär lika starka
 AAC_TAK = -1.0             # toppen efter kodningen får vara högst så här (dBFS)
 FLERA = {"tyst": 60, "live": 50}
-OPT = {"buss": FLERA, "stad": FLERA, "bygg": FLERA, "kassa": FLERA, "gava": {"tyst": 48, "live": 50},
-       "kop": {"tyst": 48, "live": 50}, "fanfar": {"tyst": 45, "live": 50}, "pling": {"tyst": 45}, "mynt": {"tyst": 45},
-       "hjarta": {"tyst": 45}, "oj": {"tyst": 45}, "dorr": {"tyst": 42}}
+OPT = {"bygg": FLERA, "torka": FLERA, "ambulans": FLERA, "gava": {"tyst": 48, "live": 50},
+       "kop": {"tyst": 48, "live": 50}, "niva": {"tyst": 45, "live": 50}, "pling": {"tyst": 45}, "mynt": {"tyst": 45},
+       "hjarta": {"tyst": 45}, "nej": {"tyst": 45}, "nys": {"tyst": 45}, "oppna": {"tyst": 42}, "stang": {"tyst": 42}}
 
 
 def hp(x, sr, f=40):
@@ -343,8 +343,8 @@ def kontroll():
 
 def readme():
     sys.path.insert(0, ROT)
-    from ht_promptar import LJUD
-    from gen_ht_musik import LATAR as MPROMPT
+    from hc_promptar import LJUD
+    from gen_hc_musik import LATAR as MPROMPT
     rad = ["# Ljud i Hospital Tycoon: Pixel Clinic", "",
            "Effekterna och musiken är gjorda med vår lokala AI på grafikkortet: **Stable Audio Open 1.0** för effekterna "
            "och **ACE-Step v1 3.5B** för musiken. Inget är köpt, stock eller från molnet.", "",

@@ -1,12 +1,12 @@
 """HOTEL TYCOON: PIXEL RESORT — ljudeffekter med Stable Audio Open 1.0 (lokalt på grafikkortet, inga nycklar).
 Kopia av dino-zoo-tycoon-1.1/tools/ljud/gen_dz_sfx.py. Namnen = filerna i spel/audio/sfx/
-Konceptet: mysigt pixelspel om ett strandhotell (reception, gäster, städning, bygga rum).
+Konceptet: mysigt pixelspel om ett sjukhus (reception, patienter, rum, ambulans).
 
   python santa_kor.py venv/Scripts/python.exe <denna fil>              alla, 3 varianter → ut/sfx/raw/<namn>_<k>.wav
-  ... <denna fil> vral klack      bara de namngivna;  --n 3  --steg 120  --fran 4 (nytt frö)  --om (gör om)
+  ... <denna fil> nys torka      bara de namngivna;  --n 3  --steg 120  --fran 4 (nytt frö)  --om (gör om)
 
 Licens: Stability AI Community License — fritt kommersiellt bruk under 1 MUSD i årsintäkter; ljuden är våra.
-Låset heavy.lock tas PER LJUD (DELA-GRAFIKKORTET.md), 5 s paus mellan ljuden. ht_valj.py trimmar, väljer och kodar.
+Låset heavy.lock tas PER LJUD (DELA-GRAFIKKORTET.md), 5 s paus mellan ljuden. hc_valj.py trimmar, väljer och kodar.
 """
 import os
 import sys
@@ -25,7 +25,7 @@ from diffusers import StableAudioPipeline
 
 ROT = os.path.dirname(os.path.abspath(__file__))
 UT = os.path.join(ROT, "ut", "sfx", "raw")
-from ht_promptar import LJUD  # noqa: E402
+from hc_promptar import LJUD  # noqa: E402
 
 
 LOCK = r"D:\GamesProjects\_lock\heavy.lock"   # delat; tas PER LJUD enligt ai-ljud/DELA-GRAFIKKORTET.md
@@ -47,7 +47,7 @@ def lock():
         try:
             fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             with os.fdopen(fd, "w") as f:
-                json.dump({"pid": os.getpid(), "label": "hotel tycoon pixel resort sfx (stable audio)", "t": time.time()}, f)
+                json.dump({"pid": os.getpid(), "label": "hospital tycoon pixel clinic sfx (stable audio)", "t": time.time()}, f)
             return
         except (FileExistsError, PermissionError):
             info = {}
