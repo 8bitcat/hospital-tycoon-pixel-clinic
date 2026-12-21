@@ -1,0 +1,8 @@
+{
+  "kaffekassa": ["Kahvikassa", "2 000 kolikkoa ja 40 timanttia"],
+  "startpaket": ["Aloituspaketti", "800 timanttia, hoitaja, huoneteema"],
+  "guldstetoskop": ["Kultainen stetoskooppi", "Tuplatulot jokaisesta potilaasta"],
+  "helikopter": ["Lääkärihelikopteri", "24 tunnin kassa ja helikopterikenttä"],
+  "diamanthog": ["Timanttikasa", "6 000 timanttia"],
+  "helasjukhuset": ["Koko sairaala", "Stetoskooppi, helikopteri, teemat, timantit"]
+}

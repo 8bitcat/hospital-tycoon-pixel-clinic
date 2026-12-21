@@ -245,7 +245,7 @@ function guideMal(){
   if(n === GS.STOL){
     const vr = S.rum.find((r) => r.typ === 'vantrum');
     if(T.guideSak){ guideSteg(GS.BYGG); return guideMal(); }
-    if(C.plac?.typ === 'sak') return { id: /^placOk$/, text: L(['Drag the chair if you like, then tap ✓ to place it.', 'Dra stolen om du vill och tryck sedan på ✓ för att ställa ut den.']), plac: true };
+    if(C.plac?.typ === 'sak') return { id: /^placOk$/, text: L(['Drag the chair if you like, then tap the green tick to place it.', 'Dra stolen om du vill och tryck sedan på den gröna bocken för att ställa ut den.']), plac: true };
     if(C.modal?.typ === 'saker') return { id: /^sak_stol$/, text: L(['Pick a waiting chair.', 'Välj en väntrumsstol.']) };
     if(C.modal?.typ === 'rum') return { id: /^stallut$/, text: L(['Tap Place items.', 'Tryck på Ställ ut.']) };
     return { id: new RegExp('^rum' + vr.id + '$'), text: L(['More patients are coming and there are only two chairs. Tap the waiting room.', 'Fler patienter kommer och det finns bara två stolar. Tryck på väntrummet.']) };
@@ -253,7 +253,7 @@ function guideMal(){
   if(n === GS.BYGG){
     const typ = T.guide5;
     if(T.guideByggt){ guideSteg(GS.MAL); return guideMal(); }
-    if(C.plac?.typ === 'rum') return { id: /^placOk$/, text: L(['Drag the room where you want it, then tap ✓.', 'Dra rummet dit du vill ha det och tryck på ✓.']), plac: true };
+    if(C.plac?.typ === 'rum') return { id: /^placOk$/, text: L(['Drag the room where you want it, then tap the green tick.', 'Dra rummet dit du vill ha det och tryck på den gröna bocken.']), plac: true };
     if(C.modal?.typ === 'bygg') return { id: new RegExp('^bygg_' + typ + '$'), text: L(['Pick {0}.', 'Välj {0}.'], L(RUM[typ].namn)) };
     return { id: /^navBygg$/, text: typ === 'apotek' ? L(['Patients with sniffles need medicine. Tap Build.', 'Patienter med snuva behöver medicin. Tryck på Bygg.']) : L(['Time for a new room. Tap Build.', 'Dags för ett nytt rum. Tryck på Bygg.']) };
   }

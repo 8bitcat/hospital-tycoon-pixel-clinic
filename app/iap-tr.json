@@ -1,0 +1,8 @@
+{
+  "kaffekassa": ["Kahve Kumbarası", "2.000 altın ve 40 elmas"],
+  "startpaket": ["Başlangıç Paketi", "800 elmas, bir hemşire, bir oda teması"],
+  "guldstetoskop": ["Altın Stetoskop", "Her hastadan iki kat gelir"],
+  "helikopter": ["Hava Ambulansı", "24 saatlik kasa ve helikopter pisti"],
+  "diamanthog": ["Elmas Yığını", "6.000 elmas"],
+  "helasjukhuset": ["Tüm Hastane", "Stetoskop, helikopter, temalar, elmaslar"]
+}

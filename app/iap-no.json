@@ -1,0 +1,8 @@
+{
+  "kaffekassa": ["Kaffekassa", "2 000 mynter og 40 diamanter"],
+  "startpaket": ["Startpakken", "800 diamanter, sykepleier, romtema"],
+  "guldstetoskop": ["Gullstetoskop", "Dobbel inntekt fra alle pasienter"],
+  "helikopter": ["Luftambulanse", "Kasse for 24 timer og helikopterplass"],
+  "diamanthog": ["Diamanthaug", "6 000 diamanter"],
+  "helasjukhuset": ["Hele sykehuset", "Stetoskop, helikopter, temaer, diamanter"]
+}

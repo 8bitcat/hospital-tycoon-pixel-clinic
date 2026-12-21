@@ -1,0 +1,26 @@
+{
+  "kaffekassa": [
+    "Bote del café",
+    "2.000 monedas y 40 diamantes"
+  ],
+  "startpaket": [
+    "Pack de inicio",
+    "800 diamantes, enfermero y tema de sala"
+  ],
+  "guldstetoskop": [
+    "Estetoscopio de oro",
+    "Ingresos dobles de cada paciente"
+  ],
+  "helikopter": [
+    "Helicóptero ambulancia",
+    "Caja de 24 horas y helipuerto"
+  ],
+  "diamanthog": [
+    "Montón de diamantes",
+    "6.000 diamantes"
+  ],
+  "helasjukhuset": [
+    "Hospital completo",
+    "Estetoscopio, helicóptero, temas, diamantes"
+  ]
+}
