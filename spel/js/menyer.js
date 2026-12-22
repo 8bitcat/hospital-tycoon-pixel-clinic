@@ -3,8 +3,8 @@
 // remsa, runda och rundade knappar med läpp. Tryckytornas id används av guiden och testerna.
 import * as G from './grafik.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
-import { NIVAER, RUM, SAKER, SJUK, ROLLER, KOP, KOPORDNING, TEMAN, GAVOR, TURBO, MYNTPAKET, TIERNAMN, RUMORDNING, SJUKORDNING, rumNiva, utbyggPris, tierPris, traningPris, klarDia, SMITT, BOKRADER, bokRad, PRYDNADER } from './data.js';
-import { V, rekt, rumKlart, kanRum, personalI, sakerIRum, komfort, fart, stationer, anstall, placeraPersonal, bygg, sasong, dagStr, hjartan } from './varld.js';
+import { NIVAER, RUM, SAKER, SJUK, ROLLER, KOP, KOPORDNING, TEMAN, GAVOR, TURBO, MYNTPAKET, TIERNAMN, RUMORDNING, SJUKORDNING, rumNiva, utbyggPris, tierPris, traningPris, klarDia, SMITT, LAKARE, LAKARNAMN, BOKRADER, bokRad, PRYDNADER } from './data.js';
+import { V, rekt, rumKlart, kanRum, personalI, sakerIRum, komfort, fart, stationer, anstall, special, lediga, placeraPersonal, bygg, sasong, dagStr, hjartan } from './varld.js';
 import { C, FARG, kn, text, bredd, stycke, ikon, bild, panel, rundKnapp, knapp, matare, toast, tal, tid, radbryt } from './ui.js';
 import * as P from './plattform.js';
 import { VERSION } from './config.js';
@@ -93,6 +93,10 @@ const sitt = (sd) => !sd.platser ? null : sd.platser === 1 ? L(['1 seat', '1 sit
 // Träningen: samma sak från personallistan, den anställdas ruta och kölappen
 // p3: någon anställs utan att det finns ett rum för rollen
 const utanPlats = (p) => { if(!p.rum && p.roll !== 'vaktmastare') P.h('personal_utan_plats', { roll: p.roll, niva: S().niva + 1 }); };
+// s5: vad läkaren är bra på
+const specText = (d) => d.rum ? L(['{0} +{1} %', '{0} +{1} %'], L(RUM[d.rum].namn), Math.round(d.fart * 100)) : d.lugn ? L(['Everyone waits calmer', 'Alla väntar lugnare']) : d.mynt ? L(['Coins +{0} %', 'Mynt +{0} %'], Math.round(d.mynt * 100)) : L(['Happier patients', 'Gladare patienter']);
+function valjLakare(rum = null){ const s = S(), alla = lediga(s), har = (n) => !LAKARE[n].rum || s.rum.some((r) => r.typ === LAKARE[n].rum); if(alla.length < 2 || !s.guide.klar) return false;
+  const bland = (l) => l.map((n) => [Math.random(), n]).sort((a, b) => a[0] - b[0]).map((q) => q[1]); oppna('valjLakare', { rum, tre: [...bland(alla.filter(har)), ...bland(alla.filter((n) => !har(n)))].slice(0, 3) }); return true; }
 function tranad(p){ p.skill++; F.spara(); F.hoppa(p); T().glimtRad = { id: 'pers_' + p.id, t: C.t }; ljud('pling'); toast(L(['{0} trained!', '{0} har tränat!'], p.namn), 'stjarna'); }
 
 export function rita(dt){
@@ -154,7 +158,7 @@ const TYPER = {
       if(d.roll){ if(pers){ bild(G.portratt(pers.roll, pers.look), x, yy + 4); text(`${pers.namn} · ${L(ROLLER[pers.roll].namn)}`, x + 50, yy + 24, { storlek: 15, max: w - 60 }); text('★'.repeat(pers.skill) + '☆'.repeat(5 - pers.skill), x + 50, yy + 42, { storlek: 13, farg: FARG.guld }); }
         else { text(L(['No {0} here yet.', 'Ingen {0} här än.'], L(ROLLER[d.roll].namn).toLowerCase()), x, yy + 30, { storlek: 15, farg: FARG.rod, max: w - 150 });
           const ledig = s.personal.find((p) => p.roll === d.roll && !p.rum);
-          knapp('anstallHar', x + w - 140, yy + 8, 140, 38, ledig ? L(['Assign', 'Placera']) : tal(ROLLER[d.roll].pris), () => { if(ledig){ ledig.rum = r.id; ljud('klick'); bygg(s); return; } if(s.personal.length >= F.personalTak()){ toast(L(['Staff limit reached for this level.', 'Taket för personal på den här nivån är nått.']), 'personal'); ljud('nej'); return; } if(!F.betala(ROLLER[d.roll].pris)) return; const p = anstall(s, d.roll); p.rum = r.id; bygg(s); F.spara(); toast(L(['{0} is on the way!', '{0} är på väg!'], p.namn), 'personal'); }, { farg: 'gul', ikon: ledig ? null : 'mynt', storlek: 14 }); }
+          knapp('anstallHar', x + w - 140, yy + 8, 140, 38, ledig ? L(['Assign', 'Placera']) : tal(ROLLER[d.roll].pris), () => { if(ledig){ ledig.rum = r.id; ljud('klick'); bygg(s); return; } if(s.personal.length >= F.personalTak()){ toast(L(['Staff limit reached for this level.', 'Taket för personal på den här nivån är nått.']), 'personal'); ljud('nej'); return; } if(d.roll === 'lakare' && s.mynt >= ROLLER.lakare.pris && valjLakare(r.id)){ ljud('klick'); return; } if(!F.betala(ROLLER[d.roll].pris)) return; const p = anstall(s, d.roll); p.rum = r.id; bygg(s); F.spara(); toast(L(['{0} is on the way!', '{0} är på väg!'], p.namn), 'personal'); }, { farg: 'gul', ikon: ledig ? null : 'mynt', storlek: 14 }); }
         yy += 54; }
       // knappraden
       const knappar = [];
@@ -219,18 +223,33 @@ const TYPER = {
     rader.push(R(34, (x, y) => text(L(['Hire', 'Anställ']) + ` · ${s.personal.length}/${tak}`, x + 4, y + 24, { storlek: 16, farg: FARG.mint })));
     for(const roll of roller){ const saknas = s.rum.some((r) => RUM[r.typ].roll === roll && !personalI(s, r) && rumKlart(r));
       rader.push(R(64, (x, y, w) => rad(x, y, w, 64, G.portratt(roll, 0), L(ROLLER[roll].namn), roll === 'vaktmastare' ? L(['Wipes up spills', 'Torkar upp fläckar']) : saknas ? L(['A room is waiting for one!', 'Ett rum väntar på en!']) : L(['Works in: {0}', 'Jobbar i: {0}'], RUMORDNING.filter((t) => RUM[t].roll === roll).slice(0, 3).map((t) => L(RUM[t].namn)).join(', ')),
-        tal(ROLLER[roll].pris), () => { if(s.personal.length >= tak){ toast(L(['Staff limit reached. Reach the next level for more.', 'Taket för personal är nått. Nå nästa nivå för fler.']), 'personal'); ljud('nej'); return; } if(!F.betala(ROLLER[roll].pris)) return; const p = anstall(s, roll); utanPlats(p); bygg(s); F.spara(); toast(L(['{0} is on the way!', '{0} är på väg!'], p.namn), 'personal'); },
+        tal(ROLLER[roll].pris), () => { if(s.personal.length >= tak){ toast(L(['Staff limit reached. Reach the next level for more.', 'Taket för personal är nått. Nå nästa nivå för fler.']), 'personal'); ljud('nej'); return; } if(roll === 'lakare' && s.mynt >= ROLLER.lakare.pris && valjLakare()){ ljud('klick'); return; } if(!F.betala(ROLLER[roll].pris)) return; const p = anstall(s, roll); utanPlats(p); bygg(s); F.spara(); toast(L(['{0} is on the way!', '{0} är på väg!'], p.namn), 'personal'); },
         { id: 'anst_' + roll, knappIkon: 'mynt', markerad: saknas, knappAv: s.personal.length >= tak }))); }
+    rader.push(R(64, (x, y, w) => rad(x, y, w, 64, 'bok', L(['Your doctors', 'Dina läkare']), L(['{0} of {1} met', '{0} av {1} träffade'], s.lakare.length, LAKARNAMN.length), L(['Show', 'Visa']), () => { ljud('klick'); oppna('lakarna'); }, { id: 'lakarna', farg: 'mint' })));
     rader.push(R(40, (x, y) => text(L(['Your staff', 'Din personal']), x + 4, y + 30, { storlek: 16, farg: FARG.mint })));
     for(const p of s.personal){ rader.push(R(64, (x, y, w) => { const r = s.rum.find((q) => q.id === p.rum);
-      rad(x, y, w, 64, G.portratt(p.roll, p.look), `${p.namn} · ${L(ROLLER[p.roll].namn)}`, '★'.repeat(p.skill) + '☆'.repeat(5 - p.skill) + ' · ' + (r ? L(RUM[r.typ].namn) : p.roll === 'vaktmastare' ? L(['Corridors', 'Korridorerna']) : L(['No room', 'Inget rum'])),
+      rad(x, y, w, 64, G.portratt(p.roll, p.look), `${p.namn} · ${L(ROLLER[p.roll].namn)}`, '★'.repeat(p.skill) + '☆'.repeat(5 - p.skill) + ' · ' + (r ? L(RUM[r.typ].namn) : p.roll === 'vaktmastare' ? L(['Corridors', 'Korridorerna']) : L(['No room', 'Inget rum'])) + (special(p) ? ' · ' + specText(special(p)) : ''),
         p.skill < 5 ? tal(traningPris(p.roll, p.skill)) : null, () => { if(!F.betala(traningPris(p.roll, p.skill))) return; tranad(p); }, { id: 'pers_' + p.id, knappIkon: 'uppgradera' }); })); }
     ark(L(['Staff', 'Personal']), 'personal', rader);
+  },
+  // ---------- s5: välj bland tre läkare ----------
+  valjLakare(m){
+    const s = S(); ruta(L(['Which doctor?', 'Vilken läkare?']), 'roll_lakare', (x, y, w) => { stycke(L(['A doctor with a room helps the whole hospital.', 'En läkare som har ett rum hjälper hela sjukhuset.']), x, y + 10, w, { storlek: 13, farg: FARG.gra, rad: 16 });
+      m.tre.forEach((n, i) => { const yy = y + 44 + i * 98, d = LAKARE[n]; C.g.fillStyle = 'rgba(95,143,126,0.13)'; C.g.fillRect(x, yy, w, 90); bild(G.portratt('lakare', LAKARNAMN.indexOf(n)), x + 6, yy + 8, 3);
+        text(L(['Dr {0}', 'Dr {0}'], n), x + 74, yy + 22, { storlek: 16 }); text(specText(d), x + 74, yy + 42, { storlek: 13, farg: FARG.mint, max: w - 80 }); stycke(L(d.text), x + 74, yy + 60, w - 84, { storlek: 12, farg: FARG.gra, rad: 14 });
+        kn('lakare' + i, x, yy, w, 90, () => { if(!F.betala(ROLLER.lakare.pris)) return; const p = anstall(s, 'lakare', n), r = m.rum && s.rum.find((q) => q.id === m.rum); if(r && !personalI(s, r)) p.rum = r.id; utanPlats(p); bygg(s); F.spara(); P.h('lakare_vald', { namn: n }); C.modal = null; toast(L(['{0} is on the way!', '{0} är på väg!'], 'Dr ' + n), 'personal'); }); });
+      text(L(['Costs {0} coins', 'Kostar {0} mynt'], tal(ROLLER.lakare.pris)), x, y + 352, { storlek: 13, farg: FARG.gra }); }, 440);
+  },
+  lakarna(){
+    const s = S(), rader = LAKARNAMN.map((n, i) => R(72, (x, y, w) => { const har = s.lakare.includes(n), p = s.personal.find((q) => q.roll === 'lakare' && q.namn === n), d = LAKARE[n]; C.g.fillStyle = p ? 'rgba(92,184,76,0.18)' : 'rgba(95,143,126,0.13)'; C.g.fillRect(x, y + 2, w, 66);
+      C.g.globalAlpha = har ? 1 : 0.35; bild(G.portratt('lakare', i), x + 8, y + 14); C.g.globalAlpha = 1; text(har ? L(['Dr {0}', 'Dr {0}'], n) : L(['Not met yet', 'Inte träffat än']), x + 58, y + 24, { storlek: 15, max: w - 66 }); text(specText(d), x + 58, y + 42, { storlek: 13, farg: FARG.mint, max: w - 66 });
+      text(p ? (p.rum ? L(['Works here', 'Jobbar här']) : L(['No room', 'Inget rum'])) : har ? L(['Has worked here', 'Har jobbat här']) : L(['Hire more doctors', 'Anställ fler läkare']), x + 58, y + 60, { storlek: 12, farg: FARG.gra, max: w - 66 }); }));
+    ark(L(['Doctors {0} of {1}', 'Läkare {0} av {1}'], s.lakare.length, LAKARNAMN.length), 'roll_lakare', rader, { hog: true });
   },
   anstalld(m){
     const s = S(), p = s.personal.find((q) => q.id === m.id); if(!p){ C.modal = null; return; } const r = s.rum.find((q) => q.id === p.rum);
     ruta(p.namn, null, (x, y, w) => { bild(G.portratt(p.roll, p.look), x, y, 4);
-      text(L(ROLLER[p.roll].namn), x + 96, y + 20, { storlek: 16 }); text('★'.repeat(p.skill) + '☆'.repeat(5 - p.skill), x + 96, y + 44, { storlek: 16, farg: FARG.guld }); text(r ? L(RUM[r.typ].namn) : '', x + 96, y + 68, { storlek: 14, farg: FARG.gra, max: w - 100 });
+      text(L(ROLLER[p.roll].namn), x + 96, y + 20, { storlek: 16 }); text('★'.repeat(p.skill) + '☆'.repeat(5 - p.skill), x + 96, y + 44, { storlek: 16, farg: FARG.guld }); text((r ? L(RUM[r.typ].namn) : '') + (special(p) ? (r ? ' · ' : '') + specText(special(p)) : ''), x + 96, y + 68, { storlek: 14, farg: FARG.gra, max: w - 100 });
       if(p.skill < 5) knapp('trana', x, y + 96, w, 44, L(['Train for {0}', 'Träna för {0}'], tal(traningPris(p.roll, p.skill))), () => { if(!F.betala(traningPris(p.roll, p.skill))) return; tranad(p); }, { farg: 'mint', ikon: 'uppgradera' });
       knapp('sagUpp', x, y + 148, w, 40, L(['Let go…', 'Säg upp …']), () => { ljud('klick'); oppna('sagUpp', { id: p.id }); }, { farg: 'vit', storlek: 13 }); }, 260);
   },

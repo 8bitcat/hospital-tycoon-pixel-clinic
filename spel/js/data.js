@@ -219,6 +219,23 @@ export const ROLLER = {
   vaktmastare: { namn: ['Caretaker', 'Vaktmästare'], pris: 120 },
 };
 export const traningPris = (roll, skill) => Math.round(ROLLER[roll].pris * 2.5 * skill * skill);
+// s5: tolv läkare med namn och specialitet. Ordningen är också utseendet i figur.js (UTS.lakare).
+// rum + fart = det rummet går fortare i hela sjukhuset så länge läkaren har ett rum. lugn/mynt/glad gäller alla patienter.
+export const LAKARE = {
+  Ingrid: { rum: 'unders', fart: 0.15, text: ['Knows every ailment by heart.', 'Kan alla krämpor utantill.'] },
+  Omar: { rum: 'rontgen', fart: 0.2, text: ['Sees right through people. Politely.', 'Ser rakt igenom folk. Artigt.'] },
+  Lea: { lugn: 0.2, text: ['Hums a tune and everyone calms down.', 'Nynnar en visa så att alla blir lugna.'] },
+  Hugo: { rum: 'gips', fart: 0.2, text: ['Draws a boat on every cast.', 'Ritar en båt på varje gips.'] },
+  Aisha: { rum: 'labb', fart: 0.2, text: ['Has a favourite test tube.', 'Har ett favoritprovrör.'] },
+  Karim: { rum: 'tand', fart: 0.25, text: ['Flosses twice before breakfast.', 'Använder tandtråd två gånger före frukost.'] },
+  Selma: { rum: 'apotek', fart: 0.2, text: ['Can read any handwriting.', 'Kan läsa all handstil.'] },
+  Theo: { mynt: 0.05, text: ['Never forgets to send the bill.', 'Glömmer aldrig att skicka räkningen.'] },
+  Noor: { rum: 'barn', fart: 0.25, text: ['Has a puppet in each pocket.', 'Har en handdocka i varje ficka.'] },
+  Arvid: { rum: 'akut', fart: 0.25, text: ['Drinks coffee while running.', 'Dricker kaffe medan han springer.'] },
+  Vera: { rum: 'operation', fart: 0.25, text: ['Embroiders in her spare time.', 'Broderar på fritiden.'] },
+  Milo: { glad: 12, text: ['Knows a thousand bad jokes.', 'Kan tusen dåliga skämt.'] },
+};
+export const LAKARNAMN = Object.keys(LAKARE);
 export const skillFart = (s) => 1 + (s - 1) * 0.18;
 export const NAMN = ['Ingrid', 'Sven', 'Maja', 'Omar', 'Lea', 'Nils', 'Aisha', 'Hugo', 'Freja', 'Karim', 'Elsa', 'Theo', 'Noor', 'Arvid', 'Selma', 'Milo', 'Vera', 'Jonas', 'Liv', 'Aron', 'Tilde', 'Emir', 'Saga', 'Oskar', 'Mira', 'Viggo', 'Ida', 'Ali', 'Stina', 'Leon'];
 

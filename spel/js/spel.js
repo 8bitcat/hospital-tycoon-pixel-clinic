@@ -5,7 +5,7 @@ import { L, LANG } from './i18n.js';
 import * as G from './grafik.js';
 import { NIVAER, RUM, SAKER, SJUK, KOP, RUTA, GAVOR, TEMAN, KASSA_TIM, KASSA_TIM_HELI, klarDia, rumNiva, RUMORDNING, NAMN, SMITT, BOKRADER, bokRad, PRYDNADER } from './data.js';
 import { V, EX, UTE, nyttSpel, bygg, friaPersonalen, rekt, rumKlart, steg, nyT, nyPatient, hjartan, kanRum, kanSak, platsForRum, platsForSak, nyttRum,
-  placeraPersonal, arJul, anstall, cellPx, dagStr, personalI, stationer } from './varld.js';
+  placeraPersonal, arJul, lakarna, anstall, cellPx, dagStr, personalI, stationer } from './varld.js';
 import { C, FARG, kn, traff, text, bredd, radbryt, stycke, ikon, bild, panel, rundKnapp, knapp, matare, toast, ritaToast, tal, tid } from './ui.js';
 import * as M from './menyer.js';
 import { ljudStart, ljud, musik } from './ljud.js';
@@ -650,7 +650,7 @@ function loop(nu){
 
 // ---------- start ----------
 storlekar(); centrera();
-nyttBesok(); dagen(); kollaBok();
+lakarna(S); nyttBesok(); dagen(); kollaBok();
 P.startaStats(befintlig);
 M.init({ prydKvar, smittStart, visaRond, provaTema, gratisTurbo, glimtSak, hoppa, farPlats, ordnaGolvet, flyg, spara, borjaBygga, borjaSak, flyttaRum, betala, betalaDia, mynt, malVarde, malText, malKlara, nivaKlar, nastaNiva, personalTak, sjukhusNamn, uppdragVarde, guideStart, kassaTim, startpaketAktivt, fest, centrera, krokar });
 P.startaButik(() => {});

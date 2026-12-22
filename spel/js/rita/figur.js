@@ -24,12 +24,13 @@ const UTS = {
   patient: [U(0, 2, 0, 0xe0574a, 0x4e6e9c), U(1, 1, 1, 0xf6d050, 0x8a58b0, { kjol: 1 }), U(3, 3, 5, 0x40b8b0, 0x74829c, { kort: 1 }), U(2, 0, 3, 0x5a90dc, 0x8a603a, { rand: 1 }),
     U(4, 3, 0, 0xf6a04a, 0x3d4e88, { kort: 1 }), U(0, 5, 2, 0xb884d8, 0x7a6a78, { kjol: 1, glas: 1 }), U(1, 5, 4, 0x62b46a, 0x8a603a, { glas: 1, skagg: 1 }), U(2, 6, 6, 0xf592b8, 0x5a86c8, { kort: 1 })],
   barn: [U(0, 1, 0, 0x5a90dc, 0xc23e3a, { kort: 1 }), U(3, 3, 6, 0xf6d050, 0x40b8b0, { kjol: 1 }), U(1, 0, 3, 0x62b46a, 0x5a86c8, { rand: 1 }), U(4, 3, 5, 0xe0574a, 0x74829c, { kort: 1 })],
-  lakare: [U(0, 2, 0, 0, 0x4e6e86, { glas: 1 }), U(3, 3, 2, 0, 0x5a546c), U(1, 1, 3, 0, 0x4e6e86), U(4, 5, 4, 0, 0x5a546c, { skagg: 1 })],
+  lakare: [U(0, 2, 0, 0, 0x4e6e86, { glas: 1 }), U(3, 3, 2, 0, 0x5a546c), U(1, 1, 3, 0, 0x4e6e86), U(4, 5, 4, 0, 0x5a546c, { skagg: 1 }),
+    U(3, 3, 1, 0, 0x5a546c, { glas: 1 }), U(3, 3, 0, 0, 0x4e6e86, { skagg: 1 }), U(0, 0, 6, 0, 0x5a546c), U(1, 5, 0, 0, 0x4e6e86, { glas: 1, skagg: 1 }), U(4, 3, 5, 0, 0x4e6e86), U(0, 0, 0, 0, 0x5a546c, { skagg: 1 }), U(0, 5, 2, 0, 0x4e6e86, { glas: 1 }), U(2, 6, 0, 0, 0x5a546c)],
   skoterska: [U(1, 0, 2, 0, 0), U(2, 3, 0, 0, 0), U(4, 3, 5, 0, 0), U(0, 1, 6, 0, 0)],
   reception: [U(0, 1, 1, 0xd8648e, 0x5a546c, { kjol: 1 }), U(3, 3, 0, 0xe8a43c, 0x4e6e86, { glas: 1 }), U(1, 0, 5, 0x8a70c8, 0x5a546c, { kjol: 1 })],
   vaktmastare: [U(2, 2, 0, 0xf2d488, 0x4a78c8, { skagg: 1 }), U(0, 5, 0, 0xf2d488, 0x4a78c8), U(4, 3, 0, 0xf2d488, 0x4a78c8)],
 };
-export const LOOKS = { patient: 8, barn: 4, lakare: 4, skoterska: 4, reception: 3, vaktmastare: 3 };
+export const LOOKS = { patient: 8, barn: 4, lakare: 12, skoterska: 4, reception: 3, vaktmastare: 3 };
 const FN = { idle: 8, walk: 8, sit: 8, lie: 8, work: 4, happy: 6, sleep: 8 };
 function pose(anim, fi){ const P = { hop: 0, bob: 0, lL: 0, lR: 0, dx: 0, aL: 'ner', aR: 'ner', sw: 0, oga: 'oppen', mun: 'liten', sit: false, nick: 0 };
   if(anim === 'walk'){ const s = Math.sin((fi & 7) / 8 * Math.PI * 2); P.bob = Math.abs(s) < 0.5 ? 1 : 0; P.lL = s > 0.5 ? 2 : s > 0.1 ? 1 : 0; P.lR = s < -0.5 ? 2 : s < -0.1 ? 1 : 0; P.dx = Math.round(s * 3); P.sw = Math.round(s * 1.4); }

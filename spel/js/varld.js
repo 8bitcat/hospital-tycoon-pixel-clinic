@@ -4,7 +4,7 @@
 // Koordinater: golvruta (x, y), 0 ≤ x < FB, 0 ≤ y < FH. Raderna FH … FH+2 är trottoaren och gatan utanför.
 // Entrén ligger alltid i kolumn EX i nedersta golvraden. Golvet växer uppåt och åt höger vid ny nivå, så att entrén
 // och allt som står vid nederkanten stannar där det är (spel.js flyttar rummen nedåt med lika många rader).
-import { NIVAER, RUM, SAKER, SJUK, ROLLER, NAMN, SASONGER, JUL, tierFart, tierKomfort, skillFart, RUTA } from './data.js';
+import { NIVAER, RUM, SAKER, SJUK, ROLLER, NAMN, LAKARE, LAKARNAMN, SASONGER, JUL, tierFart, tierKomfort, skillFart, RUTA } from './data.js';
 
 export const EX = 3;                       // entréns kolumn
 export const UTE = 3;                      // rader utanför (trottoar, gata)
@@ -31,7 +31,7 @@ export function nyttSpel(){
     tot: { bota: 0, mynt: 0, akut: 0 }, hjartan: [], bok: {}, dag: null, gava: { senast: '', kort: 0, svit: 0 }, sallsynt: { datum: '', kommit: false },
     kop: {}, tx: [], teman: { standard: true }, turboTill: 0, sistSedd: Date.now(), takt: 0, guide: { steg: 0, klar: false },
     sessioner: 0, speldagar: [], startpaket: { visad: 0 }, forstaVinst: false,
-    pass: null, bokRader: [], smitt: '', gratisTurbo: false, stet: -1 };
+    pass: null, bokRader: [], smitt: '', gratisTurbo: false, stet: -1, lakare: ['Ingrid'] };
   const fh = NIVAER[0].golv[1];
   // Reception nere till vänster om entrén, väntrummet bredvid och undersökningsrummet ovanför (konceptet: «en disk, två
   // stolar och en trött sjuksköterska»). Apoteket bygger spelaren själv i guiden.
@@ -208,16 +208,24 @@ export function placeraPersonal(S){ // ledig personal tar rum av sin roll som sa
   for(const p of S.personal){ if(p.rum && V.rumById.has(p.rum) && RUM[V.rumById.get(p.rum).typ].roll === p.roll) continue; p.rum = null; }
   for(const r of S.rum){ const roll = RUM[r.typ].roll; if(!roll || personalI(S, r)) continue; const p = S.personal.find((q) => q.roll === roll && !q.rum); if(p) p.rum = r.id; }
 }
+// s5: läkarna som är i tjänst (har ett rum) och deras specialiteter
+export const special = (p) => p.roll === 'lakare' ? LAKARE[p.namn] : null;
+const spec = (S, falt) => { let n = 0; for(const p of S.personal) if(p.rum && p.roll === 'lakare') n += LAKARE[p.namn]?.[falt] || 0; return n; };
+const specFart = (S, typ) => { let n = 0; for(const p of S.personal) if(p.rum && p.roll === 'lakare' && LAKARE[p.namn]?.rum === typ) n += LAKARE[p.namn].fart; return n; };
+export function lakarna(S){ if(!S.lakare) S.lakare = []; for(const p of S.personal) if(special(p)){ p.look = LAKARNAMN.indexOf(p.namn); if(!S.lakare.includes(p.namn)) S.lakare.push(p.namn); } }   // gamla sparfiler
+export const lediga = (S) => LAKARNAMN.filter((n) => !S.personal.some((p) => p.roll === 'lakare' && p.namn === n));
 export function anstall(S, roll, namn = null){
   const anvanda = new Set(S.personal.map((p) => p.namn));
-  const n = namn || NAMN.find((x) => !anvanda.has(x)) || valj(NAMN);
-  const p = { id: S.nid++, roll, namn: n, look: Math.floor(Math.random() * 6), skill: 1, rum: null };
+  const lista = roll === 'lakare' ? [...LAKARNAMN, ...NAMN] : NAMN.filter((x) => !LAKARE[x]);   // s5: läkarna med specialitet först
+  const n = namn || lista.find((x) => !anvanda.has(x)) || valj(NAMN);
+  const p = { id: S.nid++, roll, namn: n, look: roll === 'lakare' && LAKARE[n] ? LAKARNAMN.indexOf(n) : Math.floor(Math.random() * 6), skill: 1, rum: null };
+  if(roll === 'lakare' && LAKARE[n] && !S.lakare.includes(n)) S.lakare.push(n);
   S.personal.push(p); placeraPersonal(S); return p;
 }
 
 // ---------- komfort och fart ----------
 export function komfort(S, r){ let k = 0; for(const s of sakerIRum(S, r)) k += (SAKER[s.sak].komfort || 0) * tierKomfort(s.tier); const [b, h] = storlek(r); return Math.min(60, k * 9 / (b * h)); }
-export function fart(S, r){ let f = 0; for(const s of sakerIRum(S, r)) f += (SAKER[s.sak].fart || 0) * tierFart(s.tier); return 1 + Math.min(0.8, f); }
+export function fart(S, r){ let f = 0; for(const s of sakerIRum(S, r)) f += (SAKER[s.sak].fart || 0) * tierFart(s.tier); return 1 + Math.min(0.8, f) + specFart(S, r.typ); }
 
 // ---------- simuleringen ----------
 // T: { pat: [], pers: Map(id → {x,y,dir,anim,…}), upp: Map(slotKey → patientId), fx: [], flackar: [], amb: null, … }
@@ -378,7 +386,7 @@ function patient(S, T, p, dt, sdt, nu, h){
       if(r.typ === 'unders' && p.guide && T.guideVantaLakare) return;   // guiden: läkaren ropar in när spelaren trycker
       p.t += sdt;
       if(p.t >= tid){ T.upp.delete(p.slot); p.slot = null; p.i++;
-        if(r.typ === 'unders'){ p.kandSjuk = true; const nasta = p.plan[p.i]; p.bubbla = nasta ? 'rum_' + nasta : 'hjarta'; p.bubblaT = 2.2; h.ljud?.('pling'); }
+        if(r.typ === 'unders'){ p.kandSjuk = true; p.nojd = Math.min(100, p.nojd + spec(S, 'glad')); const nasta = p.plan[p.i]; p.bubbla = nasta ? 'rum_' + nasta : 'hjarta'; p.bubblaT = 2.2; h.ljud?.('pling'); }
         if(r.typ === 'wc' || r.typ === 'cafe') p.nojd = Math.min(100, p.nojd + 12);
         if(p.i >= p.plan.length) return frisk(S, T, p, h, nu);
         p.lage = 'behov'; }
@@ -387,7 +395,7 @@ function patient(S, T, p, dt, sdt, nu, h){
       if(p.lage !== 'behov'){ p.vantat += dt;
         const vr = p.slot && V.slots.find((s) => s.key === p.slot), rum = vr && V.rumById.get(vr.rum);
         const k = rum ? komfort(S, rum) : 0;
-        p.nojd -= dt * (p.lage === 'star' ? 2.2 : 0.9) * (1 - k / 100) * nara() * (p.akut ? 0.5 : 1) * 0.5;
+        p.nojd -= dt * (p.lage === 'star' ? 2.2 : 0.9) * (1 - k / 100) * nara() * (p.akut ? 0.5 : 1) * 0.5 * (1 - Math.min(0.5, spec(S, 'lugn')));
         // vill gå på toaletten eller ta en kaffe
         if(p.lage === 'sitter' && !p.behov && p.vantat > 9 && Math.random() < dt * 0.04){ p.behov = Math.random() < 0.6 ? 'wc' : 'cafe';
           if(harRum(S, p.behov)){ p.plan.splice(p.i, 0, p.behov); } else { p.bubbla = p.behov === 'wc' ? 'wc' : 'kaffe'; p.bubblaT = 2.5; p.nojd -= 8; } }
@@ -413,6 +421,7 @@ function frisk(S, T, p, h, nu){
   let mynt = d.betalt * (0.6 + Math.max(0, p.nojd) / 100 * 0.7);
   const sas = sasong(nu); if(p.plan.includes(sas.rum)) mynt *= 1.25;
   if(S.kop.guldstetoskop || S.kop.helasjukhuset) mynt *= 2;
+  mynt *= 1 + spec(S, 'mynt');
   mynt = Math.max(1, Math.round(mynt));
   const nojd = Math.round(Math.max(0, Math.min(100, p.nojd)));
   p.frisk = true; p.bebis = p.sjuk === 'vantar';
