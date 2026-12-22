@@ -60,6 +60,8 @@ læge,sygeplejerske,sygehus,skadestue,ambulance,akut,simulator,idle,manager,hygg
 **What's New** (1.1)
 ```
 Alle rum, patienter og læger er tegnet om.
+• Et hospital mere i fjeldene efter niveau 10
+• Operér selv: pluk, sy og sæt plaster på
 • Juleugerne: sne, lys og tre sjove julesygdomme
 • Tolv læger med hver deres speciale
 • Den store smittedag én gang om dagen

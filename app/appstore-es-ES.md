@@ -59,6 +59,8 @@ médico,enfermera,idle,simulador,gestión,construir,urgencias,ambulancia,ciudad,
 **What's New** (1.1)
 ```
 Todas las salas, los pacientes y los médicos se han redibujado.
+• Un segundo hospital en la montaña tras el nivel 10
+• Opera tú mismo: saca, cose y pon la tirita
 • Semanas de Navidad: nieve, luces y tres divertidas enfermedades navideñas
 • Doce médicos con su propia especialidad
 • El gran brote una vez al día

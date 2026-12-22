@@ -60,6 +60,8 @@ hastane,doktor,hemşire,simülasyon,yönetim,ambulans,acil,klinik,şehir,tedavi,
 **What's New** (1.1)
 ```
 Tüm odalar, hastalar ve doktorlar yeniden çizildi.
+• 10. seviyeden sonra dağlarda ikinci hastane
+• Kendin ameliyat et: çıkar, dik, bantla
 • Noel Haftaları: kar, ışıklar ve üç komik Noel hastalığı
 • Kendi uzmanlığı olan on iki doktor
 • Günde bir kez Büyük Salgın

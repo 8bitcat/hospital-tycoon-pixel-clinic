@@ -60,6 +60,8 @@ lege,sykepleier,sykehus,legevakt,ambulanse,akutt,simulator,idle,manager,koselig,
 **What's New** (1.1)
 ```
 Alle rom, pasienter og leger er tegnet på nytt.
+• Et sykehus til på fjellet etter nivå 10
+• Operer selv: plukk, sy og plastre
 • Juleukene: snø, lys og tre morsomme julesykdommer
 • Tolv leger med hver sin spesialitet
 • Den store smittedagen én gang om dagen

@@ -59,6 +59,8 @@ ospedale,medico,dottore,infermiera,simulatore,gestionale,idle,ambulanza,emergenz
 **What's New** (1.1)
 ```
 Tutte le stanze, i pazienti e i medici sono stati ridisegnati.
+• Un secondo ospedale in montagna dopo il livello 10
+• Opera tu: estrai, cuci e metti il cerotto
 • Settimane di Natale: neve, luci e tre buffe malattie natalizie
 • Dodici medici, ognuno con la sua specialità
 • La grande epidemia una volta al giorno

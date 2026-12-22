@@ -60,6 +60,8 @@ doktor,jururawat,simulasi,pengurus,ambulans,kecemasan,klinik,idle,bandar,santai,
 **What's New** (1.1)
 ```
 Semua bilik, pesakit dan doktor dilukis semula.
+• Hospital kedua di gunung selepas tahap 10
+• Bedah sendiri: keluarkan, jahit dan tampal plaster
 • Minggu Krismas: salji, lampu dan tiga penyakit Krismas yang lucu
 • Dua belas doktor dengan kepakaran sendiri
 • Wabak Besar sekali sehari

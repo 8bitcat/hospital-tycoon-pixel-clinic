@@ -59,6 +59,8 @@ ziekenhuis,dokter,arts,verpleegkundige,simulatie,idle,bouwen,ambulance,spoed,man
 **What's New** (1.1)
 ```
 Alle kamers, patiënten en artsen zijn opnieuw getekend.
+• Een tweede ziekenhuis in de bergen na level 10
+• Opereer zelf: eruit halen, hechten, pleister erop
 • Kerstweken: sneeuw, lichtjes en drie grappige kerstziektes
 • Twaalf artsen met hun eigen specialiteit
 • De grote griepdag, één keer per dag

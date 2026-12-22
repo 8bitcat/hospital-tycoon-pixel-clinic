@@ -60,6 +60,8 @@ läkare,sköterska,vårdcentral,akut,ambulans,patient,bygga,simulator,mysig,idle
 **What's New** (1.1)
 ```
 Alla rum, patienter och läkare är omritade.
+• Ett andra sjukhus i fjällen efter nivå 10
+• Operera själv: plocka, sy och plåstra
 • Julveckorna: snö, ljus och tre roliga julsjukdomar
 • Tolv läkare med egna specialiteter
 • Stora smittdagen en gång om dagen

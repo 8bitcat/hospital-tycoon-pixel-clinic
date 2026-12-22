@@ -60,6 +60,8 @@ rumah,sakit,dokter,perawat,simulasi,ambulans,darurat,klinik,manajer,idle,kota,sa
 **What's New** (1.1)
 ```
 Semua ruangan, pasien, dan dokter digambar ulang.
+• Rumah sakit kedua di gunung setelah level 10
+• Operasi sendiri: ambil, jahit, dan plester
 • Minggu Natal: salju, lampu, dan tiga penyakit Natal yang lucu
 • Dua belas dokter dengan keahlian masing-masing
 • Wabah Besar sekali sehari

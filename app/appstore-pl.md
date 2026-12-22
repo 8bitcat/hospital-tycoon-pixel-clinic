@@ -60,6 +60,8 @@ szpital,lekarz,pielęgniarka,symulator,przychodnia,karetka,menedżer,doktor,mias
 **What's New** (1.1)
 ```
 Wszystkie sale, pacjenci i lekarze są narysowani od nowa.
+• Drugi szpital w górach po poziomie 10
+• Operuj samodzielnie: wyjmij, zszyj, naklej plaster
 • Świąteczne tygodnie: śnieg, światełka i trzy zabawne świąteczne choroby
 • Dwunastu lekarzy z własną specjalizacją
 • Wielka epidemia raz dziennie

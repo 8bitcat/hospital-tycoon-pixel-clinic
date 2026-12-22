@@ -60,6 +60,8 @@ lääkäri,hoitaja,sairaala,päivystys,ambulanssi,simulaattori,idle,manageri,ren
 **What's New** (1.1)
 ```
 Kaikki huoneet, potilaat ja lääkärit on piirretty uudelleen.
+• Toinen sairaala vuorilla tason 10 jälkeen
+• Leikkaa itse: poimi, ompele ja laastaroi
 • Jouluviikot: lunta, valoja ja kolme hassua joulutautia
 • Kaksitoista lääkäriä, joilla on oma erikoisalansa
 • Suuri flunssapäivä kerran päivässä

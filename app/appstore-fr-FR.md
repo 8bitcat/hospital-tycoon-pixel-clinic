@@ -59,6 +59,8 @@ médecin,infirmière,idle,simulation,gestion,cosy,construction,urgences,ambulanc
 **What's New** (1.1)
 ```
 Toutes les salles, les patients et les médecins ont été redessinés.
+• Un deuxième hôpital à la montagne après le niveau 10
+• Opère toi-même : retire, recouds, panse
 • Semaines de Noël : neige, lumières et trois drôles de maladies de Noël
 • Douze médecins avec leur spécialité
 • La grande épidémie une fois par jour

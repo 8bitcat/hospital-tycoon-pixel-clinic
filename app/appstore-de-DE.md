@@ -59,6 +59,8 @@ arzt,pflege,idle,simulator,manager,gemütlich,aufbau,station,krankenwagen,notauf
 **What's New** (1.1)
 ```
 Alle Räume, Patienten und Ärzte sind neu gezeichnet.
+• Ein zweites Krankenhaus in den Bergen nach Level 10
+• Operiere selbst: herausholen, nähen, Pflaster drauf
 • Weihnachtswochen: Schnee, Lichter und drei lustige Weihnachtskrankheiten
 • Zwölf Ärzte mit eigenen Fachgebieten
 • Der große Grippetag einmal am Tag

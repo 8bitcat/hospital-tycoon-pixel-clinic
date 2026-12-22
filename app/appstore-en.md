@@ -61,6 +61,8 @@ doctor,nurse,idle,simulator,manager,cozy,builder,ward,ambulance,emergency,sim,to
 **What's New** (1.1)
 ```
 Every room, patient and doctor has been redrawn.
+• A second hospital in the mountains after level 10
+• Operate yourself: pick, sew and plaster
 • Christmas Weeks: snow, lights and three funny Christmas illnesses
 • Twelve doctors with their own specialities
 • The Big Outbreak once a day
