@@ -378,7 +378,7 @@ export default {
   "A gift waits for you every day. Tap the gift!": "Joka päivä sinua odottaa lahja. Napauta lahjaa!",
   "Gift": "Lahja",
   "Tasks": "Tehtävät",
-  "This week": "Tämä viikko",
+  "This week": "Viikko",
   "{0} more": "{0} lisää",
   "You need {0} more coins. Patients pay when they get well, so coins come in by themselves. Faster: swap diamonds for coins or get the Coffee Fund.": "Sinulta puuttuu {0} kolikkoa. Potilaat maksavat parannuttuaan, joten kolikoita tulee itsestään. Nopeammin: vaihda timantteja kolikoiksi tai ota Kahvikassa.",
   "Wait for the coins": "Odota kolikoita",

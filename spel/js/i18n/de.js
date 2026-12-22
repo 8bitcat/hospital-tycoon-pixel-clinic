@@ -378,7 +378,7 @@ export default {
   "A gift waits for you every day. Tap the gift!": "Jeden Tag wartet ein Geschenk auf dich. Tipp auf das Geschenk!",
   "Gift": "Geschenk",
   "Tasks": "Aufgaben",
-  "This week": "Diese Woche",
+  "This week": "Woche",
   "{0} more": "{0} weitere",
   "You need {0} more coins. Patients pay when they get well, so coins come in by themselves. Faster: swap diamonds for coins or get the Coffee Fund.": "Dir fehlen {0} Münzen. Patienten zahlen, wenn sie gesund werden, die Münzen kommen also von selbst. Schneller: Tausch Diamanten gegen Münzen oder hol dir die Kaffeekasse.",
   "Wait for the coins": "Auf Münzen warten",
