@@ -227,3 +227,14 @@ export function startaUppdatering(){
   setTimeout(leta, 3000);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) leta(); });
 }
+
+// ---------- Game Center (s8, från appversion 1.1) ----------
+// Veckans topplista: flest botade. Listan börjar om varje måndag 00:00 UTC, så veckans nummer räknas på samma sätt här.
+export const TOPPLISTA = 'hospital_vecka';
+export const gcVecka = (t = Date.now()) => Math.floor((t / 864e5 + 3) / 7);
+const GC = () => plug('GameCenter') || (Q.has('testgc') ? window.__gc : null);
+export const gcFinns = () => !!GC();
+let gcInne = false, gcSkickat = 0;
+export async function gcStart(){ try { gcInne = !!(await GC()?.signIn())?.inloggad; } catch { gcInne = false; } return gcInne; }
+export async function gcSkicka(n){ if(!n || n === gcSkickat || !GC()) return; try { if(!gcInne && !(await gcStart())) return; const r = await GC().submitScore({ leaderboardId: TOPPLISTA, score: n }); if(r?.ok) gcSkickat = n; } catch { /* nästa gång */ } }
+export async function gcVisa(n){ try { await gcSkicka(n); const r = await GC()?.show({ leaderboardId: TOPPLISTA }); h('gc_visad'); return !!r?.ok; } catch { return false; } }

@@ -309,6 +309,7 @@ const TYPER = {
     r2('merBok', 'bok', L(['Casebook', 'Journal']), '', () => { ljud('klick'); oppna('bok'); });
     r2('merSasong', 'sasong', L(['This week', 'Veckan']), L(sasong(Date.now()).namn), () => { ljud('klick'); oppna('sasong'); });
     r2('merKompisar', 'kompisar', L(['Friends', 'Kompisar']), '', () => { ljud('klick'); oppna('kompisar'); });
+    if(P.gcFinns()) r2('merTopp', 'stjarna', L(['Leaderboard', 'Topplista']), L(['{0} cured this week', '{0} botade den här veckan'], F.toppen().n), async () => { ljud('klick'); if(!(await P.gcVisa(F.toppen().n))) toast(L(['Sign in to Game Center in Settings.', 'Logga in i Game Center i Inställningar.']), 'stjarna'); });
     r2('merMusik', 'musik', L(['Music', 'Musik']), inst.musik ? L(['On', 'På']) : L(['Off', 'Av']), () => { sattLjud('musik', !inst.musik); ljud('klick'); });
     r2('merLjud', 'ljud', L(['Sounds', 'Ljud']), inst.effekter ? L(['On', 'På']) : L(['Off', 'Av']), () => { sattLjud('effekter', !inst.effekter); ljud('klick'); });
     r2('merNotis', 'notis', L(['Notifications', 'Notiser']), P.notisPa() ? L(['On', 'På']) : L(['Off', 'Av']), () => { P.satNotis(!P.notisPa()); ljud('klick'); });

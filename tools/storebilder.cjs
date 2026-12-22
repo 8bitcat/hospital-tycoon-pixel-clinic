@@ -3,7 +3,8 @@
 //   node tools/storebilder.cjs iap                → app/store/iap/granskning.jpg (butiken med köpen, 1206×2622)
 // Bara 6,9" behövs: Apple skalar ner till 6,5" (UIDeviceFamily [1], ingen iPad).
 // Sjukhuset byggs upp med spelets egna funktioner (nivå 5, tolv rum med saker och personal) och får gå en stund.
-// Bilderna: 1 sjukhuset fullt av patienter (kärnmomentet), 2 byggmenyn, 3 journalboken med sjukdomarna, 4 de tio nivåerna, 5 personalen.
+// Bilderna (rapporten p4): 1 sjukhuset i full gång med läkarna i arbete, 2 närbild på tokiga sjukdomar, 3 det stora sjukhuset på nivå 9,
+// 4 välj läkare, 5 byggmenyn. Datumet låtsas vara i oktober, så att julsnön inte hamnar i butiken.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
 const ROT = path.resolve(__dirname, '..'), SPEL = path.join(ROT, 'spel');
@@ -51,6 +52,9 @@ async function byggSjukhus(pg) {
   });
 }
 
+// 2× närbild (heltal, så att bildpunkterna är lika stora) av den tätaste delen av sjukhuset
+const narbild = (b, [px, py]) => { const w = Math.round(VP.w * 0.84), h = 900, z = 2; const x = Math.max(0, Math.min(VP.w * z - w, px * z - w / 2)), y = Math.max(170 * z, Math.min((VP.h - 130) * z - h, py * z - h / 2)); return `<div style="position:absolute;left:${Math.round(VP.w * 0.08)}px;top:152px;width:${w}px;height:${h}px;border:4px solid #2a1c1e;border-radius:18px;overflow:hidden;image-rendering:pixelated;background:url(data:image/png;base64,${b.toString('base64')}) -${Math.round(x)}px -${Math.round(y)}px / ${VP.w * z}px ${VP.h * z}px"></div>`; };
+
 const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(SPEL) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
   const port = srv.address().port, fel = [];
@@ -60,7 +64,7 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     const pg = await br.newPage({ viewport: { width: VP.w, height: VP.h }, deviceScaleFactor: 3 });
     pg.on('pageerror', (e) => fel.push(`${lang}: ${e.message}`));
     await pg.route(/stats\.8bitcat\.io|appar\.8bitcat\.io|clinic\.8bitcat\.io|github\.io/, (r) => r.fulfill({ status: 503, body: '' }));
-    await pg.addInitScript(() => { if (!sessionStorage.getItem('lagd')) { localStorage.clear(); sessionStorage.setItem('lagd', '1'); } });
+    await pg.addInitScript(() => { const skillnad = +new Date(2026, 9, 14, 12) - Date.now(), nu = Date.now.bind(Date); Date.now = () => nu() + skillnad; if (!sessionStorage.getItem('lagd')) { localStorage.clear(); sessionStorage.setItem('lagd', '1'); } });
     await pg.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}&notch=1${IAP ? '&testkop=1' : ''}`);
     await pg.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
     const ev = (f, a) => pg.evaluate(f, a);
@@ -76,12 +80,23 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     const mapp = path.join(ROT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(mapp, { recursive: true });
     for (const f of fs.readdirSync(mapp)) if (f.startsWith('iphone69-')) fs.unlinkSync(path.join(mapp, f));
     const raa = []; const bild = async (vanta) => { await pg.waitForTimeout(vanta); raa.push(await pg.screenshot()); };
-    await pg.waitForTimeout(40000); await stang();                                   // patienterna fyller rummen (med turbo)
-    await bild(200);                                                                 // 1 sjukhuset med patienter
-    await tryck(/^navBygg$/); await bild(400); await stang(); await pg.waitForTimeout(300);           // 2 byggmenyn
-    await ev(() => window.SPEL.oppna('bok')); await bild(500); await stang();                         // 3 journalboken
-    await ev(() => window.SPEL.oppna('mal')); await bild(500); await stang();                         // 4 de tio nivåerna
-    await tryck(/^navPersonal$/); await bild(400); await stang();                                      // 5 personalen
+    // 1 + 2: roliga sjukdomar i alla rum, ingen turbo så att läkarna hinner synas i arbete
+    const ROLIGA = ['regnbage', 'ballong', 'prickar', 'glitter', 'frostnasa', 'benbrott', 'blatunga', 'tandvark', 'hicka', 'bubbelmage', 'feber', 'snuva', 'vrickad', 'gaspsjuka'];
+    const fyll = (n) => ev(async ([l, n]) => { const v = await import('./js/varld.js'), SP = window.SPEL, S = SP.S(), T = SP.T; T.guideSpawnStopp = true; for (let i = 0; i < n; i++) v.nyPatient(S, T, l[(i + (window.nr = (window.nr || 0) + 1)) % l.length]); }, [ROLIGA, n]);
+    const ren = () => ev(() => { const SP = window.SPEL; SP.C.modal = null; SP.T.flackar = []; for (const q of SP.T.pat) q.nojd = Math.max(q.nojd, 90); SP.S().smitt = new Date(Date.now()).toISOString().slice(0, 10); });
+    for (let i = 0; i < 6; i++) { await fyll(3); await pg.waitForTimeout(3600); await ren(); } await ev(() => { window.SPEL.S().turboTill = 0; }); await pg.waitForTimeout(5000); await ren();
+    await ev(() => { const SP = window.SPEL, u = SP.S().rum.find((r) => r.typ === 'reception'); SP.centrera(); }); await bild(300);
+    const zoom = await pg.screenshot({ scale: 'device' }); raa.push(zoom);            // 2 beskärs till en närbild på det patienttätaste stället nedan
+    const plats = await ev(() => { const SP = window.SPEL, P = SP.T.pat.filter((q) => q.y !== undefined).map((q) => [q.x - SP.cam.x, q.y - SP.cam.y]).filter(([x, y]) => x > 20 && x < 420 && y > 300 && y < 800); let b = [220, 520], bn = -1; for (const [x, y] of P) { const n = P.filter(([a, c]) => Math.abs(a - x) < 90 && Math.abs(c - y) < 150).length; if (n > bn) { bn = n; b = [x, y]; } } return b; });
+    // 3: nivå 9 med alla rum
+    await ev(async () => { const v = await import('./js/varld.js'), d = await import('./js/data.js'), pl = await import('./js/plan.js'), SP = window.SPEL, S = SP.S(), T = SP.T; for (let i = 0; i < 4; i++) { SP.nastaNiva(true); SP.C.modal = null; }
+      for (const typ of ['akut', 'ambulans', 'operation', 'ogon', 'skanner', 'cafe', 'lekrum', 'unders', 'vardsal', 'barn', 'labb', 'apotek', 'unders', 'wc']) { if (!d.RUM[typ] || d.rumNiva(typ) > S.niva || S.rum.filter((r) => r.typ === typ).length >= d.RUM[typ].max) continue; v.bygg(S); let q = v.platsForRum(S, typ, 0); if (!q) { const o = pl.ordna(S, typ); if (!o) continue; pl.flyttaDit(S, T, o.flytt); q = o; } v.nyttRum(S, typ, q.x, q.y, 0); v.bygg(S); }
+      for (const r of S.rum) { if (S.saker.some((q) => q.rum === r.id)) continue; const R = d.RUM[r.typ]; for (const sak of R.saker) for (let k = 0; k < (R.station.includes(sak) ? 2 : 1); k++) { const p = v.platsForSak(S, r, sak); if (!p) break; S.saker.push({ id: S.nid++, sak, rum: r.id, x: p.x, y: p.y, tier: 2 }); v.bygg(S); } }
+      for (const r of S.rum) { const roll = d.RUM[r.typ].roll; if (roll && !v.personalI(S, r)) v.anstall(S, roll); } v.bygg(S); v.placeraPersonal(S); for (const e of T.pers.values()) e.sover = false; T.pat = []; T.upp.clear(); S.mynt = 912400; S.dia = 1240; S.turboTill = Date.now() + 9e5; SP.centrera(); });
+    for (let i = 0; i < 5; i++) { await fyll(4); await pg.waitForTimeout(3000); await ren(); } await ev(() => { window.SPEL.S().turboTill = 0; }); await pg.waitForTimeout(2500); await ren(); await bild(300);
+    await ev(() => window.SPEL.oppna('valjLakare', { tre: ['Omar', 'Lea', 'Theo'] })); await bild(500); await stang();   // 4 läkarna
+    await ev(async () => { const v = await import('./js/varld.js'), S = window.SPEL.S(); S.rum = S.rum.filter((r) => ['reception', 'vantrum', 'unders'].includes(r.typ)).slice(0, 3); S.saker = S.saker.filter((q) => S.rum.some((r) => r.id === q.rum)); window.SPEL.T.pat = []; window.SPEL.T.upp.clear(); v.bygg(S); window.SPEL.oppna('bygg'); }); await bild(600); await stang();                          // 5 byggmenyn
+    const ORDN = [0, 2, 3, 4, 1];                                                                      // rubrikerna ovan i den nya ordningen
     // rubriken ovanför bilden: spelbilden förminskas till 84 % och ramas in i spelets färger
     const rub = RUBRIK[lang] || RUBRIK.en;
     const sida = await br.newPage({ viewport: { width: VP.w, height: VP.h }, deviceScaleFactor: 3 });
@@ -91,7 +106,7 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
         .r{position:absolute;left:0;right:0;top:34px;height:104px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 22px;
           font:28px/1.15 Pix,monospace;color:#fff8ec;text-shadow:2px 2px 0 #2a1c1e}
         img{position:absolute;left:${Math.round(VP.w * 0.08)}px;top:152px;width:${Math.round(VP.w * 0.84)}px;border:4px solid #2a1c1e;border-radius:18px;image-rendering:pixelated}
-        </style><div class="r">${rub[i]}</div><img src="data:image/png;base64,${raa[i].toString('base64')}">`);
+        </style><div class="r">${rub[ORDN[i]]}</div>${i === 1 ? narbild(raa[i], plats) : `<img src="data:image/png;base64,${raa[i].toString('base64')}">`}`);
       await sida.evaluate(() => document.fonts.ready); await sida.waitForTimeout(150);
       await sida.screenshot({ path: path.join(mapp, `iphone69-${i + 1}.png`) });
     }

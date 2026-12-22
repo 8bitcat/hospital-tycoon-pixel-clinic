@@ -96,3 +96,9 @@ Object.assign(DEL, {
   async sprak(X){ for(const lang of ['de', 'fr', 'pl', 'fi']){ const p = await X.ny({ lang, full: false }); await p.evaluate(() => { const S = SPEL.S(); S.niva = 4; S.mynt = 1e5; S.gratisTurbo = false; });
     const v = [['rond', { q: { bota: 42, arg: 5, ko: { unders: 6 } } }], ['smitt'], ['erbjudande'], ['turbo'], ['valjLakare', { tre: ['Karim', 'Noor', 'Theo'] }], ['bok'], ['ordna', { rumTyp: 'vardsal' }]]; for(const [t, a] of v){ await p.evaluate(([t, a]) => SPEL.oppna(t, a), [t, a]); await p.shot(`${lang}-${t}`, 120); } await p.close(); } },
 });
+Object.assign(DEL, {
+  // s8 topplistan (låtsas-Game Center)
+  async topp(X){ const p = await X.ny({ extra: '&testgc=1' }); X.koll(await p.evaluate(async () => { const P = await import('./js/plattform.js'); return P.gcVecka(Date.UTC(2026, 11, 20, 23, 59)) + 1 === P.gcVecka(Date.UTC(2026, 11, 21, 0, 0)) && P.gcVecka(Date.UTC(2026, 11, 21)) === P.gcVecka(Date.UTC(2026, 11, 27, 23)); }), 's8: veckan börjar måndag 00:00 UTC');
+    await p.evaluate(() => SPEL.oppna('mer')); X.koll(!(await p.kn()).some((k) => k.id === 'merTopp'), 's8: raden göms utan Game Center (1.0-appen)'); await p.evaluate(() => { window.logg = []; window.__gc = { signIn: async () => ({ inloggad: true }), submitScore: async (o) => { window.logg.push(o); return { ok: true }; }, show: async (o) => { window.logg.push(['visa', o]); return { ok: true }; } }; SPEL.S().topp = { v: 1, n: 99 }; }); await p.shot('s8-mer');
+    await p.evaluate(async () => { const P = await import('./js/plattform.js'); SPEL.S().topp = { v: P.gcVecka(), n: 37 }; }); await p.tryck(/^merTopp$/); X.koll(await p.evaluate(() => window.logg[0]?.score === 37 && window.logg[1]?.[1].leaderboardId === 'hospital_vecka'), 's8: skickar 37 och öppnar listan'); },
+});

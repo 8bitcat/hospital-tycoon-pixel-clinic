@@ -31,7 +31,7 @@ export function nyttSpel(){
     tot: { bota: 0, mynt: 0, akut: 0 }, hjartan: [], bok: {}, dag: null, gava: { senast: '', kort: 0, svit: 0 }, sallsynt: { datum: '', kommit: false },
     kop: {}, tx: [], teman: { standard: true }, turboTill: 0, sistSedd: Date.now(), takt: 0, guide: { steg: 0, klar: false },
     sessioner: 0, speldagar: [], startpaket: { visad: 0 }, forstaVinst: false,
-    pass: null, bokRader: [], smitt: '', gratisTurbo: false, stet: -1, lakare: ['Ingrid'] };
+    pass: null, bokRader: [], smitt: '', gratisTurbo: false, stet: -1, lakare: ['Ingrid'], topp: { v: 0, n: 0 } };
   const fh = NIVAER[0].golv[1];
   // Reception nere till vänster om entrén, väntrummet bredvid och undersökningsrummet ovanför (konceptet: «en disk, två
   // stolar och en trött sjuksköterska»). Apoteket bygger spelaren själv i guiden.

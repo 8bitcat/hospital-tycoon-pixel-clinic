@@ -135,6 +135,9 @@ export function betalaDia(n){ if(S.dia < n){ ljud('nej'); M.oppna('butik', { fli
 const fx = (o) => T.fx.push({ t: 0, ...o });
 export function fest(x, y){ for(let i = 0; i < 40; i++) T.fx.push({ typ: 'konf', skarm: true, x, y, vx: (Math.random() - 0.5) * 360, vy: -Math.random() * 380 - 80, i, t: 0, liv: 2.2 }); }
 
+// s8: botade den här veckan (Game Centers topplista). Skickas en gång i minuten och när appen läggs undan.
+export const toppen = () => { const v = P.gcVecka(); if(!S.topp || S.topp.v !== v) S.topp = { v, n: 0 }; return S.topp; };
+let gcTid = 20; const gcTick = (dt) => { if((gcTid -= dt) > 0 || !S.guide.klar) return; gcTid = 60; P.gcSkicka(toppen().n); };
 // s3: vad som hände under passet. Visas i «Dagens rond» nästa gång spelaren kommer tillbaka
 const passet = () => S.pass || (S.pass = { bota: 0, arg: 0, ko: {} });
 // s2: en full rad i journalen (alla tre botade minst tre gånger) ger en prydnad till väntrummet
@@ -163,7 +166,7 @@ const krokar = {
     if(ny){ const d = SJUK[p.sjuk]; if(d.sallsynt){ S.dia += 15; S.sallsynt.kommit = true; M.oppna('bokKort', { sjuk: p.sjuk }); P.gladtOgonblick('sallsynt', S.speldagar.length); }
       else if(S.guide.klar) toast(L(['New in the casebook: {0}', 'Nytt i journalboken: {0}'], L(d.namn)), 'bok'); }
     if(p.guide) T.guideBotad = true;
-    passet().bota++; if(T.smitt) T.smitt.n++; kollaBok();
+    passet().bota++; toppen().n++; if(T.smitt) T.smitt.n++; kollaBok();
   },
   lamnar(p, varfor){ S.hjartan = [...S.hjartan.slice(-29), varfor === 'arg' ? 0 : 20];
     if(varfor === 'arg'){ const t = p.plan[p.i], a = S.dag.arg || (S.dag.arg = { n: 0, rum: {} }); a.n++; a.rum[t] = (a.rum[t] || 0) + 1; passet().arg++; S.nivaStat.arg = (S.nivaStat.arg || 0) + 1; p.bubbla = 'rum_' + t; p.bubblaT = 3.5; p.argFor = t; } },   // m5: bubblan visar rummet de väntade på
@@ -628,7 +631,7 @@ function loop(nu){
   const dt = Math.min(0.1, (nu - sist) / 1000); sist = nu; C.t += dt;
   dagen();
   if(!document.hidden){ steg(S, T, C.modal?.paus ? 0 : dt, krokar); guideTick(); }
-  T.forsta = false; vaxtTick(dt); smittTick(dt); if(!document.hidden) S.nivaStat.tid = (S.nivaStat.tid || 0) + dt;
+  T.forsta = false; vaxtTick(dt); smittTick(dt); gcTick(dt); if(!document.hidden) S.nivaStat.tid = (S.nivaStat.tid || 0) + dt;
   if(T.prov){ T.prov.t -= dt; if(T.prov.t <= 0) provSlut(false); }
   if(T.ko) for(const k in T.ko){ const o = passet().ko; if(T.ko[k] > (o[k] || 0)) o[k] = T.ko[k]; }
   for(const r of S.rum) if(r.bygger && r.bygger <= Date.now()){ if(Date.now() - r.bygger < 5000) (T.klara || (T.klara = [])).push({ id: r.id, t: 0 }); r.bygger = 0; spara(); }
@@ -652,14 +655,14 @@ function loop(nu){
 storlekar(); centrera();
 lakarna(S); nyttBesok(); dagen(); kollaBok();
 P.startaStats(befintlig);
-M.init({ prydKvar, smittStart, visaRond, provaTema, gratisTurbo, glimtSak, hoppa, farPlats, ordnaGolvet, flyg, spara, borjaBygga, borjaSak, flyttaRum, betala, betalaDia, mynt, malVarde, malText, malKlara, nivaKlar, nastaNiva, personalTak, sjukhusNamn, uppdragVarde, guideStart, kassaTim, startpaketAktivt, fest, centrera, krokar });
+M.init({ toppen, prydKvar, smittStart, visaRond, provaTema, gratisTurbo, glimtSak, hoppa, farPlats, ordnaGolvet, flyg, spara, borjaBygga, borjaSak, flyttaRum, betala, betalaDia, mynt, malVarde, malText, malKlara, nivaKlar, nastaNiva, personalTak, sjukhusNamn, uppdragVarde, guideStart, kassaTim, startpaketAktivt, fest, centrera, krokar });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => ({ kassaFull: S.takt > 0 ? Date.now() + kassaTim() * 3600e3 : null, sjukhus: sjukhusNamn() }), serverInfo: () => ({ stjarnor: S.niva + 1, svit: S.gava.svit | 0, idag: S.dag?.st.bota | 0 }), oppnad: () => {} });
 P.startaUppdatering();
 if(!S.guide.klar && S.guide.steg === 0) T.guideSpawnStopp = true;
 else if(!S.guide.klar) guideStart(Math.max(GS.STOL, S.guide.steg));
 valkommenTillbaka(); if(!C.modal) visaRond();
-document.addEventListener('visibilitychange', () => { if(document.hidden){ spara(); return; } const lange = Date.now() - S.sistSedd > NYTT_BESOK; if(lange) nyttBesok(); dagen(); if(C.modal?.typ !== 'valkommen') valkommenTillbaka(); if(lange && !C.modal) visaRond(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden){ spara(); P.gcSkicka(toppen().n); return; } const lange = Date.now() - S.sistSedd > NYTT_BESOK; if(lange) nyttBesok(); dagen(); if(C.modal?.typ !== 'valkommen') valkommenTillbaka(); if(lange && !C.modal) visaRond(); });
 musik(musikNamn());
 document.fonts?.load?.('16px Pix').catch(() => {});
 requestAnimationFrame(loop);
