@@ -3,7 +3,7 @@
 // remsa, runda och rundade knappar med läpp. Tryckytornas id används av guiden och testerna.
 import * as G from './grafik.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
-import { NIVAER, RUM, SAKER, SJUK, ROLLER, KOP, KOPORDNING, TEMAN, GAVOR, TURBO, MYNTPAKET, TIERNAMN, RUMORDNING, SJUKORDNING, rumNiva, utbyggPris, tierPris, traningPris, klarDia, SMITT, LAKARE, LAKARNAMN, BOKRADER, bokRad, PRYDNADER } from './data.js';
+import { NIVAER, ORTER, RUM, SAKER, SJUK, ROLLER, KOP, KOPORDNING, TEMAN, GAVOR, TURBO, MYNTPAKET, TIERNAMN, RUMORDNING, SJUKORDNING, rumNiva, utbyggPris, tierPris, traningPris, klarDia, SMITT, LAKARE, LAKARNAMN, BOKRADER, bokRad, PRYDNADER } from './data.js';
 import { V, rekt, rumKlart, kanRum, personalI, sakerIRum, komfort, fart, stationer, anstall, special, lediga, placeraPersonal, bygg, sasong, dagStr, hjartan } from './varld.js';
 import { C, FARG, kn, text, bredd, stycke, ikon, bild, panel, rundKnapp, knapp, matare, toast, tal, tid, radbryt } from './ui.js';
 import * as P from './plattform.js';
@@ -308,6 +308,7 @@ const TYPER = {
     const r2 = (id, ik, rub, under, fn) => rader.push(R(58, (x, y, w) => rad(x, y, w, 58, ik, rub, under, null, fn, { id })));
     r2('merBok', 'bok', L(['Casebook', 'Journal']), '', () => { ljud('klick'); oppna('bok'); });
     r2('merSasong', 'sasong', L(['This week', 'Veckan']), L(sasong(Date.now()).namn), () => { ljud('klick'); oppna('sasong'); });
+    if(s.fjall) r2('merOrt', 'rum_ambulans', L(['Travel to {0}', 'Res till {0}'], L(ORTER[s.ort ? 0 : 1].namn)), F.parkKassa() ? L(['{0} coins are waiting there', '{0} mynt väntar där'], tal(F.parkKassa())) : '', () => { ljud('klick'); oppna('ort'); });
     r2('merKompisar', 'kompisar', L(['Friends', 'Kompisar']), '', () => { ljud('klick'); oppna('kompisar'); });
     if(P.gcFinns()) r2('merTopp', 'stjarna', L(['Leaderboard', 'Topplista']), L(['{0} cured this week', '{0} botade den här veckan'], F.toppen().n), async () => { ljud('klick'); if(!(await P.gcVisa(F.toppen().n))) toast(L(['Sign in to Game Center in Settings.', 'Logga in i Game Center i Inställningar.']), 'stjarna'); });
     r2('merMusik', 'musik', L(['Music', 'Musik']), inst.musik ? L(['On', 'På']) : L(['Off', 'Av']), () => { sattLjud('musik', !inst.musik); ljud('klick'); });
@@ -397,14 +398,14 @@ const TYPER = {
   // ---------- målen och de tio nivåerna ----------
   mal(m){
     const s = S(), niva = NIVAER[s.niva], rader = [];
-    rader.push(R(44, (x, y) => text(L(['Level {0} of 10: {1}', 'Nivå {0} av 10: {1}'], s.niva + 1, F.sjukhusNamn()), x + 4, y + 30, { storlek: 17, farg: FARG.mint })));
+    rader.push(R(44, (x, y) => text(L(['Level {0}', 'Nivå {0}'], s.niva + 1) + '/' + NIVAER.length + ': ' + F.sjukhusNamn(), x + 4, y + 30, { storlek: 17, farg: FARG.mint })));
     niva.mal.forEach((mm, i) => rader.push(R(62, (x, y, w) => { const [a, b] = F.malVarde(mm), klar = a >= b;
       rad(x, y, w, 62, klar ? 'ok' : 'stjarna', F.malText(mm), `${tal(Math.min(a, b))}/${tal(b)}`, null, null, { id: 'mal' + i, markerad: klar }); matare(x + 46, y + 50, w - 60, 8, a / b, klar ? 'gron' : 'gul'); })));
     // p5: guldstetoskopet visas där det hjälper, en gång per nivå
     const mm0 = niva.mal.find((q) => q.typ === 'mynt'); if(mm0 && F.malVarde(mm0)[0] < mm0.n && !s.kop.guldstetoskop && !s.kop.helasjukhuset && (s.stet !== s.niva || m.stet)){ if(!m.stet){ m.stet = true; s.stet = s.niva; P.h('erbjudande_visat', { kop: 'guldstetoskop' }); }
       rader.push(R(64, (x, y, w) => rad(x, y, w, 64, 'kop_guldstetoskop', L(['Twice as fast', 'Dubbelt så fort']), L(['With the Golden Stethoscope', 'Med Guldstetoskopet']), P.prisText('guldstetoskop'), () => { ljud('klick'); oppna('butik', { markera: 'guldstetoskop' }); }, { id: 'malStet', farg: 'gul', markerad: true }))); }
     if(F.nivaKlar()) rader.push(R(64, (x, y, w) => knapp('nastaNiva', x, y + 8, w, 48, L(['Open level {0}!', 'Öppna nivå {0}!'], s.niva + 2), () => { C.modal = null; F.nastaNiva(); }, { farg: 'gul', ikon: 'stjarna' })));
-    rader.push(R(44, (x, y) => text(L(['The road to the town hospital', 'Vägen till stadens sjukhus']), x + 4, y + 32, { storlek: 16, farg: FARG.mint })));
+    rader.push(R(44, (x, y) => text(s.ort ? L(['The road to the summit', 'Vägen till toppen']) : L(['The road to the town hospital', 'Vägen till stadens sjukhus']), x + 4, y + 32, { storlek: 16, farg: FARG.mint })));
     NIVAER.forEach((n, i) => rader.push(R(70, (x, y, w) => { const nu = i === s.niva, klar = i < s.niva, las = i > s.niva;
       C.g.fillStyle = nu ? 'rgba(242,184,75,0.3)' : 'rgba(95,143,126,0.10)'; C.g.fillRect(x, y + 2, w, 66);
       text(String(i + 1), x + 22, y + 42, { just: 'center', storlek: 22, farg: klar ? FARG.gron : las ? FARG.gra : FARG.rod });
@@ -412,6 +413,8 @@ const TYPER = {
       text(`${n.golv[0]}×${n.golv[1]} · ` + (klar ? L(['Done', 'Klar']) : nu ? L(['Now', 'Nu']) : L(['Locked', 'Låst'])), x + 48, y + 48, { storlek: 12, farg: FARG.gra });
       n.nya.slice(0, 4).forEach((t, j) => { C.g.globalAlpha = las ? 0.45 : 1; ikon('rum_' + t, x + w - 36 - j * 34, y + 18); C.g.globalAlpha = 1; });
       if(las) ikon('las', x + w - 40 - Math.min(4, n.nya.length) * 34, y + 18); })));
+    // s7: det andra sjukhuset
+    rader.push(R(74, (x, y, w) => rad(x, y + 6, w, 64, s.fjall ? 'rum_ambulans' : 'las', L(ORTER[s.ort ? 0 : 1].namn), s.fjall ? L(['Another hospital of yours', 'Ett sjukhus till']) : L(['Opens when level 10 is complete', 'Öppnar när nivå 10 är klar']), s.fjall ? L(['Travel', 'Res']) : null, s.fjall ? () => { ljud('klick'); oppna('ort'); } : null, { id: 'malOrt', markerad: s.fjall })));
     ark(L(['Goals', 'Mål']), 'stjarna', rader, { hog: true });
   },
   nyNiva(){
@@ -466,6 +469,25 @@ const TYPER = {
       if(m.steg === 1){ const [px, py] = G.OPSTYGN[m.sydda]; C.g.fillStyle = 'rgba(255,208,80,0.55)'; const r = 14 + puls; C.g.fillRect(bx + px * 2 - r, by + py * 2 - r, r * 2, r * 2); C.g.fillStyle = '#3a6ea8'; C.g.fillRect(bx + px * 2 - 2, by + py * 2 - 8, 4, 18); tr('opStygn', px, py, () => { m.sydda++; ljud('klick'); if(m.sydda === G.OPSTYGN.length) m.steg = 2; }); }
       if(m.steg === 2){ C.g.fillStyle = 'rgba(255,208,80,0.45)'; C.g.fillRect(bx + 94 - puls, by + 80 - puls, 112 + puls * 2, 40 + puls * 2); kn('opPlaster', bx + 80, by + 60, 140, 80, () => { m.gar = true; m.steg = 3; ljud('mynt'); }); }
       m.tagna.forEach((i, n) => bild(G.opSak(m.saker[i]), x + n * 46, by + 200)); }, m.klar ? 280 : 344);
+  },
+  // ---------- s7: sjukhus nummer två ----------
+  ort(){
+    const s = S(), o = s.ort ? 0 : 1, ny = !s.park, kassa = F.parkKassa(), niva = ORTER[o].nivaer[s.park?.niva || 0], bx = (x, w) => Math.round((x + w / 2 - 136) / 2) * 2;
+    ruta(L(ORTER[o].namn), 'stjarna', (x, y, w) => { const c = G.ytterVagg(8, 1, o ? 10 + ((s.park?.niva || 0) >> 1) : s.park.niva), by = Math.round(y / 2) * 2;
+      C.g.save(); C.g.beginPath(); C.g.rect(x, by - 4, w, 124); C.g.clip(); C.g.fillStyle = o ? '#cfe4f6' : '#a8dcf0'; C.g.fillRect(x, by - 4, w, 124);
+      if(o){ C.g.fillStyle = '#a9c4e2'; for(const [mx, mh] of [[0.2, 66], [0.52, 88], [0.84, 60]]) for(let i = 0; i < mh; i += 2){ const b = i * 0.9; C.g.fillStyle = i < 18 + ((i >> 1) & 1) * 4 ? '#ffffff' : i < mh * 0.6 ? '#b4cce6' : '#a2bedd'; C.g.fillRect(Math.round((x + w * mx - b) / 2) * 2, by + 88 - mh + i, Math.round(b) * 2, 2); } }
+      C.g.fillStyle = o ? '#f0f8ff' : '#86c04a'; C.g.fillRect(x, by + 88, w, 32); bild(o ? G.snoa(c) : c, bx(x, w), by + 34); C.g.fillStyle = o ? '#f0f8ff' : '#86c04a'; C.g.fillRect(x, by + 104, w, 16);
+      if(o){ G.ritFot(C.g, G.fjallgran(1), x + 14, by + 112); G.ritFot(C.g, G.snogubbe(), x + w - 24, by + 114); G.ritFot(C.g, G.skidor(0), x + w - 62, by + 112); } else { G.ritFot(C.g, G.trad(1), x + 14, by + 112); G.ritFot(C.g, G.trad(2), x + w - 24, by + 114); } C.g.restore();
+      stycke(ny ? L(['The mountain village needs a hospital! New goals, new illnesses and log walls. Every patient there pays double. Your first hospital keeps earning.', 'Fjällbyn behöver ett sjukhus! Nya mål, nya sjukdomar och timmerväggar. Varje patient där betalar dubbelt. Ditt första sjukhus fortsätter tjäna mynt.']) : L(['Level {0}', 'Nivå {0}'], s.park.niva + 1) + ': ' + L(niva.namn) + '. ' + L(['The hospital you leave keeps earning.', 'Sjukhuset du lämnar fortsätter tjäna mynt.']), x, y + 142, w, { storlek: 14, rad: 18 });
+      if(kassa){ ikon('mynt', x, y + 192); text(L(['{0} coins are waiting there', '{0} mynt väntar där'], tal(kassa)), x + 40, y + 214, { storlek: 15, max: w - 44 }); }
+      knapp('ortJa', x, y + 240, w, 46, L(['Travel there', 'Res dit']), () => F.bytOrt(), { farg: 'gul' }); knapp('ortNej', x, y + 292, w, 38, L(['Later', 'Senare']), () => stang(), { farg: 'vit', storlek: 13 }); }, 396);
+  },
+  ortKlar(m){
+    const s = S(); ruta(L(ORTER[s.ort].namn), 'stjarna', (x, y, w) => { text(F.sjukhusNamn(), x, y + 14, { storlek: 18, farg: FARG.mint, max: w });
+      if(m.forsta) stycke(L(['You start small again, with {0} coins and six new levels. Travel back any time under More.', 'Du börjar smått igen, med {0} mynt och sex nya nivåer. Res tillbaka när du vill under Mer.'], tal(s.mynt)), x, y + 44, w, { storlek: 14, rad: 18 });
+      else if(m.summa){ ikon('mynt', x, y + 40, 2); text('+' + tal(m.summa), x + 40, y + 62, { storlek: 20 }); stycke(L(['Your staff earned this while you were away.', 'Personalen tjänade det här medan du var borta.']), x, y + 94, w, { storlek: 13, farg: FARG.gra }); }
+      else stycke(L(['Everything is just as you left it.', 'Allt är precis som du lämnade det.']), x, y + 44, w, { storlek: 14 });
+      knapp('ortOk', x, y + 130, w, 46, L(['Build!', 'Bygg!']), () => stang(), { farg: 'gul', ikon: 'bygg' }); }, 246);
   },
   smittKlar(m){
     ruta(m.klar ? L(['Outbreak stopped!', 'Smittan är stoppad!']) : L(['The outbreak is over', 'Smittdagen är slut']), m.klar ? 'stjarna' : 'sjuk_hosta', (x, y, w) => { if(!m.flog){ m.flog = true; for(let i = 0; i < 8; i++) F.flyg(C.W / 2 + (i - 3.5) * 12, C.H / 2, 'dia', i * 0.07); }

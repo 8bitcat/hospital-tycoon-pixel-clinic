@@ -68,22 +68,25 @@ function golv(stil, R, R2, wx, wy){
     default: { const t = hash(wx, wy, 8); return t < 0.05 ? ASF[1] : t < 0.11 ? ASF[3] : ASF[2]; }
   }
 }
-const KORR = [['slit', 0x9a6844], ['planka', 0xb67c4c], ['planka', 0xcf9c62], ['stav', 0xd8a86a], ['lino', 0xcfdcc6], ['ruter', 0xd3dfd0], ['kakel16', 0xccdadc], ['schack', 0xeee6d2], ['marmor', 0xe0dade], ['guld', 0xeae4e0]];
-export function korridor(x, y, niva){ const n = Math.max(0, Math.min(9, niva | 0)), mx = x & 7, my = y & 3; return memo('korr' + n + ',' + mx + ',' + my, () => {
+const KORR = [['slit', 0x9a6844], ['planka', 0xb67c4c], ['planka', 0xcf9c62], ['stav', 0xd8a86a], ['lino', 0xcfdcc6], ['ruter', 0xd3dfd0], ['kakel16', 0xccdadc], ['schack', 0xeee6d2], ['marmor', 0xe0dade], ['guld', 0xeae4e0], ['planka', 0xc88e58], ['stav', 0xc4905c], ['slit', 0xb98a62]];   // 10–12 = fjällen
+export function korridor(x, y, niva){ const n = Math.max(0, Math.min(12, niva | 0)), mx = x & 7, my = y & 3; return memo('korr' + n + ',' + mx + ',' + my, () => {
   const P = Pix(16, 16), R = ton(KORR[n][1]), R2 = n === 7 ? ton(0x9fcdb8) : MINT;
   for(let j = 0; j < 16; j++) for(let i = 0; i < 16; i++) P.px(i, j, golv(KORR[n][0], R, R2, mx * 16 + i, my * 16 + j));
   return P.canvas(); }); }
 
 // ---------- fasaden ----------
 const PUTS = [0, 0, 0, 0, 0xf4d9a4, 0xf7e2b6, 0xd2e8da, 0xfae8cc, 0xf2ebe4, 0xfaf4ea], TEGEL = [0xa65644, 0xbb5c48, 0xc96650, 0xd6765a];
+const TIMMER = [0xa8683e, 0xbd8048, 0x8e6a58];
 function fasad(n, x, y){
+  if(n > 9){ const R = ton(TIMMER[n - 10]), rad = Math.floor(y / 6), m = ((y % 6) + 6) % 6, t = hash(rad, (x + rad * 7) >> 3, 13);   // runda timmerstockar
+    if(m === 5) return R[4]; if(m === 0) return R[1]; if(m === 1 && t > 0.35) return R[1]; if(m === 4) return R[3]; return t < 0.16 && (x & 7) > 1 && m === 3 ? R[3] : R[2]; }
   if(n < 4){ const R = ton(TEGEL[n]), rad = y >> 2, sx = x + (rad & 1) * 4, t = hash(rad, sx >> 3, 11), fog = n < 2 ? mix(R[3], R[4], 0.35) : mix(R[2], 0xf0dcc4, 0.55);
     if((y & 3) === 3 || (sx & 7) === 7) return fog; if(n === 0 && t < 0.1) return R[4];
     const c = t < 0.22 ? mix(R[2], R[3], 0.6) : t > 0.8 ? mix(R[2], R[1], 0.4) : R[2]; return (y & 3) === 0 ? mix(c, R[1], 0.55) : c; }
   const R = ton(PUTS[n]); if(n < 8){ if(y % 9 === 8) return mix(R[2], R[3], 0.4); if(y % 9 === 0) return R[1]; return hash(x >> 1, y, 5) < 0.02 ? mix(R[2], R[3], 0.3) : R[2]; }
   const m = (x + ((y / 9) | 0) * 8) & 15; if(m === 15 || y % 9 === 8) return mix(R[2], R[3], 0.5); if(m === 0 || y % 9 === 0) return R[0]; return (x * 2 + y + ((hash(x >> 4, (y / 9) | 0, 2) * 9) | 0)) % 21 === 0 ? mix(R[2], R[3], 0.3) : R[2]; }
-const TAKT = n => n < 2 ? ton(0x7c6e78) : n < 4 ? ton(0x8f5a54) : n < 8 ? MINT : ton(0x5f86ac);
-const MURT = n => n < 4 ? ton(TEGEL[n]) : ton(PUTS[n]);
+const TAKT = n => n > 9 ? ton(0x6c7488) : n < 2 ? ton(0x7c6e78) : n < 4 ? ton(0x8f5a54) : n < 8 ? MINT : ton(0x5f86ac);
+const MURT = n => n > 9 ? ton(TIMMER[n - 10]) : n < 4 ? ton(TEGEL[n]) : ton(PUTS[n]);
 // fasadens fönster 12×15 med karm, spröjs, gardin och (från nivå 3) blomlåda
 function fonster(P, x, y, n, k){ const K = n < 1 ? TRA : GRADDE;
   P.rect(x - 1, y - 1, 14, 1, n >= 8 ? GULD[2] : n < 4 ? STEN[1] : K[0]); block(P, x, y, 12, 14, [K[0], K[0], K[1], K[3], K[4]]);
@@ -98,11 +101,11 @@ function skylt(P, mx, n){ const k = n >= 8 ? GULD : n >= 2 ? MINT : TRA;
   P.rect(mx - 13, 8, 27, 21, skugg(0x6a4a4c, 0.3), 0.35); platta(P, mx - 14, 6, 28, 22, [k[1], k[2], k[3]], k[4], 2); platta(P, mx - 12, 8, 24, 18, [GRADDE[0], GRADDE[0], GRADDE[2]], k[3], 1);
   kors(P, mx - 7, 10, 14); P.px(mx - 11, 9, 0xffffff);
   if(n >= 4) for(const lx of [mx - 20, mx + 17]){ P.rect(lx, 12, 3, 1, MORK); P.rect(lx, 13, 3, 5, GULD[1]); P.rect(lx, 13, 1, 5, GULD[0]); P.rect(lx + 2, 14, 1, 4, GULD[2]); P.rect(lx, 18, 3, 1, MORK); P.rect(lx + 1, 10, 1, 2, MORK); P.rect(lx - 1, 19, 5, 3, 0xfff0a8, 0.3); } }
-export function ytterVagg(fb, fh, niva){ const n = Math.max(0, Math.min(9, niva | 0)); return memo('yv' + fb + ',' + fh + ',' + n, () => {
-  const W = fb * 16 + 8, H = fh * 16 + 4 + FASAD, P = Pix(W, H), mitt = W >> 1, T = TAKT(n), so = n < 8 ? ton(n < 2 ? 0x8a8078 : 0xb4a89c) : ton(0xcfc6c0);
-  for(let y = 6; y < FASAD - 6; y++) for(let x = 0; x < W; x++){ const c = fasad(n, x, y - 6); P.px(x, y, y < 8 ? skugg(c, 0.42) : y < 9 ? skugg(c, 0.2) : c); }
+export function ytterVagg(fb, fh, niva){ const v = Math.max(0, Math.min(12, niva | 0)), n = v > 9 ? 4 : v; return memo('yv' + fb + ',' + fh + ',' + v, () => {
+  const W = fb * 16 + 8, H = fh * 16 + 4 + FASAD, P = Pix(W, H), mitt = W >> 1, T = TAKT(v), so = n < 8 ? ton(n < 2 ? 0x8a8078 : 0xb4a89c) : ton(0xcfc6c0);
+  for(let y = 6; y < FASAD - 6; y++) for(let x = 0; x < W; x++){ const c = fasad(v, x, y - 6); P.px(x, y, y < 8 ? skugg(c, 0.42) : y < 9 ? skugg(c, 0.2) : c); }
   // takfoten med takpannor
-  for(let x = 0; x < W; x++){ const m = x & 7; P.px(x, 0, T[1]); P.px(x, 1, m === 7 ? T[3] : T[2]); P.px(x, 2, m === 7 ? T[4] : m === 0 ? T[1] : T[2]); P.px(x, 3, m === 7 || m === 0 ? T[4] : T[3]); if(m !== 7 && m !== 0) P.px(x, 4, T[4]); else P.px(x, 4, skugg(fasad(n, x, 0), 0.5)); P.px(x, 5, skugg(fasad(n, x, 0), 0.5)); }
+  for(let x = 0; x < W; x++){ const m = x & 7; P.px(x, 0, T[1]); P.px(x, 1, m === 7 ? T[3] : T[2]); P.px(x, 2, m === 7 ? T[4] : m === 0 ? T[1] : T[2]); P.px(x, 3, m === 7 || m === 0 ? T[4] : T[3]); if(m !== 7 && m !== 0) P.px(x, 4, T[4]); else P.px(x, 4, skugg(fasad(v, x, 0), 0.5)); P.px(x, 5, skugg(fasad(v, x, 0), 0.5)); }
   if(n >= 8) for(let x = 3; x < W; x += 8) P.px(x, 2, GULD[1]);
   // sockeln
   for(let x = 0; x < W; x++){ const m = (x + 4) & 15; for(let y = 0; y < 5; y++) P.px(x, FASAD - 6 + y, y === 0 ? so[0] : m === 15 ? so[4] : y === 4 ? so[3] : m === 0 ? so[1] : so[2]); P.px(x, FASAD - 1, so[4]); }
@@ -110,19 +113,20 @@ export function ytterVagg(fb, fh, niva){ const n = Math.max(0, Math.min(9, niva 
   if(n >= 5) for(const px of [0, W - 5]){ const pr = n >= 8 ? GRADDE : STEN; cyl(P, px, 6, 5, FASAD - 12, [pr[0], pr[0], pr[1], pr[2], pr[3]]); P.rect(px, 6, 5, 2, n >= 8 ? GULD[2] : pr[0]); P.rect(px, FASAD - 8, 5, 2, n >= 8 ? GULD[3] : pr[2]); }
   const kvar = mitt - 24, ant = Math.max(1, Math.floor((kvar - 4) / 20)), mel = (kvar - ant * 12) / (ant + 1);
   for(let i = 0; i < ant; i++){ const x = Math.round(mel + i * (12 + mel)); fonster(P, x, 11, n, i); fonster(P, W - x - 12, 11, n, i + 1); }
+  if(v > 9){ const K = ton(TIMMER[v - 10]); for(let y = 6; y < FASAD - 6; y += 6) for(const px of [0, W - 6]){ P.rect(px, y, 6, 5, K[1]); P.rect(px + 1, y + 1, 4, 3, K[0]); P.rect(px + 2, y + 2, 2, 1, K[2]); P.rect(px, y + 5, 6, 1, K[4]); } }
   skylt(P, mitt, n);
   if(n === 0) for(const [x, y] of [[18, 9], [19, 10], [19, 11], [20, 12], [19, 13], [21, 13], [22, 14], [19, 14], [18, 15]]) P.px(W - x, y, ton(TEGEL[0])[4]);
   if(n < 3){ P.rect(3, 8, 2, FASAD - 14, STAL[3]); P.rect(3, 8, 1, FASAD - 14, STAL[2]); for(const y of [12, 22]) P.rect(2, y, 4, 1, STAL[4]); }          // stuprör
   if(n >= 6) for(const x of [7, W - 10]){ for(let j = 0; j < 14; j++){ const w = 2 + ((hash(j, x, 1) * 3) | 0); P.rect(x - (j & 1), FASAD - 7 - j, w, 1, GRAS[j % 3 ? 3 : 2]); if(j % 4 === 1) P.px(x + (j % 3), FASAD - 7 - j, GRAS[1]); } }   // murgröna
   // sidoväggarna och skuggan de och fasaden ger på golvet
-  const S = MURT(n); for(let y = FASAD; y < H; y++) for(let i = 0; i < 4; i++){ const fog = n < 4 ? (y + (i > 1 ? 3 : 0)) % 6 === 5 : y % 16 === 15; const c = fog ? S[3] : [S[0], S[1], S[2], S[4]][i]; P.px(i, y, c); P.px(W - 4 + i, y, fog ? S[3] : [S[4], S[1], S[2], S[3]][i]); }
+  const S = MURT(v); for(let y = FASAD; y < H; y++) for(let i = 0; i < 4; i++){ const fog = n < 4 ? (y + (i > 1 ? 3 : 0)) % 6 === 5 : y % 16 === 15; const c = fog ? S[3] : [S[0], S[1], S[2], S[4]][i]; P.px(i, y, c); P.px(W - 4 + i, y, fog ? S[3] : [S[4], S[1], S[2], S[3]][i]); }
   P.kontur();
   for(let x = 4; x < W - 4; x++) for(let y = 0; y < 5; y++) P.px(x, FASAD + y, 0x352450, [0.42, 0.34, 0.26, 0.16, 0.08][y]);
   for(let y = FASAD + 5; y < H; y++){ P.px(4, y, 0x352450, 0.26); P.px(5, y, 0x352450, 0.14); }
   return P.canvas(); }); }
-export function ytterFram(fb, niva, ex = fb >> 1){ const n = Math.max(0, Math.min(9, niva | 0)); return memo('yf' + fb + ',' + n + ',' + ex, () => {
-  const W = fb * 16 + 8, P = Pix(W, 10), S = MURT(n), x0 = 4 + ex * 16, so = n < 2 ? ton(0x8a8078) : STEN, D = n >= 8 ? GULD : STAL;
-  for(let x = 0; x < W; x++){ if(x >= x0 && x < x0 + 16) continue; P.px(x, 0, S[0]); P.px(x, 1, S[1]); P.px(x, 2, S[4]); for(let y = 3; y < 8; y++) P.px(x, y, y === 3 ? skugg(fasad(n, x, 0), 0.25) : fasad(n, x, y - 3)); P.px(x, 7, so[2]); P.px(x, 8, (x & 15) === 15 ? so[4] : so[3]); }
+export function ytterFram(fb, niva, ex = fb >> 1){ const v = Math.max(0, Math.min(12, niva | 0)), n = v > 9 ? 4 : v; return memo('yf' + fb + ',' + v + ',' + ex, () => {
+  const W = fb * 16 + 8, P = Pix(W, 10), S = MURT(v), x0 = 4 + ex * 16, so = n < 2 ? ton(0x8a8078) : STEN, D = n >= 8 ? GULD : STAL;
+  for(let x = 0; x < W; x++){ if(x >= x0 && x < x0 + 16) continue; P.px(x, 0, S[0]); P.px(x, 1, S[1]); P.px(x, 2, S[4]); for(let y = 3; y < 8; y++) P.px(x, y, y === 3 ? skugg(fasad(v, x, 0), 0.25) : fasad(v, x, y - 3)); P.px(x, 7, so[2]); P.px(x, 8, (x & 15) === 15 ? so[4] : so[3]); }
   for(const px of [x0, x0 + 13]){ P.rect(px, 0, 3, 9, D[2]); P.rect(px, 0, 1, 9, D[1]); P.rect(px + 2, 0, 1, 9, D[3]); P.px(px, 0, D[0]); }
   for(const [px, v] of [[x0 + 3, 0], [x0 + 11, 1]]){ P.rect(px, 1, 2, 8, GLAS[2]); P.px(px + v, 1, GLAS[0]); P.px(px, 3, GLAS[1]); P.px(px + 1, 5, GLAS[1]); P.rect(px, 8, 2, 1, D[4]); }
   P.kontur(); return P.canvas(); }); }

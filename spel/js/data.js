@@ -33,6 +33,25 @@ export const NIVAER = [
     mal: [{ typ: 'bota', n: 350 }, { typ: 'sjuk', sjuk: 'vantar' }, { typ: 'saker', n: 120 }] },
 ];
 export const STADEN = ['Ljungby Harbour', 'Ljungby Hamn'];
+// s7: sjukhus nummer två, i fjällen. Sex nivåer med egna mål. Alla rummen finns, men de öppnas i en annan ordning.
+const FJALLET = [
+  { namn: ['Ski Patrol Hut', 'Fjällstugan'], golv: [10, 12], steg: 2, tier: 1, personal: 8, nya: ['reception', 'vantrum', 'unders', 'apotek', 'wc', 'cafe'],
+    mal: [{ typ: 'bota', n: 20 }, { typ: 'sjuk', sjuk: 'choklad' }, { typ: 'saker', n: 14 }] },
+  { namn: ['Slope Clinic', 'Backkliniken'], golv: [11, 15], steg: 2, tier: 1, personal: 11, nya: ['rontgen', 'gips', 'labb'],
+    mal: [{ typ: 'bota', n: 60 }, { typ: 'sjuk', sjuk: 'skidkna' }, { typ: 'nojd', n: 75 }] },
+  { namn: ['Cable Car Clinic', 'Linbanekliniken'], golv: [13, 18], steg: 3, tier: 2, personal: 14, nya: ['tand', 'barn', 'vardsal'],
+    mal: [{ typ: 'bota', n: 110 }, { typ: 'rum', rum: 'barn' }, { typ: 'mynt', n: 20000 }] },
+  { namn: ['Mountain Rescue', 'Fjällräddningen'], golv: [14, 21], steg: 3, tier: 2, personal: 18, nya: ['akut', 'ambulans', 'personalrum'],
+    mal: [{ typ: 'bota', n: 170 }, { typ: 'akut', n: 6 }, { typ: 'personal', n: 15 }] },
+  { namn: ['Glacier Hospital', 'Glaciärsjukhuset'], golv: [16, 24], steg: 4, tier: 2, personal: 23, nya: ['operation', 'ogon'],
+    mal: [{ typ: 'bota', n: 240 }, { typ: 'sjuk', sjuk: 'snoogon' }, { typ: 'nojd', n: 85 }] },
+  { namn: ['Summit Hospital', 'Toppsjukhuset'], golv: [17, 27], steg: 4, tier: 2, personal: 26, nya: ['skanner', 'bb'],
+    mal: [{ typ: 'bota', n: 320 }, { typ: 'sjuk', sjuk: 'vantar' }, { typ: 'saker', n: 120 }] },
+];
+export const ORTER = [{ namn: STADEN, nivaer: [...NIVAER], betalt: 1, mynt: 260 }, { namn: ['Snow Peak', 'Snötoppen'], nivaer: FJALLET, betalt: 2, mynt: 1500 }];
+// NIVAER är alltid nivåerna i sjukhuset man är i. Sjukdomarna följer med: i fjällen kommer de när rummen de behöver har öppnat.
+export function valjOrt(o){ NIVAER.splice(0, NIVAER.length, ...ORTER[o].nivaer);
+  for(const d of Object.values(SJUK)){ d.bas ??= d.niva; d.niva = d.ort && d.ort !== o ? 99 : o ? Math.max(0, ...d.vag.map(rumNiva)) : d.bas; } }
 
 // ---------- rummen ----------
 // storlek: rumsstorlekarna i rutor [b, h] per steg (rad 0 är bakväggen, dörren mitt i nedersta raden).
@@ -204,6 +223,10 @@ export const SJUK = {
   pepparkaka: { namn: ['Gingerbread Tummy', 'Pepparkaksmage'], text: ['Ate the whole gingerbread house, roof and all.', 'Åt hela pepparkakshuset, med tak och allt.'], vag: ['apotek'], betalt: 26, niva: 0, symptom: 'peppar', jul: true },
   tomteskagg: { namn: ['Santa Beard', 'Tomteskägg'], text: ['Woke up with a long white beard. Ho ho ho!', 'Vaknade med ett långt vitt skägg. Ho ho ho!'], vag: [], betalt: 20, niva: 0, symptom: 'tomte', jul: true },
   glittersnuva: { namn: ['Glitter Sniffles', 'Glittersnuva'], text: ['Every sneeze sprinkles glitter over the tree.', 'Varje nysning strör glitter över granen.'], vag: ['apotek'], betalt: 24, niva: 0, symptom: 'gsnuva', jul: true },
+  // fjällen (s7)
+  choklad: { namn: ['Cocoa Moustache', 'Chokladmustasch'], text: ['Drank hot chocolate straight from the pot.', 'Drack varm choklad direkt ur kastrullen.'], vag: ['apotek'], betalt: 18, niva: 0, symptom: 'mage', ort: 1 },
+  skidkna: { namn: ['Ski Knees', 'Skidknän'], text: ['The knees think they are still on the slope.', 'Knäna tror att de är kvar i backen.'], vag: ['rontgen', 'gips'], betalt: 75, niva: 0, symptom: 'ben', ort: 1 },
+  snoogon: { namn: ['Snow Eyes', 'Snöögon'], text: ['Counted snowflakes all day without goggles.', 'Räknade snöflingor hela dagen utan skidglasögon.'], vag: ['ogon'], betalt: 560, niva: 0, symptom: 'ogon', ort: 1 },
 };
 export const SJUKORDNING = Object.keys(SJUK);
 // Journalen (s2): rader om tre. Alla tre botade tre gånger = en prydnad. Nya sjukdomar läggs alltid sist, så att raderna står kvar.

@@ -4,4 +4,4 @@ export { FASAD, KRON, FRAMUPP, ute, gata, korridor, ytterVagg, ytterFram, rumBak
 export { sak, sakIkon } from './rita/saker.js';
 export { figur, portratt, LOOKS } from './rita/figur.js';
 export { ikon, ikonNamn, bubbla, journal, panel, bricka, rundKnapp, knapp, flik, prick, matare, ekg, konfetti, smaMynt, hjartaLiten, flack, hand, ledig, ram, puff, appikon, splash, SPLASHBG } from './rita/ui.js';
-export { rullbar, mopp, glimt, julgran, ljusslinga, uteSno, snoflack, snoa, opScen, opSak, OPSTYGN, OPSAKER } from './rita/extra.js';
+export { rullbar, mopp, glimt, julgran, ljusslinga, uteSno, snoflack, snoa, fjallgran, snogubbe, skidor, opScen, opSak, OPSTYGN, OPSAKER } from './rita/extra.js';

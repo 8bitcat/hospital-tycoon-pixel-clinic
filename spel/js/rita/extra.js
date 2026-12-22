@@ -36,6 +36,24 @@ export function snoa(c){ let ut = SNOAT.get(c); if(ut) return ut; ut = document.
   for(let x = 0; x < c.width; x++) for(let y = 0; y < c.height * 0.8; y++){ if(d[(y * c.width + x) * 4 + 3] < 200) continue; const n = 2 + ((hash(x >> 1, c.width, 4) * 3) | 0); for(let j = 1; j <= n && y + j < c.height; j++){ const i = ((y + j) * c.width + x) * 4; if(d[i + 3] < 200) break; const k = j === n ? SNO[2] : SNO[0]; d[i] = k >> 16; d[i + 1] = (k >> 8) & 255; d[i + 2] = k & 255; } break; }
   g.putImageData(D, 0, 0); SNOAT.set(c, ut); return ut; }
 
+// ---------- fjällen (rapporten s7) ----------
+// Snötyngda granar i tre storlekar
+export function fjallgran(v){ const k = ((v | 0) % 3 + 3) % 3; return memo('fgran' + k, () => { const W = [26, 30, 22][k], H = [42, 50, 34][k], P = Pix(W, H), cx = W >> 1, lag = [4, 5, 3][k], bas = H - 6, topp = 3, h = (bas - topp) / lag;
+  P.rect(cx - 2, bas - 1, 4, 5, TRA[3]); P.rect(cx - 2, bas - 1, 1, 5, TRA[1]);
+  for(let q = lag - 1; q >= 0; q--){ const y0 = Math.round(topp + q * h - (q ? 3 : 0)), y1 = Math.round(topp + (q + 1) * h); for(let y = y0; y < y1; y++){ const b = Math.max(1, Math.round((y - y0 + 1) / (y1 - y0) * (3 + (q + 1) * (cx - 4) / lag))); for(let x = -b; x <= b; x++){ const t = x / b, s = (y - y0) / (y1 - y0), sno = s < 0.62 + hash(x + 40, q, k) * 0.3 && t < 0.5;
+        P.px(cx + x, y, y === y1 - 1 ? GRAN[4] : sno ? (t < -0.3 ? SNO[0] : t < 0.2 ? SNO[1] : SNO[2]) : t > 0.4 ? GRAN[3] : GRAN[2]); } } }
+  P.kontur(); return klar(P, [cx, H - 2, 8, 2], true); }); }
+export function snogubbe(){ return memo('snogubbe', () => { const P = Pix(20, 32), boll = (cy, r) => { for(let y = -r; y <= r; y++) for(let x = -r; x <= r; x++) if(x * x + y * y <= r * r + r * 0.6){ const l = -x * 0.6 - y * 0.8; P.px(10 + x, cy + y, l > r * 0.2 ? SNO[0] : l > -r * 0.4 ? SNO[1] : l > -r * 0.8 ? SNO[2] : SNO[3]); } };
+  boll(23, 7); boll(12, 5); P.rect(5, 16, 10, 2, ROD[2]); P.rect(5, 16, 10, 1, ROD[1]); P.rect(12, 18, 2, 5, ROD[2]); P.rect(13, 18, 1, 5, ROD[3]);
+  P.rect(6, 7, 9, 1, MINT[3]); P.rect(7, 3, 7, 4, MINT[2]); P.rect(7, 3, 7, 1, MINT[1]); P.rect(9, 1, 3, 2, SNO[0]); P.px(8, 11, MORK); P.px(12, 11, MORK); P.rect(10, 12, 4, 1, 0xf49444); P.px(10, 13, 0xc66434); P.px(10, 21, MORK); P.px(10, 25, MORK);
+  P.linje(3, 20, 0, 16, TRA[3]); P.linje(17, 20, 19, 15, TRA[3]); P.kontur(); return klar(P, [10, 30, 7, 2], true); }); }
+// Ett par skidor med stavar, nedstuckna i en liten snöhög
+export function skidor(v){ const R = [ROD, BLA, GULD][((v | 0) % 3 + 3) % 3]; return memo('skidor' + R[2], () => { const P = Pix(18, 36);
+  for(const x of [5, 9]){ P.rect(x, 3, 3, 29, R[2]); P.rect(x, 3, 1, 29, R[1]); P.rect(x + 2, 5, 1, 27, R[3]); P.rect(x + 1, 1, 2, 2, R[1]); P.rect(x, 12, 3, 2, GRADDE[1]); P.rect(x, 20, 3, 3, STAL[3]); }
+  for(const x of [2, 15]){ P.rect(x, 9, 1, 23, STAL[2]); P.rect(x, 7, 1, 4, MORK); P.rect(x - 1, 28, 3, 1, STAL[3]); }
+  for(let x = 1; x < 17; x++){ const h = 2 + Math.round(Math.sin((x - 1) / 15 * Math.PI) * 3); P.rect(x, 34 - h, 1, h, SNO[1]); P.px(x, 34 - h, SNO[0]); P.px(x, 33, SNO[2]); }
+  P.kontur(); return klar(P, [9, 34, 7, 1], true); }); }
+
 // ---------- operera själv (rapporten s6) ----------
 // Magen under operationsduken. steg 0 = öppen ficka, 1 = söm, 2 = plåster. Punkterna i bildpunkter i scenen (150×96).
 export const OPSTYGN = [[51, 47], [63, 51], [75, 52], [87, 51], [99, 47]], OPSAKER = [[55, 48], [76, 43], [95, 51]];

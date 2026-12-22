@@ -4,7 +4,7 @@
 // Koordinater: golvruta (x, y), 0 ≤ x < FB, 0 ≤ y < FH. Raderna FH … FH+2 är trottoaren och gatan utanför.
 // Entrén ligger alltid i kolumn EX i nedersta golvraden. Golvet växer uppåt och åt höger vid ny nivå, så att entrén
 // och allt som står vid nederkanten stannar där det är (spel.js flyttar rummen nedåt med lika många rader).
-import { NIVAER, RUM, SAKER, SJUK, ROLLER, NAMN, LAKARE, LAKARNAMN, SASONGER, JUL, tierFart, tierKomfort, skillFart, RUTA } from './data.js';
+import { NIVAER, ORTER, RUM, SAKER, SJUK, ROLLER, NAMN, LAKARE, LAKARNAMN, SASONGER, JUL, tierFart, tierKomfort, skillFart, RUTA } from './data.js';
 
 export const EX = 3;                       // entréns kolumn
 export const UTE = 3;                      // rader utanför (trottoar, gata)
@@ -26,12 +26,12 @@ export const valj = (l) => l[Math.floor(Math.random() * l.length)];
 export const cellPx = (x, y) => ({ x: x * RUTA + RUTA / 2, y: y * RUTA + RUTA - 6 });
 
 // ---------- nytt spel ----------
-export function nyttSpel(){
-  const S = { v: 1, niva: 0, mynt: 260, dia: 25, nid: 1, rum: [], saker: [], personal: [], nivaStat: { bota: 0, mynt: 0, akut: 0, sjuk: {} },
+export function nyttSpel(ort = 0){   // ort 1 = fjällen (valjOrt(1) måste vara gjort)
+  const S = { v: 1, niva: 0, mynt: ORTER[ort].mynt, dia: 25, nid: 1, rum: [], saker: [], personal: [], nivaStat: { bota: 0, mynt: 0, akut: 0, sjuk: {} },
     tot: { bota: 0, mynt: 0, akut: 0 }, hjartan: [], bok: {}, dag: null, gava: { senast: '', kort: 0, svit: 0 }, sallsynt: { datum: '', kommit: false },
     kop: {}, tx: [], teman: { standard: true }, turboTill: 0, sistSedd: Date.now(), takt: 0, guide: { steg: 0, klar: false },
     sessioner: 0, speldagar: [], startpaket: { visad: 0 }, forstaVinst: false,
-    pass: null, bokRader: [], smitt: '', gratisTurbo: false, stet: -1, lakare: ['Ingrid'], topp: { v: 0, n: 0 } };
+    pass: null, bokRader: [], smitt: '', gratisTurbo: false, stet: -1, lakare: ['Ingrid'], topp: { v: 0, n: 0 }, ort: 0, park: null, fjall: false };
   const fh = NIVAER[0].golv[1];
   // Reception nere till vänster om entrén, väntrummet bredvid och undersökningsrummet ovanför (konceptet: «en disk, två
   // stolar och en trött sjuksköterska»). Apoteket bygger spelaren själv i guiden.
@@ -40,8 +40,8 @@ export function nyttSpel(){
   S.saker.push({ id: S.nid++, sak: 'disk', rum: rec.id, x: 0, y: fh - 3, tier: 0 });
   S.saker.push({ id: S.nid++, sak: 'stol', rum: vr.id, x: 4, y: fh - 3, tier: 0 }, { id: S.nid++, sak: 'stol', rum: vr.id, x: 6, y: fh - 3, tier: 0 });
   S.saker.push({ id: S.nid++, sak: 'brits', rum: ud.id, x: 0, y: fh - 7, tier: 0 }, { id: S.nid++, sak: 'skrivbord', rum: ud.id, x: 2, y: fh - 7, tier: 0 });
-  S.personal.push({ id: S.nid++, roll: 'reception', namn: 'Maja', look: 0, skill: 1, rum: rec.id });
-  S.personal.push({ id: S.nid++, roll: 'lakare', namn: 'Ingrid', look: 0, skill: 1, rum: ud.id });
+  S.personal.push({ id: S.nid++, roll: 'reception', namn: ort ? 'Tilde' : 'Maja', look: ort, skill: 1, rum: rec.id });
+  S.personal.push({ id: S.nid++, roll: 'lakare', namn: ort ? 'Hugo' : 'Ingrid', look: ort ? LAKARNAMN.indexOf('Hugo') : 0, skill: 1, rum: ud.id });
   return S;
 }
 export function nyttRum(S, typ, x, y, steg = 0, bygger = 0){ const r = { id: S.nid++, typ, x, y, steg, tema: 'standard', bygger }; S.rum.push(r); return r; }
@@ -422,7 +422,7 @@ function frisk(S, T, p, h, nu){
   let mynt = d.betalt * (0.6 + Math.max(0, p.nojd) / 100 * 0.7);
   const sas = sasong(nu); if(p.plan.includes(sas.rum)) mynt *= 1.25;
   if(S.kop.guldstetoskop || S.kop.helasjukhuset) mynt *= 2;
-  mynt *= (1 + spec(S, 'mynt')) * (p.bonus || 1);
+  mynt *= ORTER[S.ort | 0].betalt * (1 + spec(S, 'mynt')) * (p.bonus || 1);
   mynt = Math.max(1, Math.round(mynt));
   const nojd = Math.round(Math.max(0, Math.min(100, p.nojd)));
   p.frisk = true; p.bebis = p.sjuk === 'vantar';

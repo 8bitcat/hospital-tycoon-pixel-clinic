@@ -115,3 +115,8 @@ Alla 39 valda, en rad per del. Går ut i TestFlight 1.0 (4) medan 1.0 granskas.
 - **s8 Topplistan** ligger i Game Center (veckolista, botade patienter) i stället för en egen server. Den kräver ingen
   inloggning i spelet och inga nya personuppgifter. Knappen göms om Game Center saknas.
 - **p4 Butiksbilderna** är nytagna på 15 språk och utan jultema, eftersom de ska hålla hela året.
+- **s7 Sjukhus nummer två, Snötoppen i fjällen:** öppnar när alla tre målen på nivå 10 är klara. Sex egna nivåer där
+  rummen öppnas i en annan ordning, timmerväggar, snö och tre nya sjukdomar. Varje sjukhus har egna mynt. Diamanter,
+  köp, journal, läkare och teman delas. Patienterna betalar dubbelt där, så att det går fortare än första gången.
+  Sjukhuset man lämnar fortsätter tjäna mynt med samma tak som kassan. Nivån kompisarna ser räknas vidare från 10.
+- **1.1 får med alla 39 förslagen.** s7 var tänkt som självuppdatering efter godkännandet, men den hann bli klar före inskicket.
