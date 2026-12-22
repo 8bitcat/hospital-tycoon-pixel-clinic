@@ -57,6 +57,16 @@ Findes på 15 sprog.
 læge,sygeplejerske,sygehus,skadestue,ambulance,akut,simulator,idle,manager,hyggelig,bygge,klinik,sim
 ```
 
+**What's New** (1.1)
+```
+Alle rum, patienter og læger er tegnet om.
+• Juleugerne: sne, lys og tre sjove julesygdomme
+• Tolv læger med hver deres speciale
+• Den store smittedag én gang om dagen
+• Ugens rangliste i Game Center
+• Flyt rundt på alle rum med ét tryk
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/hospital-tycoon-pixel-clinic/spel/support.html

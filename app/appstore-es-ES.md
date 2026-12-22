@@ -56,6 +56,16 @@ Disponible en 15 idiomas.
 médico,enfermera,idle,simulador,gestión,construir,urgencias,ambulancia,ciudad,clínica,doctor,sanidad
 ```
 
+**What's New** (1.1)
+```
+Todas las salas, los pacientes y los médicos se han redibujado.
+• Semanas de Navidad: nieve, luces y tres divertidas enfermedades navideñas
+• Doce médicos con su propia especialidad
+• El gran brote una vez al día
+• Una clasificación semanal en Game Center
+• Reordena todas las salas con un toque
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/hospital-tycoon-pixel-clinic/spel/support.html

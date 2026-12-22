@@ -57,6 +57,16 @@ Dostępne w 15 językach.
 szpital,lekarz,pielęgniarka,symulator,przychodnia,karetka,menedżer,doktor,miasto,budowanie,klinika
 ```
 
+**What's New** (1.1)
+```
+Wszystkie sale, pacjenci i lekarze są narysowani od nowa.
+• Świąteczne tygodnie: śnieg, światełka i trzy zabawne świąteczne choroby
+• Dwunastu lekarzy z własną specjalizacją
+• Wielka epidemia raz dziennie
+• Cotygodniowy ranking w Game Center
+• Przestaw wszystkie sale jednym dotknięciem
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/hospital-tycoon-pixel-clinic/spel/support.html

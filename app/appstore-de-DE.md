@@ -56,6 +56,16 @@ In 15 Sprachen verfügbar.
 arzt,pflege,idle,simulator,manager,gemütlich,aufbau,station,krankenwagen,notaufnahme,krankenhaus
 ```
 
+**What's New** (1.1)
+```
+Alle Räume, Patienten und Ärzte sind neu gezeichnet.
+• Weihnachtswochen: Schnee, Lichter und drei lustige Weihnachtskrankheiten
+• Zwölf Ärzte mit eigenen Fachgebieten
+• Der große Grippetag einmal am Tag
+• Eine wöchentliche Bestenliste im Game Center
+• Alle Räume mit einem Tipp neu anordnen
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/hospital-tycoon-pixel-clinic/spel/support.html

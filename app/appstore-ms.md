@@ -57,6 +57,16 @@ Tersedia dalam 15 bahasa.
 doktor,jururawat,simulasi,pengurus,ambulans,kecemasan,klinik,idle,bandar,santai,wad,rawatan,bisnes
 ```
 
+**What's New** (1.1)
+```
+Semua bilik, pesakit dan doktor dilukis semula.
+• Minggu Krismas: salji, lampu dan tiga penyakit Krismas yang lucu
+• Dua belas doktor dengan kepakaran sendiri
+• Wabak Besar sekali sehari
+• Papan pendahulu mingguan di Game Center
+• Susun semula semua bilik dengan satu ketikan
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/hospital-tycoon-pixel-clinic/spel/support.html

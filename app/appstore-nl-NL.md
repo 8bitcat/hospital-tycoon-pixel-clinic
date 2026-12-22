@@ -56,6 +56,16 @@ Beschikbaar in 15 talen.
 ziekenhuis,dokter,arts,verpleegkundige,simulatie,idle,bouwen,ambulance,spoed,manager,stad,zorg
 ```
 
+**What's New** (1.1)
+```
+Alle kamers, patiënten en artsen zijn opnieuw getekend.
+• Kerstweken: sneeuw, lichtjes en drie grappige kerstziektes
+• Twaalf artsen met hun eigen specialiteit
+• De grote griepdag, één keer per dag
+• Een wekelijkse ranglijst in Game Center
+• Herschik alle kamers met één tik
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/hospital-tycoon-pixel-clinic/spel/support.html

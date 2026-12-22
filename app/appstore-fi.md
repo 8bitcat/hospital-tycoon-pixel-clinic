@@ -57,6 +57,16 @@ Saatavilla 15 kielellä.
 lääkäri,hoitaja,sairaala,päivystys,ambulanssi,simulaattori,idle,manageri,rento,klinikka,rakentelu
 ```
 
+**What's New** (1.1)
+```
+Kaikki huoneet, potilaat ja lääkärit on piirretty uudelleen.
+• Jouluviikot: lunta, valoja ja kolme hassua joulutautia
+• Kaksitoista lääkäriä, joilla on oma erikoisalansa
+• Suuri flunssapäivä kerran päivässä
+• Viikon tulostaulu Game Centerissä
+• Järjestä kaikki huoneet yhdellä napautuksella
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/hospital-tycoon-pixel-clinic/spel/support.html

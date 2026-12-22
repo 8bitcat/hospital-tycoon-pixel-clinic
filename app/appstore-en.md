@@ -58,6 +58,16 @@ Available in 15 languages.
 doctor,nurse,idle,simulator,manager,cozy,builder,ward,ambulance,emergency,sim,town,care,business,er
 ```
 
+**What's New** (1.1)
+```
+Every room, patient and doctor has been redrawn.
+• Christmas Weeks: snow, lights and three funny Christmas illnesses
+• Twelve doctors with their own specialities
+• The Big Outbreak once a day
+• A weekly leaderboard in Game Center
+• Rearrange the whole floor in one tap
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/hospital-tycoon-pixel-clinic/spel/support.html

@@ -57,6 +57,16 @@ Reklam yok, ganimet kutusu yok, takip yok. On seviyenin hepsine ödeme yapmadan 
 hastane,doktor,hemşire,simülasyon,yönetim,ambulans,acil,klinik,şehir,tedavi,idle,oyun,bakım
 ```
 
+**What's New** (1.1)
+```
+Tüm odalar, hastalar ve doktorlar yeniden çizildi.
+• Noel Haftaları: kar, ışıklar ve üç komik Noel hastalığı
+• Kendi uzmanlığı olan on iki doktor
+• Günde bir kez Büyük Salgın
+• Game Center'da haftalık sıralama
+• Tüm odaları tek dokunuşla yeniden düzenle
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/hospital-tycoon-pixel-clinic/spel/support.html

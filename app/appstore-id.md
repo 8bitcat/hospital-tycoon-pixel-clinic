@@ -57,6 +57,16 @@ Tersedia dalam 15 bahasa.
 rumah,sakit,dokter,perawat,simulasi,ambulans,darurat,klinik,manajer,idle,kota,santai,bisnis,UGD
 ```
 
+**What's New** (1.1)
+```
+Semua ruangan, pasien, dan dokter digambar ulang.
+• Minggu Natal: salju, lampu, dan tiga penyakit Natal yang lucu
+• Dua belas dokter dengan keahlian masing-masing
+• Wabah Besar sekali sehari
+• Papan peringkat mingguan di Game Center
+• Atur ulang semua ruangan dengan satu ketukan
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/hospital-tycoon-pixel-clinic/spel/support.html

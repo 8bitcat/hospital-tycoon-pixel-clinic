@@ -1,6 +1,6 @@
 # Hospital Tycoon: Pixel Clinic – svenska App Store-sidan (sv)
 
-Läses av `node asc/asc-app.mjs` (kodblocken under varje fet rubrik). Ingen **What's New** i 1.0.
+Läses av `node asc/asc-app.mjs` (kodblocken under varje fet rubrik). **What's New** från 1.1.
 Inga prisord (gratis, free …) i texterna (APPLE-FEL.md). Inga riktiga medicinska påståenden (4+).
 
 **Name** (max 30)
@@ -55,6 +55,16 @@ Finns på 15 språk.
 **Keywords** (max 100, kommatecken utan mellanslag)
 ```
 läkare,sköterska,vårdcentral,akut,ambulans,patient,bygga,simulator,mysig,idle,sjukhusspel,doktor
+```
+
+**What's New** (1.1)
+```
+Alla rum, patienter och läkare är omritade.
+• Julveckorna: snö, ljus och tre roliga julsjukdomar
+• Tolv läkare med egna specialiteter
+• Stora smittdagen en gång om dagen
+• Veckans topplista i Game Center
+• Ordna om hela golvet med ett tryck
 ```
 
 **Support URL**
