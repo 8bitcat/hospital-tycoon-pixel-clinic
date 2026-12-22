@@ -307,11 +307,15 @@ export function steg(S, T, dt, h){
     const hall = S.rum.find((r) => r.typ === 'ambulans' && rumKlart(r, nu));
     if(hall && behovsRum(S, 'akut', nu).length && !T.amb){ T.ambTid -= sdt; if(T.ambTid <= 0){ T.ambTid = rnd(80, 140); T.amb = { rum: hall.id, t: 0, lage: 'kor', y: V.FH + 2.5 }; h.ljud?.('ambulans'); } }
   }
-  if(T.amb){ const a = T.amb; a.t += dt; if(a.lage === 'kor' && a.t > 2.2) a.lage = 'vantar'; if(a.lage === 'vantar' && a.t > 40) a.lossa = true;
-    if(a.lossa){ const hall = V.rumById.get(a.rum); if(hall){ const R = rekt(hall); const k = valj(Object.keys(SJUK).filter((k) => SJUK[k].akut && SJUK[k].niva <= S.niva));
-        const p = nyPatient(S, T, k, { akut: true, start: [R.dorr.x, R.dorr.y] }); p.bubbla = 'utrop'; p.bubblaT = 3; }
-      T.amb = { ...a, lage: 'aker', t: 0, lossa: false }; }
-    if(a.lage === 'aker' && a.t > 2.4) T.amb = null; }
+  // a4: bilen backar in i hallen (kor), väntar på spelaren (vantar), dörrarna öppnas och båren rullas ut (lossar), bilen kör ut (aker)
+  if(T.amb){ const a = T.amb; a.t += dt; const hall = V.rumById.get(a.rum);
+    if(!hall) T.amb = null;
+    else if(a.lage === 'kor'){ if(a.t > 3.2){ a.lage = 'vantar'; a.t = 0; } }
+    else if(a.lage === 'vantar'){ if(a.t > 40) a.lossa = true;
+      if(a.lossa){ const R = rekt(hall), k = valj(Object.keys(SJUK).filter((k) => SJUK[k].akut && SJUK[k].niva <= S.niva)); a.lage = 'lossar'; a.t = 0;
+        const p = nyPatient(S, T, k, { akut: true, start: [R.x, R.y + 1] }); p.bubbla = 'utrop'; p.bubblaT = 3; p.bar = true; h.ljud?.('dorr'); } }
+    else if(a.lage === 'lossar'){ if(a.t > 2.6){ a.lage = 'aker'; a.t = 0; } }
+    else if(a.t > 2.6) T.amb = null; }
 
   // fläckar som vaktmästaren torkar
   T.flackTid -= sdt;
@@ -339,7 +343,7 @@ function vaktmastare(S, T, p, e, dt){
     if(f){ const v = vag(e.cx, e.cy, f.x, f.y); if(v){ e.vag = v; e.flack = f; f.tas = true; } } }
   if(e.vag.length){ stega(e, dt, 66 * skillFart(p.skill)); e.anim = 'walk'; e.borta = false; return; }
   e.borta = false;
-  if(e.flack && e.cx === e.flack.x && e.cy === e.flack.y){ e.anim = 'work'; e.torka = (e.torka || 0) + dt * skillFart(p.skill); if(e.torka > 1.8){ T.flackar = T.flackar.filter((f) => f !== e.flack); e.flack = null; e.torka = 0; } return; }
+  if(e.flack && e.cx === e.flack.x && e.cy === e.flack.y){ e.anim = 'work'; e.torka = (e.torka || 0) + dt * skillFart(p.skill); e.flack.steg = Math.floor(e.torka / 2.4 * 4); if(e.torka > 2.4){ T.flackar = T.flackar.filter((f) => f !== e.flack); e.flack = null; e.torka = 0; } return; }
   e.anim = 'idle';
   if(!e.flack && Math.random() < dt * 0.15){ // promenerar lite i korridoren
     const kand = []; for(let y = 0; y < V.FH; y++) for(let x = 0; x < V.FB; x++) if(V.O[idx(x, y)] === -1) kand.push([x, y]);
@@ -352,7 +356,7 @@ function patient(S, T, p, dt, sdt, nu, h){
   p.ald = (p.ald || 0) + dt; p.fi += p.vag.length ? sdt * 11 : dt * 8; if(p.bubblaT > 0) p.bubblaT -= dt;   // a2: stegen följer farten, även i turbo
   if(p.akut) p.akutTid -= dt;
   const r0 = p.vag.length;
-  if(p.vag.length){ stega(p, sdt, p.guide ? 150 : GANG); if(p.vag.length) return; }   // K13: guidens patient går fort, ingen väntan över 2–3 s
+  if(p.vag.length){ stega(p, sdt, p.guide ? 150 : p.bar ? 92 : GANG); if(p.vag.length) return; }   // K13: guidens patient går fort, ingen väntan över 2–3 s
   void r0;
   const nara = (typ) => T.flackar.some((f) => Math.abs(f.x - p.cx) + Math.abs(f.y - p.cy) <= 1) ? 1.5 : 1;
   switch(p.lage){
@@ -360,7 +364,7 @@ function patient(S, T, p, dt, sdt, nu, h){
     case 'till': { // framme vid stationen
       const s = V.slots.find((s) => s.key === p.slot);
       if(!s){ p.lage = 'behov'; return; }
-      p.lage = s.typ === 'vantrum' ? 'sitter' : 'beh'; p.t = 0; p.dir = s.dir;
+      p.lage = s.typ === 'vantrum' ? 'sitter' : 'beh'; p.t = 0; if(p.lage === 'beh') p.bar = false; p.dir = s.dir;
       return; }
     case 'beh': { // behandlas
       const s = V.slots.find((s) => s.key === p.slot); const r = s && V.rumById.get(s.rum);

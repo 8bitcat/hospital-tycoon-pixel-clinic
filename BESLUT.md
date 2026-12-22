@@ -97,3 +97,6 @@ Alla 39 valda, en rad per del. Går ut i TestFlight 1.0 (4) medan 1.0 granskas.
 - **m1 + m4:** Gångfart 62 och 12 000 mynt på nivå 5. Spelarboten, fyra körningar: nivå 2 tar 7–9 min (förut 24–61), nivå 5 30 min (60–68), nivå 6 klaras på 85–87 min (förut aldrig).
 - **m2 + m5:** Lapp på rummet när tre väntar, med träna och bygg ett till. Arga visar rummet de väntade på, och Uppdrag räknar dem.
 - **a1–a3:** Kön står på led och flyttar fram, stegen följer farten i turbo, och patienterna tonas in och ut på 0,3 s.
+- **a4 + a5:** Ambulansen backar in i hallen genom en bred port, bakdörrarna öppnas och patienten rullas ut på en bår. Vaktmästaren har en mopp, och fläcken krymper.
+- **a6 + a7:** Vid ny nivå flyttar sig väggarna steg för steg med damm, sedan kommer stjärnan och rutan. När ett rum är klart faller ställningen, lampan tänds och skylten studsar.
+- **a8 + a9:** Glimt på saken och raden vid uppgradering, och den anställde hoppar till vid träning. Efter ett köp flyger diamanterna och dr Ingrid tackar med en lista på vad man fick.

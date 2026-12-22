@@ -27,9 +27,9 @@ const NP = () => plug('NativePurchases');
 export const kanKopa = () => !!NP() || TESTKOP;
 const priser = {};
 export const prisText = (k) => priser[k] || PRODUKTER[k].usd;
-let ge = () => false, harTx = () => false, sparaTx = () => {}, agt = () => false;
+let tack = () => {}, ge = () => false, harTx = () => false, sparaTx = () => {}, agt = () => false;
 // spel.js talar om hur ett köp ges, vilka transaktioner som redan bokförts och vilka engångsköp spelaren äger
-export function kopKopplingar(o){ ge = o.ge; harTx = o.harTx; sparaTx = o.sparaTx; agt = o.agt; }
+export function kopKopplingar(o){ ge = o.ge; tack = o.tack || tack; harTx = o.harTx; sparaTx = o.sparaTx; agt = o.agt; }
 function bokfor(tx){
   const id = String(tx?.productIdentifier || '');
   if(!id.startsWith(PFX)) return null;
@@ -48,13 +48,13 @@ export async function kop(k, plats){
   if(p.once && agt(k)) return 'agt';
   try { st8()?.kopStart(k, plats); } catch { /* ok */ }
   const np = NP();
-  if(!np){ if(TESTKOP){ ge(k); try { st8()?.kop(k, p.kr, 'SEK', plats); } catch { /* ok */ } return 'ok'; } return 'web'; }
+  if(!np){ if(TESTKOP){ ge(k); try { st8()?.kop(k, p.kr, 'SEK', plats); } catch { /* ok */ } tack(k); return 'ok'; } return 'web'; }
   kopPagar = true;
   try {
     const tx = await np.purchaseProduct({ productIdentifier: PFX + k, productType: 'inapp', quantity: 1, isConsumable: !p.once });
     if(!bokfor(tx) && !tx?.transactionId) ge(k);
     try { st8()?.kop(k, parseFloat(String(prisText(k)).replace(/[^0-9.,]/g, '').replace(',', '.')) || p.kr, String(prisText(k)).replace(/[0-9.,\s]/g, '').slice(0, 3) || 'USD', plats); } catch { /* ok */ }
-    return 'ok';
+    tack(k); return 'ok';
   } catch(e){
     const m = String(e?.message || e || '');
     const r = /pending|deferred/i.test(m) ? 'vantar' : /cancel/i.test(m) ? 'avbrutet' : 'fel';
@@ -75,7 +75,7 @@ export async function aterstall(tyst = false){
 }
 export function startaButik(nar){
   const np = NP(); if(!np) return;
-  try { np.addListener?.('transactionUpdated', (tx) => { const k = bokfor(tx); if(k){ if(!kopPagar) h('kop'); nar?.(k); } }); } catch { /* ok */ }
+  try { np.addListener?.('transactionUpdated', (tx) => { const k = bokfor(tx); if(k){ if(!kopPagar){ h('kop'); tack(k); } nar?.(k); } }); } catch { /* ok */ }
   np.getProducts({ productIdentifiers: Object.keys(PRODUKTER).map(k => PFX + k), productType: 'inapp' })
     .then((r) => { for(const pr of r?.products || []){ const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length);
       if(PRODUKTER[k] && pr.priceString){ priser[k] = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); } } nar?.(null); })

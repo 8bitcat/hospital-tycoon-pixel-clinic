@@ -206,11 +206,11 @@ export function rumBak(typ, b, h, tema, niva){ const n = niva | 0; return memo('
   return P.canvas(); }); }
 // Den främre väggen: (b*16) × 13. Ritas FRAMUPP bildpunkter ovanför rummets nederkant; de sista raderna är skugga
 export function rumFram(typ, b, tema){ return memo('rf' + typ + b + tema, () => {
-  const W = b * 16, P = Pix(W, 13), S = rumstil(typ, tema), x0 = (b >> 1) * 16;
-  for(let x = 0; x < W; x++){ const dorr = x > x0 + 1 && x < x0 + 14; if(dorr) continue; P.px(x, 0, LINJE); P.px(x, 1, KR[0]); P.px(x, 2, KR[1]); P.px(x, 3, LINJE);
+  const W = b * 16, P = Pix(W, 13), S = rumstil(typ, tema), x0 = (b >> 1) * 16, bred = typ === 'ambulans', A = bred ? x0 - 10 : x0, B = bred ? x0 + 24 : x0 + 14;   // ambulanshallen har en bred port
+  for(let x = 0; x < W; x++){ const dorr = x > A + 1 && x < B; if(dorr) continue; P.px(x, 0, LINJE); P.px(x, 1, KR[0]); P.px(x, 2, KR[1]); P.px(x, 3, LINJE);
     for(let y = 4; y < 9; y++) P.px(x, y, y === 4 ? S.V2[1] : y === 8 ? S.V2[4] : (x & 7) === 7 ? S.V2[3] : (x & 7) === 0 ? S.V2[1] : S.V2[2]); P.px(x, 9, 0x352450, 0.3); P.px(x, 10, 0x352450, 0.2); P.px(x, 11, 0x352450, 0.1); }
-  for(const [x, d] of [[x0, 0], [x0 + 13, 1]]){ P.rect(x, 0, 3, 9, TRA[2]); P.rect(x, 0, 1, 9, TRA[1]); P.rect(x + 2, 0, 1, 9, TRA[3]); P.rect(x, 0, 3, 1, TRA[0]); P.rect(x - (d ? 0 : 1), 0, 1, 9, LINJE); if(d) P.rect(x + 3, 0, 1, 9, LINJE); P.rect(x, 8, 3, 1, TRA[4]); }
-  P.rect(x0 + 3, 7, 10, 1, TRA[1]); P.rect(x0 + 3, 8, 10, 1, TRA[3]);                                           // tröskeln
+  for(const [x, d] of [[A, 0], [B - 1, 1]]){ P.rect(x, 0, 3, 9, TRA[2]); P.rect(x, 0, 1, 9, TRA[1]); P.rect(x + 2, 0, 1, 9, TRA[3]); P.rect(x, 0, 3, 1, TRA[0]); P.rect(x - (d ? 0 : 1), 0, 1, 9, LINJE); if(d) P.rect(x + 3, 0, 1, 9, LINJE); P.rect(x, 8, 3, 1, TRA[4]); }
+  P.rect(A + 3, 7, B - A - 4, 1, TRA[1]); P.rect(A + 3, 8, B - A - 4, 1, TRA[3]);                                           // tröskeln
   P.rect(0, 0, 1, 9, KR[2]); P.rect(W - 1, 0, 1, 9, KR[2]);
   return P.canvas(); }); }
 export function rumSkylt(typ){ return memo('rs' + typ, () => { const P = Pix(16, 14);
@@ -286,6 +286,7 @@ export function ambulans(fi, blink, bak){ const f = (fi | 0) & 1; return memo('a
   // blåljusen
   P.rect(6, y + 18, 16, 3, STAL[4]); const a = blink ? [0xffffff, BLA[0], BLA[2]] : [BLA[1], BLA[2], BLA[3]], b = blink ? [BLA[2], BLA[3], BLA[4]] : [BLA[1], BLA[2], BLA[3]];
   [[7, f ? b : a], [15, f ? a : b]].forEach(([x, L]) => { P.rect(x, y + 18, 6, 3, L[1]); P.rect(x, y + 18, 6, 1, L[0]); P.rect(x, y + 20, 6, 1, L[2]); });
+  if(bak){ P.rect(8, y, 12, 3, MORK); P.rect(9, y + 2, 10, 1, STAL[4]); for(const x of [3, 21]){ P.rect(x, y - 1, 4, 3, V[1]); P.rect(x, y - 1, 4, 1, V[0]); P.rect(x, y + 1, 4, 1, V[3]); } }
   P.kontur(); if(blink){ const x = f ? 18 : 10; for(let j = -6; j <= 6; j++) for(let i = -8; i <= 8; i++) if(Math.hypot(i / 8, j / 6) < 1) P.px(x + i, y + 19 + j, BLA[0], 0.24); }
   return klar(P, [14, 37, 13, 2], true); }); }
 export function helikopter(fi){ const f = (fi | 0) & 3; return memo('heli' + f, () => { const P = Pix(48, 36), V = GRADDE;

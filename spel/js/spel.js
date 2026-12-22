@@ -102,16 +102,25 @@ export const personalTak = () => NIVAER[S.niva].personal + (S.kop.startpaket || 
 export const sjukhusNamn = () => L(NIVAER[S.niva].namn);
 
 // Nästa nivå: golvet växer uppåt och åt höger, allt flyttas ner lika många rader så att entrén står kvar
+// a6: spelaren ser väggarna flytta sig steg för steg, sedan stjärnan och rutan
+function vaxer(){ const a = T.vaxt; if(!a) return null; const n = Math.max(a.dh, a.db), k = Math.max(0, Math.min(n, Math.floor((a.t - 0.35) / 0.3) + 1)); return { fb: V.FB - Math.max(0, a.db - k), y0: Math.max(0, a.dh - k), k, n }; }
+function vaxtTick(dt){
+  const a = T.vaxt; if(!a) return; a.t += dt; const v = vaxer();
+  if(v.k !== a.k){ a.k = v.k; ljud('bygg'); for(let x = 1; x < v.fb; x += 2) fx({ typ: 'puff', x: x * RUTA, y: v.y0 * RUTA + 10, liv: 0.7 }); for(let y = v.y0 + 1; y < V.FH; y += 2) fx({ typ: 'puff', x: v.fb * RUTA, y: y * RUTA, liv: 0.7 }); }
+  const slut = 0.35 + v.n * 0.3;
+  if(a.t > slut && !a.stjarna){ a.stjarna = true; ljud('niva'); fest(C.W / 2, C.H * 0.42); }
+  if(a.t > slut + 1.1){ T.vaxt = null; C.modal = null; M.oppna('nyNiva'); }
+}
 export function nastaNiva(tvinga){
   if(S.niva >= NIVAER.length - 1 || (tvinga !== true && !nivaKlar())) return;
-  const [, fh0] = NIVAER[S.niva].golv; S.niva++; const [, fh1] = NIVAER[S.niva].golv, dy = fh1 - fh0;
+  const [fb0, fh0] = NIVAER[S.niva].golv; S.niva++; const [fb1, fh1] = NIVAER[S.niva].golv, dy = fh1 - fh0;
   for(const r of S.rum) r.y += dy; for(const s of S.saker) s.y += dy;
   S.nivaStat = { bota: 0, mynt: 0, akut: 0, sjuk: {} };
   T.pat = []; T.upp.clear(); T.flackar = []; T.amb = null;
   for(const e of T.pers.values()){ e.cy += dy; e.vag = []; Object.assign(e, cellPx(e.cx, e.cy)); }
   bygg(S); placeraPersonal(S); centrera();
   P.h('niva_upp', { niva: S.niva + 1 });
-  ljud('niva'); M.oppna('nyNiva'); fest(C.W / 2, C.H / 2);
+  if(tvinga === true){ ljud('niva'); M.oppna('nyNiva'); fest(C.W / 2, C.H / 2); } else { C.modal = null; C.plac = null; T.vaxt = { t: 0, db: fb1 - fb0, dh: dy, k: 0 }; T.spawn = 4; }
   P.gladtOgonblick('niva', S.speldagar.length);
   musik(musikNamn()); spara(); P.tillServern();
 }
@@ -126,6 +135,9 @@ export function betalaDia(n){ if(S.dia < n){ ljud('nej'); M.oppna('butik', { fli
 const fx = (o) => T.fx.push({ t: 0, ...o });
 export function fest(x, y){ for(let i = 0; i < 40; i++) T.fx.push({ typ: 'konf', skarm: true, x, y, vx: (Math.random() - 0.5) * 360, vy: -Math.random() * 380 - 80, i, t: 0, liv: 2.2 }); }
 
+// a8: glimt på en sak, och en anställd som hoppar till
+export function glimtSak(sak){ const d = SAKER[sak.sak]; for(let i = 0; i < 3; i++) fx({ typ: 'glimt', x: (sak.x + d.b * (0.2 + i * 0.3)) * RUTA, y: (sak.y + d.h * 0.5) * RUTA - 14 + (i & 1) * 14, t: -i * 0.14, liv: 0.6 }); }
+export function hoppa(p){ const e = T.pers.get(p.id); if(!e) return; e.hopp = 0.7; for(let i = 0; i < 3; i++) fx({ typ: 'glimt', x: e.x - 18 + i * 18, y: e.y - 62 + (i & 1) * 10, t: -i * 0.12, liv: 0.6 }); }
 const krokar = {
   botad(p, n, nojd){
     mynt(n); S.hjartan = [...S.hjartan.slice(-29), nojd]; S.tot.bota++; S.nivaStat.bota++; S.dag.st.bota++;
@@ -291,13 +303,13 @@ function guideTick(){
 
 // ---------- ritningen av världen ----------
 const DEKOR = [];
-function byggDekor(){
+function byggDekor(fb, yt){
   DEKOR.length = 0;
-  const B = V.FB * RUTA, N = V.FH * RUTA, G0 = (V.FH + 1) * RUTA, D = (typ, x, y, v = 0) => DEKOR.push({ typ, x, y, v });
+  const B = fb * RUTA, N = V.FH * RUTA, G0 = (V.FH + 1) * RUTA, D = (typ, x, y, v = 0) => DEKOR.push({ typ, x, y, v });
   // häcken följer husets sidor, träden står utanför i ojämna steg
-  for(let y = 1; y <= V.FH; y++) for(const sida of [-1, 1]) D(y === V.FH ? 'hackslut' : 'hack', sida < 0 ? -26 : B + 26, y * RUTA - (y === V.FH ? 6 : 0), (y * 3 + sida) & 3);
+  for(let y = 1 + yt; y <= V.FH; y++) for(const sida of [-1, 1]) D(y === V.FH ? 'hackslut' : 'hack', sida < 0 ? -26 : B + 26, y * RUTA - (y === V.FH ? 6 : 0), (y * 3 + sida) & 3);
   for(let y = -5; y < V.FH; y += 2){ const h = (y * 7 + 35) % 5; D('trad', -74 - h * 5, y * RUTA + 26, (y + 5) >> 1); D('trad', B + 78 + ((h * 3) % 5) * 5, y * RUTA + 50, ((y + 7) >> 1) + 2); D(h & 1 ? 'buske' : 'rabatt', -128 - h * 4, y * RUTA + 60, h); D(h & 1 ? 'rabatt' : 'buske', B + 136 + h * 4, y * RUTA + 20, h + 1); }
-  for(let x = 40; x < B; x += 96) D('trad', x + ((x * 7) % 5) * 6, -86 - ((x >> 3) % 4) * 8, (x / 96 | 0) + 1);
+  for(let x = 40; x < B; x += 96) D('trad', x + ((x * 7) % 5) * 6, yt * RUTA - 86 - ((x >> 3) % 4) * 8, (x / 96 | 0) + 1);
   for(const x of [EX * RUTA - 14, (EX + 1) * RUTA + 14]) D('kruka', x, N + 18);
   D('lykta', (EX - 1.4) * RUTA, G0 - 6); D('lykta', (EX + 2.4) * RUTA, G0 - 6);
   D('bank', (EX + 3.9) * RUTA, G0 - 12); D('rabatt', (EX - 2.7) * RUTA, N + 16, 0); if(V.FB > 9) D('rabatt', (EX - 4.5) * RUTA, N + 16, 1);
@@ -308,26 +320,27 @@ const koRum = (r) => (T.ko?.[r.typ] || 0) >= 3 && RUM[r.typ].station.length && r
 let dekorFor = '';
 function ritaVarld(dt){
   const nu = Date.now(), b = granser();
-  if(dekorFor !== V.FB + 'x' + V.FH){ dekorFor = V.FB + 'x' + V.FH; byggDekor(); }
+  const vx = vaxer(), FB = vx ? vx.fb : V.FB, YT = vx ? vx.y0 : 0, dk = FB + 'x' + V.FH + ',' + YT;
+  if(dekorFor !== dk){ dekorFor = dk; byggDekor(FB, YT); }
   g.fillStyle = '#86c04a'; g.fillRect(0, 0, C.W, C.H);
   // marken: gräs runtom, trottoar och gata nedanför
   const x0 = Math.floor(cam.x / RUTA) - 1, x1 = Math.ceil((cam.x + C.W) / RUTA) + 1, y0 = Math.floor(cam.y / RUTA) - 1, y1 = Math.ceil((cam.y + C.H) / RUTA) + 1;
   for(let y = y0; y < y1; y++) for(let x = x0; x < x1; x++){
-    const inne = x >= 0 && x < V.FB && y >= 0 && y < V.FH;
+    const inne = x >= 0 && x < FB && y >= YT && y < V.FH;
     if(inne) continue;
     const over = Math.abs(x - EX) < 2; let c;
     if(y === V.FH) c = G.gata(x === EX ? 'matta' : 'trottoar', x, y); else if(y === V.FH + 1) c = G.gata(over ? 'zebrakant' : 'kant', x, y); else if(y === V.FH + 2) c = G.gata(over ? 'zebra' : 'linje', x, y); else if(y === V.FH + 3) c = G.gata(over ? 'zebra' : 'gata', x, y);
     else if(y === V.FH + 4) c = G.gata('trottoar', x, y); else c = G.ute(x, y);
     bild(c, sx(x * RUTA), sy(y * RUTA));
   }
-  for(let y = Math.max(0, y0); y < Math.min(V.FH, y1); y++) for(let x = Math.max(0, x0); x < Math.min(V.FB, x1); x++) bild(G.korridor(x, y, S.niva), sx(x * RUTA), sy(y * RUTA));
+  for(let y = Math.max(YT, y0); y < Math.min(V.FH, y1); y++) for(let x = Math.max(0, x0); x < Math.min(FB, x1); x++) bild(G.korridor(x, y, S.niva), sx(x * RUTA), sy(y * RUTA));
   void b;
-  bild(G.ytterVagg(V.FB, V.FH, S.niva), sx(-8), sy(-G.FASAD * 2));
+  bild(G.ytterVagg(FB, V.FH - YT, S.niva), sx(-8), sy(YT * RUTA - G.FASAD * 2));
   if(S.kop.helikopter || S.kop.helasjukhuset){ const hp = G.helipad(), hc = G.helikopter(Math.floor(C.t * 8) % 4), hx = V.FB * RUTA + 52; bild(hp, sx(hx), sy(8)); bild(hc, sx(hx + hp.width - hc.width), sy(6)); }
   // rummen (golv och bakvägg)
-  for(const r of [...S.rum].sort((a, b) => a.y - b.y)){ const R = rekt(r); bild(G.rumBak(r.typ, R.b, R.h, r.tema, S.niva), sx(R.x * RUTA), sy(R.y * RUTA) - G.KRON * 2); const sk = G.rumSkylt(r.typ); bild(sk, sx((R.x + R.b / 2) * RUTA - sk.width), sy(R.y * RUTA + 2)); }
+  for(const r of [...S.rum].sort((a, b) => a.y - b.y)){ const R = rekt(r); bild(G.rumBak(r.typ, R.b, R.h, r.tema, S.niva), sx(R.x * RUTA), sy(R.y * RUTA) - G.KRON * 2); const sk = G.rumSkylt(r.typ); const kl = T.klara?.find((q) => q.id === r.id), st = kl && kl.t > 0.5 ? Math.abs(Math.sin((kl.t - 0.5) * 9)) * (1.3 - kl.t) * 26 : 0; bild(sk, sx((R.x + R.b / 2) * RUTA - sk.width), sy(R.y * RUTA + 2 - st)); }
   // fläckar
-  for(const f of T.flackar){ const c = G.flack(f.v); bild(c, sx(f.x * RUTA + 2), sy(f.y * RUTA + 10)); kn('flack' + f.id, sx(f.x * RUTA), sy(f.y * RUTA), RUTA, RUTA, () => { T.flackar = T.flackar.filter((q) => q !== f); mynt(1); ljud('torka'); fx({ typ: 'mynt', x: f.x * RUTA + 16, y: f.y * RUTA, v: 1 }); }); }
+  for(const f of T.flackar){ const c = G.flack(f.v, f.steg); bild(c, sx(f.x * RUTA + 2), sy(f.y * RUTA + 10)); kn('flack' + f.id, sx(f.x * RUTA), sy(f.y * RUTA), RUTA, RUTA, () => { T.flackar = T.flackar.filter((q) => q !== f); mynt(1); ljud('torka'); fx({ typ: 'mynt', x: f.x * RUTA + 16, y: f.y * RUTA, v: 1 }); }); }
   // tryckytor för rummen (under sakerna och personerna)
   for(const r of S.rum){ const R = rekt(r); kn('rum' + r.id, sx(R.x * RUTA), sy(R.y * RUTA - 8), R.b * RUTA, R.h * RUTA + 8, () => { if(C.plac) return; ljud('oppna'); M.oppna('rum', { id: r.id }); }); }
   // djupsorterat: saker, personer och de främre väggarna
@@ -339,16 +352,19 @@ function ritaVarld(dt){
     let x = p.x, y = p.y, anim = p.vag.length ? 'walk' : 'idle', dir = p.dir, k = p.y;
     if(sl){ x = sl.px; y = sl.py; anim = sl.anim; dir = sl.dir; if(anim !== 'idle'){ const s = V.sakById.get(sl.sak); k = s ? (s.y + SAKER[s.sak].h) * RUTA + 0.2 : y; } }
     if(p.frisk) anim = p.vag.length ? 'walk' : 'happy';
+    if(p.bar && !sl) anim = 'lie';
     const roll = p.barn ? 'barn' : 'patient';
     lista.push({ k, f: () => { g.globalAlpha = Math.max(0, Math.min(1, (p.ald || 0) / 0.3, p.tona == null ? 1 : p.tona / 0.3));   // a3
+      if(p.bar && !sl){ const c = G.rullbar(Math.floor(p.fi)); bild(c, sx(x) - c.width, sy(y) - 18); y -= 14; }
       G.figur(g, { roll, look: p.look % (G.LOOKS?.[roll] || 8), anim, dir, fi: Math.floor(p.fi), symptom: p.frisk ? null : (SJUK[p.sjuk].symptom), frisk: !!p.frisk, bebis: !!p.bebis }, sx(x), sy(y + (SJUK[p.sjuk].symptom === 'ballong' && !p.frisk ? -2 : 0)));
       const bub = p.argFor ? (C.t % 1.6 < 0.7 ? 'arg' : 'rum_' + p.argFor) : p.bubblaT > 0 ? p.bubbla : (!p.frisk && p.nojd < 30 && p.lage !== 'beh' ? (C.t % 1.6 < 0.7 && p.plan[p.i] ? 'rum_' + p.plan[p.i] : 'arg') : (p.akut && !p.frisk ? 'utrop' : (SJUK[p.sjuk].sallsynt && !p.frisk ? 'sjuk_' + SJUK[p.sjuk].symptom : null)));
       if(bub){ const c = G.bubbla(bub); bild(c, sx(x) - c.width, sy(y) - (anim === 'lie' ? 56 : 92)); } g.globalAlpha = 1;
     } });
   }
-  for(const pr of S.personal){ const e = T.pers.get(pr.id); if(!e) continue;
-    lista.push({ k: e.y, f: () => {
-      G.figur(g, { roll: pr.roll, look: pr.look % (G.LOOKS?.[pr.roll] || 6), anim: e.anim, dir: e.dir, fi: Math.floor(e.fi), symptom: null }, sx(e.x), sy(e.y));
+  for(const pr of S.personal){ const e = T.pers.get(pr.id); if(!e) continue; if(e.hopp > 0) e.hopp -= dt;
+    lista.push({ k: e.y, f: () => { const hopp = e.hopp > 0 ? Math.abs(Math.sin(e.hopp * 9)) * 12 : 0;
+      G.figur(g, { roll: pr.roll, look: pr.look % (G.LOOKS?.[pr.roll] || 6), anim: e.anim, dir: e.dir, fi: Math.floor(e.fi), symptom: null }, sx(e.x), sy(e.y - hopp));
+      if(pr.roll === 'vaktmastare' && (e.anim === 'work' || e.flack)){ const c = G.mopp(e.anim === 'work' ? Math.floor(C.t * 6) & 3 : 1); bild(c, sx(e.x) - c.width + (e.dir === 2 ? -10 : 10), sy(e.y) - c.height * 2 + 6); }
       if(e.sover){ const c = G.bubbla('zzz'); bild(c, sx(e.x) - c.width, sy(e.y) - 92); }
       kn('pers' + pr.id, sx(e.x) - 20, sy(e.y) - 56, 40, 60, () => tryckPersonal(pr, e));
     } }); }
@@ -361,16 +377,17 @@ function ritaVarld(dt){
       panel(x, y, w, 28, 'mork'); ikon('klocka', x + 2, y - 2); text(t, x + 34, y + 19, { storlek: 13, farg: FARG.guld }); koKn.push(['ko' + r.id, x - 4, y - 8, w + 8, 44, () => { ljud('oppna'); M.oppna('ko', { rum: r.id }); }]); }   // m2: lappen på rummet
     else if(RUM[r.typ].roll && !personalI(S, r)){ const c = G.ikon('roll_' + RUM[r.typ].roll); const x = sx((R.x + R.b / 2) * RUTA) - 16, y = sy(R.y * RUTA + 18) + Math.round(Math.sin(C.t * 5) * 2) * 2; bild(G.bubbla('utrop'), x - 2, y - 2); bild(c, x + 36, y); }
   } }); }
-  lista.push({ k: V.FH * RUTA + 0.5, f: () => bild(G.ytterFram(V.FB, S.niva, EX), sx(-8), sy(V.FH * RUTA - 4)) });
-  for(const d of DEKOR){ if(sx(d.x) < -60 || sx(d.x) > C.W + 60 || sy(d.y) < -20 || sy(d.y) > C.H + 100) continue;
+  lista.push({ k: V.FH * RUTA + 0.5, f: () => bild(G.ytterFram(FB, S.niva, EX), sx(-8), sy(V.FH * RUTA - 4)) });
+  const port = S.rum.find((r) => r.typ === 'ambulans'), px = port ? rekt(port).dorr.x * RUTA + 16 : -1e6;   // inget möblemang framför ambulansporten
+  for(const d of DEKOR){ if((d.y > V.FH * RUTA && Math.abs(d.x - px) < 64) || sx(d.x) < -60 || sx(d.x) > C.W + 60 || sy(d.y) < -20 || sy(d.y) > C.H + 100) continue;
     lista.push({ k: d.y, f: () => G.ritFot(g, d.typ === 'trad' ? G.trad(d.v) : d.typ === 'hack' ? G.hack(d.v) : d.typ === 'hackslut' ? G.hack(d.v, true) : d.typ === 'lykta' ? G.lykta() : d.typ === 'bank' ? G.bank() : d.typ === 'rabatt' ? G.blomrabatt(d.v) : d.typ === 'kruka' ? G.kruka() : G.buske(d.v), sx(d.x), sy(d.y)) }); }
   // ambulansen kör in på gatan och stannar vid ambulanshallen
   if(T.amb){ const a = T.amb, hall = S.rum.find((r) => r.id === a.rum);
-    if(hall){ const R = rekt(hall), mx = R.dorr.x * RUTA + 16, gy = (V.FH + 2) * RUTA + 6;
-      const y = a.lage === 'kor' ? gy + (1 - Math.min(1, a.t / 2.2)) * 200 : a.lage === 'aker' ? gy + Math.min(1, a.t / 2.4) * 220 : gy;
-      lista.push({ k: y + 400, f: () => { G.ritFot(g, G.ambulans(Math.floor(C.t * 6) % 4, a.lage !== 'aker'), sx(mx), sy(y));
-        if(a.lage === 'vantar'){ const c = G.bubbla('utrop'); bild(c, sx(mx) - c.width, sy(y) - 96 + Math.round(Math.sin(C.t * 6) * 2) * 2);
-          kn('ambulans', sx(mx) - 30, sy(y) - 70, 60, 74, () => { a.lossa = true; ljud('klick'); }); } } }); } }
+    if(hall){ const R = rekt(hall), mx = R.dorr.x * RUTA + 16, inne = V.FH * RUTA + 14, ute = (V.FH + UTE) * RUTA + 150, mj = (a) => a * a * (3 - 2 * a);
+      const y = a.lage === 'kor' ? ute + (inne - ute) * mj(Math.min(1, a.t / 3)) : a.lage === 'aker' ? inne + (ute - inne) * mj(Math.min(1, a.t / 2.6)) : inne;
+      lista.push({ k: Math.max(y - 20, V.FH * RUTA + 1), f: () => { G.ritFot(g, G.ambulans(a.lage === 'kor' || a.lage === 'aker' ? Math.floor(C.t * 6) % 4 : 0, a.lage !== 'aker', a.lage === 'lossar'), sx(mx), sy(y));
+        if(a.lage === 'vantar'){ const c = G.bubbla('utrop'); bild(c, sx(mx) - c.width, sy(y) - 112 + Math.round(Math.sin(C.t * 6) * 2) * 2);
+          kn('ambulans', sx(mx) - 32, sy(y) - 100, 64, 104, () => { a.lossa = true; ljud('klick'); }); } } }); } }
   const koKn = []; lista.sort((a, b) => a.k - b.k); for(const o of lista) o.f(); for(const k of koKn) kn(...k);
   // placeringen
   if(C.plac){ const p = C.plac, [pb, ph] = placStorlek(), ok = placGiltig();
@@ -382,6 +399,12 @@ function ritaVarld(dt){
       if(st && rl){ const tar = st.x >= p.x && st.x < p.x + pb && st.y >= p.y && st.y < p.y + ph; g.globalAlpha = tar ? 0.35 : 0.9; ikon('roll_' + rl, sx(st.x * RUTA), sy(st.y * RUTA)); }   // u5: här står personalen
       g.globalAlpha = 0.35; for(let y = R.y + 1; y < R.y + R.h; y++) for(let x = R.x; x < R.x + R.b; x++) if(!V.SAK[y * V.FB + x] || V.SAK[y * V.FB + x] === p.flytta) bild(G.ledig(true), sx(x * RUTA), sy(y * RUTA)); g.globalAlpha = 1; } }
   }
+  // a7: rummet blir klart. Ställningen faller, lampan tänds och skylten studsar
+  for(const q of T.klara || []){ q.t += dt; const r = V.rumById.get(q.id); if(!r) continue; const R = rekt(r), x = sx(R.x * RUTA), y = sy(R.y * RUTA);
+    if(q.t < 0.5){ const e = q.t / 0.5; g.save(); g.beginPath(); g.rect(x, y - 40, R.b * RUTA, R.h * RUTA + 40); g.clip(); g.globalAlpha = 1 - e * 0.4; bild(G.byggplats(R.b, R.h, 0), x, y + Math.round(e * e * R.h * RUTA / 2) * 2); g.restore(); }
+    else if(q.t < 1.3){ if(!q.damm){ q.damm = true; ljud('pling'); for(let i = 0; i < R.b; i++) fx({ typ: 'puff', x: (R.x + i + 0.5) * RUTA, y: (R.y + R.h) * RUTA, liv: 0.8 }); for(let i = 0; i < 3; i++) fx({ typ: 'glimt', x: (R.x + 0.5 + i * (R.b - 1) / 2) * RUTA, y: (R.y + 0.8) * RUTA, t: -i * 0.12, liv: 0.6 }); }
+      g.fillStyle = `rgba(255,240,170,${0.5 * (1 - (q.t - 0.5) / 0.8)})`; g.fillRect(x + 4, y + 8, R.b * RUTA - 8, R.h * RUTA - 20); } }
+  if(T.klara) T.klara = T.klara.filter((q) => q.t < 1.3);
   // effekterna i världen
   for(const f of T.fx){ if(f.skarm) continue; const a = 1 - f.t / (f.liv || 1.4), yy = sy(f.y) - f.t * 36;
     g.globalAlpha = Math.max(0, Math.min(1, a * 2));
@@ -389,6 +412,7 @@ function ritaVarld(dt){
     if(f.typ === 'dia'){ ikon('diamant', sx(f.x) - 24, yy - 22, 2); text('+' + f.v, sx(f.x) + 10, yy, { storlek: 16, farg: '#a8e4f0', skugga: FARG.mork }); }
     if(f.typ === 'hjarta'){ bild(G.hjartaLiten(), sx(f.x) - 7, yy - 30); }
     if(f.typ === 'arg'){ const c = G.bubbla('arg'); bild(c, sx(f.x) - c.width, yy - 40); }
+    if(f.typ === 'glimt' && f.t >= 0){ const c = G.glimt(Math.floor(f.t / (f.liv || 0.6) * 4)); bild(c, sx(f.x) - c.width, sy(f.y) - c.height); }
     if(f.typ === 'puff'){ const c = G.puff(Math.min(3, Math.floor(f.t * 6))); bild(c, sx(f.x) - c.width, sy(f.y) - c.height * 2); }
     g.globalAlpha = 1; }
   void dt;
@@ -549,6 +573,7 @@ P.kopKopplingar({
     if(k === 'diamanthog') S.dia += 6000;
     if(k === 'kaffekassa'){ mynt(2000, 'kop'); S.dia += 40; }
     spara(); fest(C.W / 2, C.H / 2); ljud('kop'); return true; },
+  tack: (k) => setTimeout(() => { if(S.guide.klar) M.oppna('tack', { kop: k }); }, 250),
   harTx: (id) => S.tx.includes(id), sparaTx: (id) => { S.tx = [...S.tx.slice(-80), id]; spara(); }, agt: (k) => !!S.kop[k],
 });
 
@@ -571,13 +596,15 @@ function loop(nu){
   const dt = Math.min(0.1, (nu - sist) / 1000); sist = nu; C.t += dt;
   dagen();
   if(!document.hidden){ steg(S, T, C.modal?.paus ? 0 : dt, krokar); guideTick(); }
-  T.forsta = false;
+  T.forsta = false; vaxtTick(dt);
+  for(const r of S.rum) if(r.bygger && r.bygger <= Date.now()){ if(Date.now() - r.bygger < 5000) (T.klara || (T.klara = [])).push({ id: r.id, t: 0 }); r.bygger = 0; spara(); }
   minutTid += dt; if(minutTid >= 60){ minutTid = 0; const m = T.myntMinut || 0; T.myntMinut = 0; S.takt = Math.round((S.takt ? S.takt * 0.7 + m * 0.3 : m) * 10) / 10; }
   sparTid += dt; if(sparTid > 5){ sparTid = 0; spara(); }
   g.setTransform(C.dpr, 0, 0, C.dpr, 0, 0); g.imageSmoothingEnabled = false;
   C.KN.length = 0;
   ritaVarld(dt);
   ritaHud(); ritaBricka();
+  if(T.vaxt?.stjarna){ const a = Math.min(1, (T.vaxt.t - 0.35 - vaxer().n * 0.3) / 0.35), st = [2, 4, 6, 8][Math.min(3, Math.floor(a * 4))]; ikon('stjarna', C.W / 2 - st * 8, C.H * 0.42 - st * 8 - (a >= 1 ? Math.round(Math.sin(C.t * 8) * 2) * 2 : 0), st); }
   for(const f of T.fx){ if(!f.skarm) continue; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 600 * dt; bild(G.konfetti(f.i), f.x, f.y); }
   if(C.modal) M.rita(dt);
   ritaFlyg(dt);
@@ -591,7 +618,7 @@ function loop(nu){
 storlekar(); centrera();
 S.sessioner++; dagen();
 P.startaStats(befintlig);
-M.init({ farPlats, ordnaGolvet, flyg, spara, borjaBygga, borjaSak, flyttaRum, betala, betalaDia, mynt, malVarde, malText, malKlara, nivaKlar, nastaNiva, personalTak, sjukhusNamn, uppdragVarde, guideStart, kassaTim, startpaketAktivt, fest, centrera, krokar });
+M.init({ glimtSak, hoppa, farPlats, ordnaGolvet, flyg, spara, borjaBygga, borjaSak, flyttaRum, betala, betalaDia, mynt, malVarde, malText, malKlara, nivaKlar, nastaNiva, personalTak, sjukhusNamn, uppdragVarde, guideStart, kassaTim, startpaketAktivt, fest, centrera, krokar });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => ({ kassaFull: S.takt > 0 ? Date.now() + kassaTim() * 3600e3 : null, sjukhus: sjukhusNamn() }), serverInfo: () => ({ stjarnor: S.niva + 1, svit: S.gava.svit | 0, idag: S.dag?.st.bota | 0 }), oppnad: () => {} });
 P.startaUppdatering();

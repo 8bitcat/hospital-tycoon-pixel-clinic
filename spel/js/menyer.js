@@ -83,6 +83,7 @@ function rad(x, y, w, h, ik, rubrik, under, knappText, fn, o = {}){
   const kw = knappText ? Math.max(84, bredd(knappText, 14) + 24) : 0;
   text(rubrik, x + 46, y + (under ? h / 2 - 2 : h / 2 + 6), { storlek: 16, max: w - 56 - kw, farg: o.av ? FARG.gra : FARG.text });
   if(under) text(under, x + 46, y + h / 2 + 16, { storlek: 13, farg: FARG.gra, max: w - 56 - kw });
+  if(o.id && T().glimtRad?.id === o.id){ const a = C.t - T().glimtRad.t; for(let i = 0; i < 3; i++){ const b = a - i * 0.12; if(b > 0 && b < 0.6) bild(G.glimt(Math.floor(b / 0.6 * 4)), x + 4 + i * 13, y + h / 2 - 20 + (i & 1) * 16); } }   // a8
   if(o.las) ikon('las', x + w - kw - 34, y + h / 2 - 16);
   if(knappText) knapp(o.id ? o.id + '_k' : 'radk', x + w - kw, y + h / 2 - 19, kw, 38, knappText, fn, { farg: o.farg || 'mint', av: o.knappAv, storlek: 14, ikon: o.knappIkon });
   if(o.id) kn(o.id, x, y + 2, w - (knappText ? kw + 4 : 0), h - 4, fn || (() => {}));
@@ -90,7 +91,7 @@ function rad(x, y, w, h, ik, rubrik, under, knappText, fn, o = {}){
 const R = (h, rita) => ({ h, rita });
 const sitt = (sd) => !sd.platser ? null : sd.platser === 1 ? L(['1 seat', '1 sittplats']) : L(['{0} seats', '{0} sittplatser'], sd.platser);
 // Träningen: samma sak från personallistan, den anställdas ruta och kölappen
-function tranad(p){ p.skill++; F.spara(); toast(L(['{0} trained!', '{0} har tränat!'], p.namn), 'stjarna'); }
+function tranad(p){ p.skill++; F.spara(); F.hoppa(p); T().glimtRad = { id: 'pers_' + p.id, t: C.t }; ljud('pling'); toast(L(['{0} trained!', '{0} har tränat!'], p.namn), 'stjarna'); }
 
 export function rita(dt){
   const m = C.modal; if(!m) return;
@@ -155,7 +156,7 @@ const TYPER = {
         yy += 54; }
       // knappraden
       const knappar = [];
-      if(!klart){ const sek = (r.bygger - Date.now()) / 1000; knappar.push(['klarNu', L(['Finish ({0})', 'Bygg klart ({0})'], klarDia(sek)), () => { if(F.betalaDia(klarDia(sek))){ r.bygger = 0; F.spara(); toast(L(['Ready!', 'Klart!']), 'ok'); } }, 'gul', 'diamant']); }
+      if(!klart){ const sek = (r.bygger - Date.now()) / 1000; knappar.push(['klarNu', L(['Finish ({0})', 'Bygg klart ({0})'], klarDia(sek)), () => { if(F.betalaDia(klarDia(sek))){ r.bygger = Date.now(); C.modal = null; F.spara(); toast(L(['Ready!', 'Klart!']), 'ok'); } }, 'gul', 'diamant']); }
       else if(d.saker.length) knappar.push(['stallut', L(['Place items', 'Ställ ut']), () => { ljud('klick'); oppna('saker', { rum: r.id }); }, 'gul', 'plus']);
       if(r.steg < 3 && r.typ !== 'ambulans'){ const pris = utbyggPris(r.typ, r.steg + 1), las = r.steg + 1 > maxSteg;
         knappar.push(['utbygg', las ? L(['Bigger: level {0}', 'Större: nivå {0}'], NIVAER.findIndex((n) => n.steg > r.steg) + 1) : L(['Enlarge {0}', 'Bygg ut {0}'], tal(pris)), () => { if(las){ ljud('nej'); toast(L(['Bigger rooms open at the next levels.', 'Större rum öppnas på nästa nivåer.']), 'las'); return; } utbygg(r, pris); }, las ? 'gra' : 'mint', 'utbygg']); }
@@ -169,7 +170,7 @@ const TYPER = {
       const sd = SAKER[sak.sak], maxT = NIVAER[s.niva].tier, kanUpp = sak.tier < 2, uppLas = sak.tier + 1 > maxT, pris = kanUpp ? tierPris(sak.sak, sak.tier + 1) : 0;
       rad(x, y, w, 60, G.sakIkon(sak.sak), L(sd.namn), L(TIERNAMN[sak.tier]) + (sd.platser ? ' · ' + sitt(sd) : '') + (sd.komfort ? ' · ' + L(['comfort', 'komfort']) + ' +' + sd.komfort : ''),
         kanUpp ? (uppLas ? L(['Level {0}', 'Nivå {0}'], NIVAER.findIndex((n) => n.tier > sak.tier) + 1) : tal(pris)) : null,
-        () => { if(uppLas){ ljud('nej'); toast(L(['Better equipment opens at level {0}.', 'Bättre utrustning öppnas på nivå {0}.'], NIVAER.findIndex((n) => n.tier > sak.tier) + 1), 'las'); return; } if(!F.betala(pris)) return; sak.tier++; bygg(s); F.spara(); toast(L(['{0} upgraded!', '{0} uppgraderad!'], L(sd.namn)), 'uppgradera'); },
+        () => { if(uppLas){ ljud('nej'); toast(L(['Better equipment opens at level {0}.', 'Bättre utrustning öppnas på nivå {0}.'], NIVAER.findIndex((n) => n.tier > sak.tier) + 1), 'las'); return; } if(!F.betala(pris)) return; sak.tier++; bygg(s); F.spara(); F.glimtSak(sak); T().glimtRad = { id: 'saken' + sak.id, t: C.t }; ljud('pling'); toast(L(['{0} upgraded!', '{0} uppgraderad!'], L(sd.namn)), 'uppgradera'); },
         { id: 'saken' + sak.id, farg: 'mint', knappIkon: kanUpp && !uppLas ? 'uppgradera' : null, knappAv: uppLas });
       // flytta och sälja: små knappar bakom raden (tryck på ikonen)
       kn('sakFlytta' + sak.id, x, y + 4, 40, 52, () => { ljud('klick'); oppna('sak', { sak: sak.id }); });
@@ -262,6 +263,16 @@ const TYPER = {
       rader.push(R(64, (x, y, w) => rad(x, y, w, 64, 'kop_diamanthog', L(['More diamonds', 'Fler diamanter']), L(['In the shop', 'I butiken']), L(['Shop', 'Butik']), () => { m.flik = 'kop'; m.markera = 'diamanthog'; m.sk = 0; }, { id: 'tillKop' })));
     }
     ark(L(['Shop', 'Butik']), 'butik', rader, { flikar: [['kop', L(['Offers', 'Erbjudanden'])], ['dia', L(['Diamonds', 'Diamanter'])]], hog: true });
+  },
+  // a9: tacket efter ett köp. Diamanterna flyger upp till räknaren och rutan visar vad man fick
+  tack(m){
+    const d = KOP[m.kop], G2 = { helasjukhuset: [['kop_guldstetoskop', KOP.guldstetoskop.namn], ['helikopter', KOP.helikopter.namn], ['tema', ['All room themes', 'Alla rumsteman']], ['diamant', '+10 000']], guldstetoskop: [['kop_guldstetoskop', ['Double coins from every patient', 'Dubbla mynt från varje patient']]],
+      helikopter: [['helikopter', ['The till fills for 24 hours', 'Kassan fylls i 24 timmar']]], startpaket: [['diamant', '+800'], ['roll_skoterska', ['An extra nurse', 'En extra sjuksköterska']], ['tema', TEMAN.bla.namn]], diamanthog: [['diamant', '+6 000']], kaffekassa: [['mynt', '+2 000'], ['diamant', '+40']] }[m.kop] || [];
+    if(!m.flog){ m.flog = true; for(let i = 0; i < 12; i++) F.flyg(C.W / 2 + (i % 6 - 2.5) * 16, C.H * 0.45 + (i > 5 ? 14 : 0), m.kop === 'guldstetoskop' || m.kop === 'helikopter' ? 'mynt' : 'dia', 0.25 + i * 0.07); }
+    ruta(L(['Thank you!', 'Tack!']), 'kop_' + m.kop, (x, y, w) => { bild(G.portratt('lakare', 0), x, y + 2, 4); const hj = Math.round(Math.sin(C.t * 5) * 2) * 2; bild(G.hjartaLiten(), x + 70, y + 6 + hj, 4);
+      stycke(L(['Dr Ingrid: \"The whole hospital says thank you! Here is what you got:\"', 'Dr Ingrid: «Hela sjukhuset tackar! Det här fick du:»']), x + 106, y + 18, w - 106, { storlek: 14, rad: 18 });
+      G2.forEach(([ik, t], i) => { ikon(ik, x + 4, y + 98 + i * 36); text(Array.isArray(t) ? L(t) : t, x + 46, y + 120 + i * 36, { storlek: 15, max: w - 50 }); });
+      knapp('tackOk', x, y + 108 + G2.length * 36, w, 46, L(['Great!', 'Toppen!']), () => stang(), { farg: 'gul' }); }, 222 + G2.length * 36); void d;
   },
   turbo(){
     const s = S(), aktiv = s.turboTill > Date.now();

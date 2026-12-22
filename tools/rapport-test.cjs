@@ -28,3 +28,24 @@ const DEL = {
   },
 };
 (async () => { const X = await starta(); await Promise.all(process.argv.slice(2).map((d) => DEL[d](X).catch((e) => X.fel.push(d + ': ' + e.message)))); console.log(X.fel.length ? 'FEL\n' + [...new Set(X.fel)].join('\n') : 'inga fel'); process.exit(X.fel.length ? 1 : 0); })();
+Object.assign(DEL, {
+  // a4 ambulansen, a5 moppen
+  async anim1(X){
+    const p = await X.ny();
+    X.koll(await p.evaluate(async () => { const v = await import('./js/varld.js'), pl = await import('./js/plan.js'), S = SPEL.S(); SPEL.nastaNiva(true); SPEL.C.modal = null; for(const t of ['ambulans', 'akut']){ let q = v.platsForRum(S, t, 0); if(!q){ const o = pl.ordna(S, t); if(!o) return false; pl.flyttaDit(S, SPEL.T, o.flytt); q = o; } const r = v.nyttRum(S, t, q.x, q.y, 0); v.bygg(S); if(t === 'akut'){ const b = v.platsForSak(S, r, 'bar'); S.saker.push({ id: S.nid++, sak: 'bar', rum: r.id, x: b.x, y: b.y, tier: 0 }); } v.bygg(S); }
+      SPEL.anstall('lakare'); SPEL.bygg(); S.turboTill = 0; SPEL.T.guideSpawnStopp = true; SPEL.T.pat = []; SPEL.T.upp.clear(); SPEL.T.ambTid = 0.2; SPEL.T.sallsynt = 1; return true; }), 'a4: akutrum och ambulanshall fick plats');
+    await p.evaluate(() => { const S = SPEL.S(), r = S.rum.find((r) => r.typ === 'ambulans'); SPEL.centrera(); SPEL.cam.x = r.x * 32 - 130; SPEL.T.pat = []; });
+    const kl = { x: 40, y: 330, width: 310, height: 420 }, k = async (n) => p.screenshot({ path: `${X.UT}/a4-${n}.png`, clip: kl }); await p.waitForTimeout(1900); await k(1); await p.waitForTimeout(1900); await k(2); await p.tryck(/^ambulans$/, 500); await k(3); X.koll(await p.evaluate(() => SPEL.T.pat.some((q) => q.akut && q.bar)), 'a4: patienten ligger på båren'); await p.waitForTimeout(700); await k(4); await p.waitForTimeout(1000); await k(5); await p.waitForTimeout(1300); await k(6);
+    await p.evaluate(() => { const T = SPEL.T, S = SPEL.S(); SPEL.anstall('vaktmastare'); const V = SPEL.V; T.flackar = []; T.flackar.push({ id: 9001, x: 3, y: V.FH - 1, v: 0 }); SPEL.centrera(); SPEL.cam.x = -76; }); for(let i = 0; i < 60; i++){ if(await p.evaluate(() => [...SPEL.T.pers.values()].some((e) => e.torka > 0.2))) break; await p.waitForTimeout(100); }
+    for(let i = 1; i < 4; i++){ await p.screenshot({ path: `${X.UT}/a5-${i}.png`, clip: { x: 100, y: 520, width: 200, height: 160 } }); await p.waitForTimeout(420); }
+  },
+  // a6 nivå upp, a7 rummet klart, a8 glimten, a9 tacket
+  async anim2(X){
+    const p = await X.ny({ full: false }); await p.evaluate(() => { const S = SPEL.S(); S.niva = 0; SPEL.T.guideSpawnStopp = true; S.nivaStat.bota = 99; S.mynt = 1e6; S.dia = 500; });
+    await p.evaluate(async () => { const v = await import('./js/varld.js'), S = SPEL.S(); const q = v.platsForRum(S, 'apotek', 0); v.nyttRum(S, 'apotek', q.x, q.y); for(let i = 0; i < 6; i++) S.saker.push({ id: S.nid++, sak: 'vaxt', rum: S.rum[1].id, x: S.rum[1].x, y: S.rum[1].y + 1, tier: 0 }); SPEL.bygg(); });
+    await p.tryck(/^malrad$/, 100); X.koll(await p.evaluate(() => SPEL.S().niva === 1 && !!SPEL.T.vaxt), 'a6: nivån börjar växa'); for(let i = 1; i < 5; i++){ await p.screenshot({ path: `${X.UT}/a6-${i}.png` }); await p.waitForTimeout(260); } await p.waitForTimeout(1500); X.koll(await p.evaluate(() => SPEL.C.modal?.typ === 'nyNiva'), 'a6: rutan kommer efter'); await p.evaluate(() => { SPEL.C.modal = null; });
+    await p.evaluate(async () => { const v = await import('./js/varld.js'), S = SPEL.S(); const q = v.platsForRum(S, 'labb', 0); v.nyttRum(S, 'labb', q.x, q.y, 0, Date.now() + 1200); SPEL.bygg(); }); for(let i = 1; i < 5; i++){ await p.waitForTimeout(i === 1 ? 1250 : 160); await p.screenshot({ path: `${X.UT}/a7-${i}.png` }); }
+    await p.evaluate(() => SPEL.oppna('personal')); await p.waitForTimeout(300); await p.evaluate(() => { SPEL.C.modal.sk = SPEL.C.modal.skMax; }); await p.waitForTimeout(100); await p.tryck(/^pers_\d+_k$|^pers_\d+$/, 160); await p.shot('a8-rad', 0); await p.evaluate(() => { SPEL.C.modal = null; }); await p.waitForTimeout(80); await p.shot('a8-hopp', 0);
+    await p.evaluate(() => { SPEL.oppna('butik'); }); await p.tryck(/^kop_startpaket$/, 900); await p.shot('a9-tack', 0); X.koll(await p.evaluate(() => SPEL.C.modal?.typ === 'tack'), 'a9: tacket visas');
+  },
+});
