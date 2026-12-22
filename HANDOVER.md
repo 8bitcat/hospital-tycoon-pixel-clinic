@@ -1,12 +1,12 @@
 # Hospital Tycoon: Pixel Clinic: överlämning (22 dec 2026)
 
 ## Omritningen (22 dec) – läs detta först
-- All grafik är omritad och mergad till master. TestFlight har **1.0 (2)** med ny grafik och ljud. 1.0 bygge 1 är kvar hos App Review, orört.
+- All grafik är omritad och mergad till master. TestFlight har **1.0 (3)** med ny grafik och ljud. 1.0 bygge 1 är kvar hos App Review, orört.
 - **När 1.0 är READY_FOR_SALE, gör båda:**
   1. Självuppdatering: `cd spel && node testa.cjs`, sedan `node tools/slapp.mjs 1.0.1 "Ny grafik, musik och ljud"` från roten. Detta ersätter punkt 1 under «När jag väcks».
   2. Ny appversion direkt, eftersom appikonen och App Store-bilderna visar den gamla grafiken: bygg med högre version än självuppdateringen (1.1),
      ladda upp `app/store/skarmbilder/` (15 språk × 5) och `app/store/iap/granskning.jpg`, koppla bygget och skicka in.
-- **Om Apple avvisar 1.0:** koppla bygge 2, som redan finns, ladda upp de nya bilderna och skicka in igen.
+- **Om Apple avvisar 1.0:** koppla bygge 3, som redan finns, ladda upp de nya bilderna och skicka in igen.
 - Nya bilder: `node tools/storebilder.cjs <språk>`, ikon och startbild: `node tools/ikon.cjs`, bilder av ett fullbyggt sjukhus: `node tools/scen.cjs . efter`.
 
 # Överlämningen från 21 dec

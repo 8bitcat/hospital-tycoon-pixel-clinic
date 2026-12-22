@@ -1,4 +1,4 @@
-# Ritar om siffran 5 i PixelifySans (originalets 5 går inte att skilja från S och 8). Körs en gång: python tools/femman.py
+# Ritar om 5, 2, B och Z i PixelifySans (originalets 5 och 2 går inte att skilja från S och 8, B ser ut som G). Utgår från originalet i git (69f1cd0): python tools/femman.py
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
@@ -15,4 +15,25 @@ for v in t['gvar'].variations['S']:
     nya.append(TupleVariation(v.axes,mix(full)+[(round(x),round(y)) for x,y in full[28:]]))
 g.coordinates=GlyphCoordinates(mix(c)); g.endPtsOfContours=[len(M)-1]; g.flags=array('B',[1]*len(M))
 g.recalcBounds(gl); t['gvar'].variations['five']=nya
+# 2, B och Z: 5×7 rutor på typsnittets eget rutnät, varje rad eller stapel är en rektangel som överlappar grannen
+VL,VR=[60,151,241,333,423],[161,251,343,433,525]; NED,UPP=[-12,78,169,260,350,440,530],[88,179,270,359,450,540,631]
+def rita(namn,rader):
+    R=rader.split()[::-1]; C=[(x,y) for y in range(7) for x in range(5) if R[y][x]=='X']; har=set(C); rekt=[]; tackt=set()
+    for dx,dy in((1,0),(0,1)):
+        for x,y in C:
+            if (x-dx,y-dy) in har: continue
+            n=1
+            while (x+dx*n,y+dy*n) in har: n+=1
+            if n>1: rekt.append((x,y,x+dx*(n-1),y+dy*(n-1))); tackt|={(x+dx*i,y+dy*i) for i in range(n)}
+    rekt+=[(x,y,x,y) for x,y in C if (x,y) not in tackt]
+    P,D,slut=[],[],[]
+    for a,b,c2,d2 in rekt:   # medurs, och fetstilen växer lika mycket som i S
+        l,r,n,u=VL[a],VR[c2],NED[b],UPP[d2]; dl,dr,dn,du=1-a*2,27-c2*2,-4*b,34-4*d2
+        P+=[(l,n),(l,u),(r,u),(r,n)]; D+=[(dl,dn),(dl,du),(dr,du),(dr,dn)]; slut.append(len(P)-1)
+    g=gl[namn]; bredd=t['gvar'].variations[namn][0].coordinates[-4:]
+    g.numberOfContours=len(slut); g.coordinates=GlyphCoordinates(P); g.endPtsOfContours=slut; g.flags=array('B',[0x41]+[1]*(len(P)-1)); g.recalcBounds(gl)
+    t['gvar'].variations[namn]=[TupleVariation(t['gvar'].variations['S'][0].axes,D+[x or (0,0) for x in bredd])]
+rita('two','.XXX. X...X ....X ...X. ..X.. .X... XXXXX')
+rita('B','XXXX. X...X X...X XXXX. X...X X...X XXXX.')
+rita('Z','XXXXX ....X ...X. ..X.. .X... X.... XXXXX')
 t.save(F); print('ok',len(nya),'vikter')

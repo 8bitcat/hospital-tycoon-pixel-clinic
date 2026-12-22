@@ -75,7 +75,9 @@ Provkört i Playwright vid 390×844 (sv, en) och 430×932 (de), som ny spelare, 
 ## 22 dec – omritningen (OMRITNING.md)
 - All grafik är omritad i kod i spelets egen stil: `spel/js/rita/{bas,glyfer,miljo,saker,figur,ui}.js`. `grafik.js` exporterar bara vidare.
   En bildpunkt är 2×2 CSS-punkter överallt, med mörka färgade konturer. Vårdkorset är fortfarande grönt.
-- 1.0 ligger hos Apple, så inskicket är orört (bygge 1). Den nya grafiken ligger i TestFlight som **1.0 (2)**: VALID, IN_BETA_TESTING, Carl INSTALLED.
+- 1.0 ligger hos Apple, så inskicket är orört (bygge 1). Den nya grafiken ligger i TestFlight som **1.0 (3)**: VALID, IN_BETA_TESTING, Carl INSTALLED.
 - Nya App Store-bilder på 15 språk, ny appikon och ny granskningsbild för köpen är gjorda men inte uppladdade, eftersom versionen granskas.
 - Likhetskollen körs mot `<spelet>/spel` (roten ger 0 filer och säger därför inget): 20 % som mest (dromgarden-app), Hotel 11 %. Gränsen är 30 %.
 - Tornsida med före och efter: https://kingensdator.taildec823.ts.net/rapport/hospital-tycoon-pixel-clinic-omritning/ (byggs med `python tools/omritsida.py`).
+- Siffrorna 5 och 2 i Pixelify Sans såg ut som S eller 8 ($5.99 kunde läsas som $8.99), och B såg ut som G. 5, 2, B och Z är omritade med `tools/femman.py` (OFL-licensen tillåter det).
+  Därför blev det bygge 3 i stället för bygge 2. Andra spel med samma typsnitt har samma fel.
