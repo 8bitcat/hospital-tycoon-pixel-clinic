@@ -1,33 +1,29 @@
-# Hospital Tycoon: Pixel Clinic: överlämning (22 dec 2026, cirka 21:10)
+# Hospital Tycoon: Pixel Clinic: överlämning (23 dec 2026, natten)
 
 ## Läget nu
-- **1.0 (bygge 1) är hos App Review:** WAITING_FOR_REVIEW, AFTER_APPROVAL, inskick 60324349, med alla 6 köp. Rör inte inskicket.
-- **TestFlight: 1.0 (3)** med all ny grafik, musik, ljud och läsbara siffror. VALID, IN_BETA_TESTING, Carl INSTALLED.
-  Byggena job-000436 (bygge 2) och job-000441 (bygge 3) är klara. Bygge 2 är ersatt av 3. Inget jobb körs.
-- **Omritningen är klar**, mergad till master och pushad. Carl har fått klart-notisen, och rapportsessionen har kvitterat.
-  Före och efter: https://kingensdator.taildec823.ts.net/rapport/hospital-tycoon-pixel-clinic-omritning/
+- **1.0 är ute i App Store.** 1.0.1 är släppt som självuppdatering.
+- **1.1 är nästa version** (id 0876d6b4-6181-4c18-921c-cc98ce7f4ee6, AFTER_APPROVAL). Texter och granskningsanteckning är uppladdade, topplistan är kopplad.
+  Bygge 6 (job-000459, loggen `tools/out/bygg.log`) är det som skickas in. Bygge 5 är VALID men saknar fjällsjukhuset.
+- **Apprapporten:** alla 39 förslagen är byggda. s8 och p4 bockas av när 1.1 är inskickad.
+
+## Inskicket, i ordning
+1. `node asc/asc-testflight.mjs --bundle io.eightbitcat.hospitaltycoonpixelclinic` (IN_BETA_TESTING och Carl ACCEPTED/INSTALLED).
+2. `node asc/asc-app.mjs bilder --om` tills alla 15 språk är klara (den hoppar över färdiga), sedan `bygge` och `koll`.
+3. `node asc/asc-app.mjs skicka`. Sedan `framsteg.mjs --klar s8,p4` och `klart.mjs --typ inskick`.
 
 ## När jag väcks
-1. **1.0 är READY_FOR_SALE – gör båda, i den här ordningen:**
-   1. Självuppdatering: `cd spel && node testa.cjs` (ska ge «inga fel»), sedan `node tools/slapp.mjs 1.0.1 "Ny grafik, musik och ljud"` från roten.
-      Kolla att `https://8bitcat.github.io/hospital-tycoon-pixel-clinic/version.json` svarar med 1.0.1. Kör klart.mjs en gång (`--typ slappt`).
-      Det är första släppet med slapp.mjs, och hämtningen på en telefon är inte provad.
-   2. Ny appversion 1.1 direkt, eftersom ikonen och App Store-bilderna visar den gamla grafiken: bygg, ladda upp `app/store/skarmbilder/`
-      (15 språk × 5) och `app/store/iap/granskning.jpg`, koppla bygget och skicka in. Läs `D:/GamesProjects/NAMNVAL.md` och `APPLE-FEL.md` först.
-2. **Apple avvisar 1.0:** läs svaret, rätta och skriv en rad i BESLUT.md. Räcker det med det som redan är byggt: koppla bygge 3, ladda upp de nya
-   bilderna och skicka in igen (`node asc/asc-app.mjs bygge`, `bilder --om`, `skicka`). Behövs ny kod: bygg 1.0 bygge 4 via byggkön
-   (`jobb.mjs ny --ko bygg …`, sedan `jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/hospital-tycoon-pixel-clinic/ios-linux/bygg.sh hospital 1.0 --bygge 4`).
-3. **Så länge 1.0 granskas:** ingen självuppdatering. Nya ändringar byggs bara till TestFlight, nästa bygge är 4.
+- **1.1 godkänd:** nästa självuppdatering är 1.1.1 (`node tools/slapp.mjs 1.1.1 "<titel>"`).
+- **1.1 avvisad:** läs svaret, rätta, skriv i BESLUT.md och skicka in igen.
+- **Medan 1.1 granskas:** ingen självuppdatering och inget nytt bygge på versionen. Nytt går bara till TestFlight.
 
 ## Öppna frågor
 - Inga beslut väntar på Carl.
-- Apprapporten för 1.0 är klar (22 dec): https://kingensdator.taildec823.ts.net/rapport/hospital-tycoon-pixel-clinic/ . Beställ den inte igen. Vänta på Carls val av förslag. Börja med personalens plats (u1, u2). Så länge 1.0 granskas byggs ändringar bara till TestFlight som bygge 4, inte som självuppdatering. Verktyg: `kontrolltorn/app/rapporter/_verktyg/hospital/`.
-- Nysljudet är syntljud. Ett nytt (cirka 0,5 s) kan göras med `tools/ljud/gen_hc_sfx.py`. Det brådskar inte.
+- Topplistan är bara provad med låtsas-Game Center. Prova den i TestFlight på en riktig telefon. Första veckan börjar 28 dec.
+- Fjällsjukhusets siffror är satta efter första sjukhusets nivåer, inte genomspelade från början till slut.
 
 ## Var bevisen finns
-- **BESLUT.md:** alla val, även omritningen och typsnittet.
-- **Test:** `cd spel && node testa.cjs [--snabb] [--lang de] [--stor]` gav «inga fel» på sv, en och de (stor) den 22 dec, efter sista kodändringen.
-- **Likhetskollen:** kör mot `<spelet>/spel`, inte roten. 20 % som mest, Hotel 11 %. Gränsen är 30 %. **Dela ingen mer kod med Hotel.**
+- **BESLUT.md:** alla val.
+- **Test:** `node spel/testa.cjs [--lang fr] [--stor]` och `node tools/rapport-test.cjs <ux spel anim1 anim2 jul rond kop takt lakare sprak topp opera fjall>` (en del i taget eller några åt gången).
 - **Server:** clinic.8bitcat.io, där `node server/test.mjs` ska ge GODKÄNT.
 
 ## Bra att veta
@@ -37,4 +33,4 @@
 - Pusha alltid med `bash tools/push.sh origin master`, som använder 8bitcat-token och inte byter gh-konto.
 - Grafiken ligger i `spel/js/rita/`. `grafik.js` exporterar bara vidare. Regler i `spel/GRAFIK.md`.
 - Typsnittet är rättat med `tools/femman.py` (5, 2, B och Z). Byt inte tillbaka till originalet.
-- Bilder: `node tools/storebilder.cjs <språk>|iap`, `node tools/ikon.cjs`, `node tools/scen.cjs . efter`, tornsidan `python tools/omritsida.py`.
+- Bilder: `node tools/storebilder.cjs <språk>|iap`, alla språk `bash tools/storebilder-alla.sh`, `node tools/ikon.cjs`, `node tools/scen.cjs . efter`, tornsidan `python tools/omritsida.py`.
