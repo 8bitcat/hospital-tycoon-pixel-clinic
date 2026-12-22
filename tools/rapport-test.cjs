@@ -91,3 +91,8 @@ Object.assign(DEL, {
     X.koll(await p.evaluate(async () => { const v = await import('./js/varld.js'), S = SPEL.S(), r = { id: -5, typ: 'rontgen' }; S.personal = S.personal.filter((q) => q.namn !== 'Omar'); const a = v.fart(S, r); const o = v.anstall(S, 'lakare', 'Omar'); o.rum = S.rum.find((q) => q.typ === 'unders').id; const b = v.fart(S, r); o.rum = null; const c = v.fart(S, r); return Math.abs(b - a - 0.2) < 1e-6 && a === c; }), 's5: Omar gör röntgen 20 % snabbare när han har ett rum');
     await p.evaluate(() => { const S = SPEL.S(); S.lakare = ['Ingrid', 'Omar', 'Lea', 'Hugo', 'Aisha', 'Karim', 'Selma']; SPEL.oppna('lakarna'); }); await p.shot('s5-lista'); await p.evaluate(() => { SPEL.S().lakare = ['Theo', 'Noor', 'Arvid', 'Vera', 'Milo']; SPEL.C.modal.sk = SPEL.C.modal.skMax; }); await p.shot('s5-lista2'); await p.evaluate(() => SPEL.oppna('anstalld', { id: SPEL.S().personal.find((q) => q.namn === 'Omar').id })); await p.shot('s5-omar'); },
 });
+Object.assign(DEL, {
+  // de nya rutorna på andra språk (långa texter)
+  async sprak(X){ for(const lang of ['de', 'fr', 'pl', 'fi']){ const p = await X.ny({ lang, full: false }); await p.evaluate(() => { const S = SPEL.S(); S.niva = 4; S.mynt = 1e5; S.gratisTurbo = false; });
+    const v = [['rond', { q: { bota: 42, arg: 5, ko: { unders: 6 } } }], ['smitt'], ['erbjudande'], ['turbo'], ['valjLakare', { tre: ['Karim', 'Noor', 'Theo'] }], ['bok'], ['ordna', { rumTyp: 'vardsal' }]]; for(const [t, a] of v){ await p.evaluate(([t, a]) => SPEL.oppna(t, a), [t, a]); await p.shot(`${lang}-${t}`, 120); } await p.close(); } },
+});

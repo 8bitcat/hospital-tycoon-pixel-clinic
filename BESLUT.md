@@ -106,3 +106,4 @@ Alla 39 valda, en rad per del. Går ut i TestFlight 1.0 (4) medan 1.0 granskas.
 - **s4:** Stora smittdagen från nivå 2, en gång om dagen, 3 min. Målet (14 + 4 per nivå) ger 20 diamanter, annars 5.
 - **p2 + p5–p7:** Startpaketet visar innehållet utan nedräkning. Guldstetoskopet står i målrutan en gång per nivå med myntmål. Första turbon är gratis från nivå 2. Teman provas 10 s i det egna rummet före köp.
 - **p3:** Nya händelser: minuter och arga per nivå, personal utan plats. `inget_golv` och köp per ruta fanns redan.
+- **s5:** Tolv läkare med namn, utseende och specialitet. Vid anställning väljer spelaren bland tre, och «Dina läkare» samlar dem. Specialiteten gäller hela sjukhuset när läkaren har ett rum.

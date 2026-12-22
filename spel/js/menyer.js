@@ -292,7 +292,7 @@ const TYPER = {
       helikopter: [['helikopter', ['The till fills for 24 hours', 'Kassan fylls i 24 timmar']]], startpaket: [['diamant', '+800'], ['roll_skoterska', ['An extra nurse', 'En extra sjuksköterska']], ['tema', TEMAN.bla.namn]], diamanthog: [['diamant', '+6 000']], kaffekassa: [['mynt', '+2 000'], ['diamant', '+40']] }[m.kop] || [];
     if(!m.flog){ m.flog = true; for(let i = 0; i < 12; i++) F.flyg(C.W / 2 + (i % 6 - 2.5) * 16, C.H * 0.45 + (i > 5 ? 14 : 0), m.kop === 'guldstetoskop' || m.kop === 'helikopter' ? 'mynt' : 'dia', 0.25 + i * 0.07); }
     ruta(L(['Thank you!', 'Tack!']), 'kop_' + m.kop, (x, y, w) => { bild(G.portratt('lakare', 0), x, y + 2, 4); const hj = Math.round(Math.sin(C.t * 5) * 2) * 2; bild(G.hjartaLiten(), x + 70, y + 6 + hj, 4);
-      stycke(L(['Dr Ingrid: \"The whole hospital says thank you! Here is what you got:\"', 'Dr Ingrid: «Hela sjukhuset tackar! Det här fick du:»']), x + 106, y + 18, w - 106, { storlek: 14, rad: 18 });
+      stycke(L(['Dr Ingrid: "The whole hospital says thank you! Here is what you got:"', 'Dr Ingrid: «Hela sjukhuset tackar! Det här fick du:»']), x + 106, y + 18, w - 106, { storlek: 14, rad: 18 });
       G2.forEach(([ik, t], i) => { ikon(ik, x + 4, y + 98 + i * 36); text(Array.isArray(t) ? L(t) : t, x + 46, y + 120 + i * 36, { storlek: 15, max: w - 50 }); });
       knapp('tackOk', x, y + 108 + G2.length * 36, w, 46, L(['Great!', 'Toppen!']), () => stang(), { farg: 'gul' }); }, 222 + G2.length * 36); void d;
   },
