@@ -20,16 +20,16 @@ export const NIVAER = [
   { namn: ['Harbour Clinic', 'Hamnkliniken'], golv: [11, 15], steg: 2, tier: 1, personal: 10, nya: ['tand', 'cafe'],
     mal: [{ typ: 'bota', n: 80 }, { typ: 'sjuk', sjuk: 'tandvark' }, { typ: 'nojd', n: 75 }] },
   { namn: ['Family Hospital', 'Familjesjukhuset'], golv: [12, 17], steg: 2, tier: 1, personal: 12, nya: ['barn', 'vardsal'],
-    mal: [{ typ: 'bota', n: 110 }, { typ: 'rum', rum: 'barn' }, { typ: 'mynt', n: 25000 }] },
-  { namn: ['Emergency Hospital', 'Akutsjukhuset'], golv: [12, 19], steg: 3, tier: 2, personal: 14, nya: ['akut', 'ambulans'],
+    mal: [{ typ: 'bota', n: 110 }, { typ: 'rum', rum: 'barn' }, { typ: 'mynt', n: 12000 }] },
+  { namn: ['Emergency Hospital', 'Akutsjukhuset'], golv: [14, 19], steg: 3, tier: 2, personal: 14, nya: ['akut', 'ambulans'],
     mal: [{ typ: 'bota', n: 140 }, { typ: 'akut', n: 3 }, { typ: 'nojd', n: 80 }] },
-  { namn: ['Specialist Hospital', 'Specialistkliniken'], golv: [13, 21], steg: 3, tier: 2, personal: 16, nya: ['operation', 'personalrum'],
+  { namn: ['Specialist Hospital', 'Specialistkliniken'], golv: [14, 21], steg: 3, tier: 2, personal: 16, nya: ['operation', 'personalrum'],
     mal: [{ typ: 'bota', n: 180 }, { typ: 'sjuk', sjuk: 'glodlampa' }, { typ: 'personal', n: 14 }] },
-  { namn: ['County Hospital', 'Länssjukhuset'], golv: [14, 23], steg: 3, tier: 2, personal: 19, nya: ['ogon'],
+  { namn: ['County Hospital', 'Länssjukhuset'], golv: [15, 23], steg: 3, tier: 2, personal: 19, nya: ['ogon'],
     mal: [{ typ: 'bota', n: 230 }, { typ: 'sjuk', sjuk: 'suddig' }, { typ: 'mynt', n: 180000 }] },
-  { namn: ['Seaside Infirmary', 'Lasarettet'], golv: [15, 25], steg: 4, tier: 2, personal: 22, nya: ['skanner'],
+  { namn: ['Seaside Infirmary', 'Lasarettet'], golv: [16, 25], steg: 4, tier: 2, personal: 22, nya: ['skanner'],
     mal: [{ typ: 'bota', n: 280 }, { typ: 'sjuk', sjuk: 'surrhuvud' }, { typ: 'nojd', n: 85 }] },
-  { namn: ['Ljungby Harbour Hospital', 'Ljungby Hamns sjukhus'], golv: [16, 27], steg: 4, tier: 2, personal: 26, nya: ['bb'],
+  { namn: ['Ljungby Harbour Hospital', 'Ljungby Hamns sjukhus'], golv: [17, 27], steg: 4, tier: 2, personal: 26, nya: ['bb'],
     mal: [{ typ: 'bota', n: 350 }, { typ: 'sjuk', sjuk: 'vantar' }, { typ: 'saker', n: 120 }] },
 ];
 export const STADEN = ['Ljungby Harbour', 'Ljungby Hamn'];
@@ -223,11 +223,11 @@ export const GAVOR = [
 // Betalplanen i KONCEPT.md + kaffekassan ($0.99), så att prisstegen har ett köp på högst $0.99 (G3).
 export const KOP = {
   helasjukhuset: { usd: '$24.99', kr: 249, once: true, namn: ['Whole Hospital', 'Hela sjukhuset'], text: ['Golden Stethoscope, Air Ambulance, all room themes and 10,000 diamonds.', 'Guldstetoskopet, ambulanshelikoptern, alla rumsteman och 10 000 diamanter.'], marke: ['Everything', 'Allt'] },
-  guldstetoskop: { usd: '$4.99', kr: 49, once: true, namn: ['Golden Stethoscope', 'Guldstetoskop'], text: ['Double income from every patient, forever.', 'Dubbla intäkter från alla patienter för alltid.'], marke: ['Most popular', 'Populärast'] },
+  guldstetoskop: { usd: '$4.99', kr: 49, once: true, namn: ['Golden Stethoscope', 'Guldstetoskop'], text: ['Double income from every patient, forever.', 'Dubbla intäkter från alla patienter för alltid.'], marke: ['Double coins', 'Dubbla mynt'] },
   helikopter: { usd: '$5.99', kr: 59, once: true, namn: ['Air Ambulance', 'Ambulanshelikopter'], text: ['The till fills for 24 hours instead of 8, and a helipad on the roof.', 'Kassan fylls i 24 timmar i stället för 8, och en helikopterplatta på taket.'] },
   startpaket: { usd: '$1.99', kr: 19, once: true, namn: ['Starter Pack', 'Startpaketet'], text: ['800 diamonds, an extra nurse and the Ocean Blue room theme.', '800 diamanter, en extra sjuksköterska och rumstemat Havsblått.'], marke: ['Starter', 'Start'] },
-  diamanthog: { usd: '$9.99', kr: 99, namn: ['Diamond Pile', 'Diamanthög'], text: ['6,000 diamonds to finish rooms, turbo and themes.', '6 000 diamanter till rum, turbo och teman.'], marke: ['Best value', 'Bäst värde'] },
-  kaffekassa: { usd: '$0.99', kr: 10, namn: ['Coffee Fund', 'Kaffekassan'], text: ['2,000 coins and 40 diamonds.', '2 000 mynt och 40 diamanter.'] },
+  diamanthog: { usd: '$9.99', kr: 99, namn: ['Diamond Pile', 'Diamanthög'], text: ['6,000 diamonds to finish rooms, turbo and themes. Can be bought again.', '6 000 diamanter till rum, turbo och teman. Går att köpa flera gånger.'], marke: ['Best value', 'Bäst värde'] },
+  kaffekassa: { usd: '$0.99', kr: 10, namn: ['Coffee Fund', 'Kaffekassan'], text: ['2,000 coins and 40 diamonds. Can be bought again.', '2 000 mynt och 40 diamanter. Går att köpa flera gånger.'] },
 };
 export const KOPORDNING = ['helasjukhuset', 'guldstetoskop', 'helikopter', 'startpaket', 'diamanthog', 'kaffekassa'];
 

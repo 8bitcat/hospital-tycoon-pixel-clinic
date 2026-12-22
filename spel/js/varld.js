@@ -236,12 +236,21 @@ function vantplats(S, T, p, nu){ // en stol i ett väntrum, annars en ståplats 
   const s = ledigSlot(S, T, 'vantrum', nu, p); if(s) return s;
   return null;
 }
+// a1: kön står på led. Rutorna räknas ut från dörren till rummet de väntar på: först längs korridoren, sedan runt hörnet.
+// Rutorna framför andra dörrar och entrén tas sist, så att ingen står i vägen.
+function koRutor(S, typ){
+  const nyckel = typ + '|' + S.rum.map((r) => r.id + ':' + r.x + ',' + r.y + ',' + r.steg).join(';') + V.FB; if(V.ko?.nyckel !== nyckel.slice(typ.length)) V.ko = { nyckel: nyckel.slice(typ.length), l: new Map() };
+  if(V.ko.l.has(typ)) return V.ko.l.get(typ);
+  const r = S.rum.find((q) => q.typ === typ) || S.rum.find((q) => q.typ === 'reception'), D = r ? rekt(r).utanfor : { x: EX, y: V.FH - 1 };
+  const dorrar = new Set(S.rum.map((q) => { const u = rekt(q).utanfor; return u.x + ',' + u.y; })), W = V.FB, avst = new Map([[D.y * W + D.x, 0]]), q = [[D.x, D.y]], ut = [];
+  while(q.length){ const [x, y] = q.shift(), a = avst.get(y * W + x);
+    if(y < V.FH && V.O[idx(x, y)] === -1) ut.push([x, y, a + (dorrar.has(x + ',' + y) ? 60 : 0) + (x === EX && y >= V.FH - 2 ? 90 : 0) + (y !== D.y ? 3 : 0) + (x < D.x ? 0.5 : 0)]);
+    for(const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1]]){ const nx = x + dx, ny = y + dy; if(nx < 0 || ny < 0 || nx >= W || ny >= V.FH || avst.has(ny * W + nx) || V.O[idx(nx, ny)] !== -1) continue; avst.set(ny * W + nx, a + 1); q.push([nx, ny]); } }
+  ut.sort((a, b) => a[2] - b[2]); V.ko.l.set(typ, ut); return ut;
+}
 function staPlats(S, T, p){
   const upptagna = new Set(T.pat.filter((q) => q !== p && q.lage === 'star').map((q) => q.mx + ',' + q.my));
-  const kand = [];
-  for(let y = Math.max(0, V.FH - 5); y < V.FH; y++) for(let x = 0; x < V.FB; x++) if(V.O[idx(x, y)] === -1 && !upptagna.has(x + ',' + y) && !(x === EX && y === V.FH - 1)) kand.push([x, y]);
-  kand.sort((a, b) => Math.abs(a[0] - EX) + Math.abs(a[1] - (V.FH - 2)) - Math.abs(b[0] - EX) - Math.abs(b[1] - (V.FH - 2)));
-  return kand[Math.min(kand.length - 1, Math.floor(Math.random() * 3))] || [EX, V.FH + 1];
+  return koRutor(S, p.plan[p.i]).find(([x, y]) => !upptagna.has(x + ',' + y)) || [EX, V.FH + 1];
 }
 function ga(p, mx, my){ const v = vag(p.cx, p.cy, mx, my); if(!v) return false; p.vag = v; p.mx = mx; p.my = my; return true; }
 
@@ -267,7 +276,7 @@ export function steg(S, T, dt, h){
   const sdt = dt * fartF;
   // personalen: kommer gående från entrén när de anställs, står sedan på sin plats
   for(const p of S.personal){
-    let e = T.pers.get(p.id);
+    let e = T.pers.get(p.id); if(e) e.fi += e.vag.length ? sdt * 11 : dt * 8;
     const plats = p.rum ? V.staffPlats.get(p.rum) : null;
     if(!e){ const ny = T.forsta; e = { cx: ny ? (plats?.x ?? EX) : EX, cy: ny ? (plats?.y ?? V.FH - 1) : V.FH + 1, vag: [], dir: 0, fi: 0, anim: 'idle', arbetar: 0, borta: !ny }; Object.assign(e, cellPx(e.cx, e.cy)); T.pers.set(p.id, e); }
     if(p.roll === 'vaktmastare'){ vaktmastare(S, T, p, e, sdt); continue; }
@@ -316,6 +325,7 @@ export function steg(S, T, dt, h){
   T.pat = T.pat.filter((p) => !p.ute);
   for(const f of T.fx) f.t += dt; T.fx = T.fx.filter((f) => f.t < (f.liv || 1.4));
   if(T.hintTid > 0) T.hintTid -= dt;
+  T.koTid = (T.koTid || 0) - dt; if(T.koTid <= 0){ T.koTid = 0.5; T.ko = {}; for(const p of T.pat) if(p.lage === 'star' || p.lage === 'sitter'){ const t = p.plan[p.i]; T.ko[t] = (T.ko[t] || 0) + 1; } }
 }
 function stega(e, dt, fart){
   let kvar = fart * dt;
@@ -337,15 +347,16 @@ function vaktmastare(S, T, p, e, dt){
 }
 export function hjartan(S){ const l = S.hjartan; return l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : 80; }
 
+const GANG = 62;   // m1: patienternas gångfart (44 i 1.0; platsen i undersökningen stod tom medan de gick)
 function patient(S, T, p, dt, sdt, nu, h){
-  p.fi += dt * 8; if(p.bubblaT > 0) p.bubblaT -= dt;
+  p.ald = (p.ald || 0) + dt; p.fi += p.vag.length ? sdt * 11 : dt * 8; if(p.bubblaT > 0) p.bubblaT -= dt;   // a2: stegen följer farten, även i turbo
   if(p.akut) p.akutTid -= dt;
   const r0 = p.vag.length;
-  if(p.vag.length){ stega(p, sdt, p.guide ? 150 : p.lage === 'gar_ut' ? 50 : 44); if(p.vag.length) return; }   // K13: guidens patient går fort, ingen väntan över 2–3 s
+  if(p.vag.length){ stega(p, sdt, p.guide ? 150 : GANG); if(p.vag.length) return; }   // K13: guidens patient går fort, ingen väntan över 2–3 s
   void r0;
   const nara = (typ) => T.flackar.some((f) => Math.abs(f.x - p.cx) + Math.abs(f.y - p.cy) <= 1) ? 1.5 : 1;
   switch(p.lage){
-    case 'gar_ut': if(p.cy >= V.FH + 2){ p.ute = true; } return;
+    case 'gar_ut': if(p.cy >= V.FH + 2){ p.tona = (p.tona ?? 0.3) - dt; if(p.tona <= 0) p.ute = true; } return;   // a3: tonas ut på 0,3 s
     case 'till': { // framme vid stationen
       const s = V.slots.find((s) => s.key === p.slot);
       if(!s){ p.lage = 'behov'; return; }
@@ -386,7 +397,8 @@ function patient(S, T, p, dt, sdt, nu, h){
       if(p.lage === 'behov' || p.lage === 'star'){ // vänta: sätt dig i väntrummet, annars stå i korridoren
         const v = typ === 'reception' ? null : vantplats(S, T, p, nu);
         if(v && ga(p, v.gaX, v.gaY)){ T.upp.set(v.key, p.id); p.slot = v.key; p.lage = 'till'; return; }
-        if(p.lage === 'behov'){ const [x, y] = staPlats(S, T, p); if(ga(p, x, y)){ p.lage = 'star'; p.slot = null; return; } p.lage = 'star'; } }
+        if(p.lage === 'behov'){ const [x, y] = staPlats(S, T, p); if(ga(p, x, y)){ p.lage = 'star'; p.slot = null; return; } p.lage = 'star'; p.mx = p.cx; p.my = p.cy; }
+        else { const [x, y] = staPlats(S, T, p); if(x !== p.cx || y !== p.cy){ const l = koRutor(S, typ), plats = (a, b) => { const i = l.findIndex((q) => q[0] === a && q[1] === b); return i < 0 ? 1e9 : i; }; if(plats(x, y) < plats(p.cx, p.cy)) ga(p, x, y); } } }   // kön flyttar fram
       return; }
   }
 }

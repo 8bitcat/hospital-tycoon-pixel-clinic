@@ -89,3 +89,11 @@ Provkört i Playwright vid 390×844 (sv, en) och 430×932 (de), som ny spelare, 
 Alla 39 valda, en rad per del. Går ut i TestFlight 1.0 (4) medan 1.0 granskas.
 
 - **u1 + u2:** Personalen får alltid en egen ruta i rummet. En sak som skulle ta den går inte att ställa ut, och gamla sparfiler får en sak flyttad. Guidens ruta ligger längst ner. Journal, Veckan och Kompisar ligger under Mer. Prov: `node tools/plats-test.cjs`.
+- **u3 + m3:** Bygg-menyn säger «Får inte plats just nu», och «Ordna om golvet» flyttar rummen (gratis, ✗ lägger tillbaka). Receptionen stannar vid entrén. Nivå 6 är två rutor bredare, och nivå 7–10 är breddade så att golvet aldrig krymper. Prov: `node tools/plan-test.mjs`.
+- **u4:** Lapparna bryts på rader och ligger mellan sidoknapparna. Långa texter visas längre.
+- **u5:** «1 sittplats», nästa stol ligger klar efter ✓, och personalens ruta visas när man möblerar.
+- **u6–u8:** «Dubbla mynt» i stället för «Populärast», inget löfte om att allt går att nå med mynt, två rader i Ny nivå, och «1 000 mynt för 20 diamanter» i ett tryck.
+- **u9 + u10:** Säg upp frågar först med stjärnor och träningskostnad. Uppdragen visar «+6» med diamant.
+- **m1 + m4:** Gångfart 62 och 12 000 mynt på nivå 5. Spelarboten, fyra körningar: nivå 2 tar 7–9 min (förut 24–61), nivå 5 30 min (60–68), nivå 6 klaras på 85–87 min (förut aldrig).
+- **m2 + m5:** Lapp på rummet när tre väntar, med träna och bygg ett till. Arga visar rummet de väntade på, och Uppdrag räknar dem.
+- **a1–a3:** Kön står på led och flyttar fram, stegen följer farten i turbo, och patienterna tonas in och ut på 0,3 s.

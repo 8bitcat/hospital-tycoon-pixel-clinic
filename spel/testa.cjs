@@ -84,5 +84,5 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
 
   console.log('slut:', await S());
   console.log(fel.length ? 'FEL:\n' + fel.join('\n') : 'inga fel');
-  await b.close(); srv.close(); process.exit(fel.length ? 1 : 0);
+  process.exit(fel.length ? 1 : 0);   // b.close() kan hänga sig, avsluta direkt
 });

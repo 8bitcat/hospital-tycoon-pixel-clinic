@@ -65,13 +65,14 @@ export function knapp(id, x, y, w, h, etikett, fn, o = {}){
 export function matare(x, y, w, h, andel, farg = 'gron'){ G.matare(C.g, jamn(x), jamn(y), jamn(w), jamn(h), Math.max(0, Math.min(1, andel)), farg); }
 
 // ---------- små meddelanden som glider upp ----------
-export function toast(s, ikonNamn = null){ C.toast = C.toast.filter((t) => t.s !== s); C.toast.push({ s, ikon: ikonNamn, t: 0 }); if(C.toast.length > 3) C.toast.shift(); }
+export function toast(s, ikonNamn = null){ C.toast = C.toast.filter((t) => t.s !== s); C.toast.push({ s, ikon: ikonNamn, t: 0, liv: Math.max(3, 1.4 + String(s).length * 0.05) }); if(C.toast.length > 3) C.toast.shift(); }
 export function ritaToast(dt){
-  // K5: med en ruta öppen ligger lapparna längst ner, så att de inte skymmer rutans rubrik och ✕
-  const g = C.g; let y = C.modal ? C.H - C.sb - 60 - (C.toast.length - 1) * 42 : C.st + 128;
-  for(const t of C.toast){ t.t += dt; const a = t.t < 0.2 ? t.t / 0.2 : t.t > 2.6 ? Math.max(0, 1 - (t.t - 2.6) / 0.4) : 1;
-    g.globalAlpha = a; const w = Math.min(C.W - 40, bredd(t.s, 14) + (t.ikon ? 44 : 24)); const x = Math.round((C.W - w) / 2);
-    panel(x, y, jamn(w), 36, 'mork'); if(t.ikon) ikon(t.ikon, x + 6, y + 2); text(t.s, x + (t.ikon ? 40 : 12), y + 23, { storlek: 14, farg: FARG.ljus, max: w - 20 }); y += 42; g.globalAlpha = 1; }
-  C.toast = C.toast.filter((t) => t.t < 3);
+  // u4: lappen ligger mellan sidoknapparna och bryts på två rader. K5: med en ruta öppen ligger lapparna längst ner.
+  const g = C.g, max = C.modal ? C.W - 40 : C.W - 128;
+  for(const t of C.toast) if(t.max !== max){ t.max = max; t.rader = radbryt(t.s, max - (t.ikon ? 56 : 24), 14).slice(0, 3); t.w = jamn(Math.min(max, Math.max(...t.rader.map((r) => bredd(r, 14))) + (t.ikon ? 56 : 24))); t.h = jamn(18 + t.rader.length * 18); }
+  let y = C.modal ? C.H - C.sb - 18 - C.toast.reduce((a, t) => a + t.h + 6, 0) : C.st + 140;
+  for(const t of C.toast){ t.t += dt; const a = t.t < 0.2 ? t.t / 0.2 : t.t > t.liv - 0.4 ? Math.max(0, 1 - (t.t - t.liv + 0.4) / 0.4) : 1, x = Math.round((C.W - t.w) / 2);
+    g.globalAlpha = a; panel(x, y, t.w, t.h, 'mork'); if(t.ikon) ikon(t.ikon, x + 8, y + t.h / 2 - 16); t.rader.forEach((r, i) => text(r, x + (t.ikon ? 44 : 12), y + 23 + i * 18, { storlek: 14, farg: FARG.ljus })); y += t.h + 6; g.globalAlpha = 1; }
+  C.toast = C.toast.filter((t) => t.t < t.liv);
 }
 export { L };
