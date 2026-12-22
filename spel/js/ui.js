@@ -46,7 +46,8 @@ export function panel(x, y, w, h, typ = 'papper'){ bild(G.panel(Math.round(w / 2
 export function rundKnapp(id, x, y, d, farg, ikonNamn, etikett, fn, o = {}){
   const ner = nere(id); bild(G.rundKnapp(Math.round(d / 2), farg, ner), x, y);
   const ik = G.ikon(ikonNamn); if(ik) bild(ik, x + d / 2 - ik.width, y + d / 2 - ik.height - (ner ? -1 : 1) * 1 - 1);
-  if(etikett) text(etikett, x + d / 2, y + d + 14, { just: 'center', storlek: 13, farg: o.etikettFarg || FARG.ljus, skugga: o.etikettSkugga ?? '#2a1c1e', max: d + 22 });
+  if(etikett && o.skylt){ const bw = jamn(Math.min(d + 26, bredd(etikett, 13) + 14)), bx = jamn(Math.max(2, Math.min(C.W - bw - 2, x + d / 2 - bw / 2))); panel(bx, y + d + 2, bw, 18, 'mork'); text(etikett, bx + bw / 2, y + d + 15, { just: 'center', storlek: 13, farg: FARG.ljus, max: bw - 8 }); }   // etiketten på en egen skylt, så att den syns mot rummen
+  else if(etikett) text(etikett, x + d / 2, y + d + 14, { just: 'center', storlek: 13, farg: o.etikettFarg || FARG.ljus, skugga: o.etikettSkugga ?? '#2a1c1e', max: d + 22 });
   if(o.prick) bild(G.prick(), x + d - 12, y - 2);
   return kn(id, x - 4, y - 4, d + 8, d + 8 + (etikett ? 14 : 0), fn, o);
 }

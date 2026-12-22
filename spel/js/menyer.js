@@ -37,7 +37,7 @@ function ark(titel, ikonNamn, rader, o = {}){
   kn('bakgrund', 0, 0, W, top, () => stang());
   panel(6, top, Math.round((W - 12) / 2) * 2, Math.round(h / 2) * 2, 'papper');
   kn('ark', 6, top, W - 12, h, () => {});
-  ikon(ikonNamn, 18, top + 8); text(titel, 56, top + 32, { storlek: 20, max: W - 130 });
+  ikon(ikonNamn, 18, top + 10); text(titel, 56, top + 32, { storlek: 20, max: W - 130, farg: FARG.ljus, skugga: FARG.mork });
   rundKnapp('stang', W - 60, top + 4, 44, 'vit', 'stang', '', () => stang());
   let y0 = top + 56;
   if(o.flikar){ const fw = Math.floor((W - 36) / o.flikar.length);
@@ -72,14 +72,14 @@ function ruta(titel, ikonNamn, rita, h, o = {}){
   kn('bakgrund', 0, 0, C.W, C.H, () => { if(!o.las) stang(); });
   panel(x, y, Math.round(W / 2) * 2, Math.round(h / 2) * 2, 'papper'); kn('ruta', x, y, W, h, () => {});
   if(ikonNamn) ikon(ikonNamn, x + 12, y + 8);
-  text(titel, x + (ikonNamn ? 50 : 16), y + 32, { storlek: 20, max: W - 110 });
+  text(titel, x + (ikonNamn ? 50 : 16), y + 32, { storlek: 20, max: W - 110, farg: FARG.ljus, skugga: FARG.mork });
   if(!o.las) rundKnapp('stang', x + W - 54, y + 4, 44, 'vit', 'stang', '', () => stang());
   rita(x + 16, y + 56, W - 32, y + h);
 }
 // En listrad med ikon, rubrik, underrad och en knapp till höger
 function rad(x, y, w, h, ik, rubrik, under, knappText, fn, o = {}){
   if(o.bakgrund !== false){ C.g.fillStyle = o.markerad ? 'rgba(242,184,75,0.25)' : 'rgba(95,143,126,0.10)'; C.g.fillRect(x, y + 2, w, h - 4); }
-  if(typeof ik === 'string') ikon(ik, x + 6, y + h / 2 - 16); else if(ik) bild(ik, x + 6, y + h / 2 - ik.height);
+  if(typeof ik === 'string') ikon(ik, x + 6, y + h / 2 - 16); else if(ik) bild(ik, x + 23 - ik.width, y + h / 2 - ik.height);
   const kw = knappText ? Math.max(84, bredd(knappText, 14) + 24) : 0;
   text(rubrik, x + 46, y + (under ? h / 2 - 2 : h / 2 + 6), { storlek: 16, max: w - 56 - kw, farg: o.av ? FARG.gra : FARG.text });
   if(under) text(under, x + 46, y + h / 2 + 16, { storlek: 13, farg: FARG.gra, max: w - 56 - kw });
@@ -106,7 +106,7 @@ const TYPER = {
       rad(x, y, w, 64, 'rum_' + typ, L(d.namn), under, last || fullt ? null : (d.pris ? tal(d.pris) : L(['Free', 'Gratis'])), () => { if(last || fullt){ ljud('nej'); return; } ljud('klick'); F.borjaBygga(typ); },
         { id: 'bygg_' + typ, las: last, av: last || fullt, knappIkon: d.pris ? 'mynt' : null, knappAv: !last && !fullt && s.mynt < d.pris, markerad: !last && !fullt && !antal });
     }));
-    ark(L(['Build a room', 'Bygg ett rum']), 'bygg', rader, { huvud: (x, y, w) => { stycke(L(['Rooms are built on the floor. Patients walk in through the door.', 'Rummen byggs på golvet. Patienterna går in genom dörren.']), x, y + 14, w, { storlek: 13, farg: FARG.gra }); return 30; } });
+    ark(L(['Build a room', 'Bygg ett rum']), 'bygg', rader, { huvud: (x, y, w) => { stycke(L(['Rooms are built on the floor. Patients walk in through the door.', 'Rummen byggs på golvet. Patienterna går in genom dörren.']), x, y + 14, w, { storlek: 13, farg: FARG.gra }); return 42; } });
   },
   // ---------- K22: för lite mynt (högst en gång per pass, aldrig i guiden) ----------
   brist(m){

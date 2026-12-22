@@ -20,7 +20,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   let n = 0; const bild = async (namn) => { n++; await p.waitForTimeout(250); await p.screenshot({ path: path.join(UT, LANG + (STOR ? 'S' : '') + '-' + String(n).padStart(2, '0') + '-' + namn + '.png') }); };
   const kn = () => p.evaluate(() => window.SPEL.kn());
   const tryck = async (re, vant = 300) => {
-    const k = (await kn()).filter(k => re.test(k.id || '')).pop();
+    let k = null; for(let i = 0; i < 12 && !k; i++){ k = (await kn()).filter(k => re.test(k.id || '')).pop(); if(!k) await p.waitForTimeout(250); }   // rutan kan vara på väg upp
     if(!k){ fel.push(`hittar ingen tryckyta ${re} (finns: ${(await kn()).map(k => k.id).join(', ')})`); return false; }
     await p.mouse.click(k.x + k.w / 2, k.y + k.h / 2); await p.waitForTimeout(vant); return true;
   };

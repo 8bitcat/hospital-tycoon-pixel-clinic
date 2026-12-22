@@ -43,11 +43,11 @@ sektion('Översikt – nivå 4, klassiskt tema', 'gras');
   G.rit(g, G.gata('infart', 1, 6), (FB + 7) * 32, 6 * 32);
   const X = x => (ox + x) * 32, Y = y => (oy + y) * 32 + 16;
   for(let y = 0; y < FH; y++) for(let x = 0; x < FB; x++) G.rit(g, G.korridor(x, y, n), X(x), Y(y));
-  G.rit(g, G.ytterVagg(FB, FH, n), X(0) - 8, Y(0) - 48);
+  G.rit(g, G.ytterVagg(FB, FH, n), X(0) - 8, Y(0) - G.FASAD * 2);
   const rum = [['reception', 4, 0, 4, 3], ['vantrum', 0, 0, 4, 4], ['unders', 8, 0, 4, 3], ['apotek', 0, 5, 4, 3], ['rontgen', 8, 4, 4, 4], ['barn', 4, 5, 4, 3]];
   const saker = [['disk', 5, 1, 1], ['vaxt', 4, 1, 0], ['nummer', 7, 2, 0], ['stol', 0, 1, 1], ['stol', 1, 1, 0], ['soffa', 2, 3, 1], ['kaffe', 3, 1, 0], ['akvarium', 0, 3, 1], ['brits', 9, 1, 0], ['skrivbord', 11, 1, 1], ['skelett', 8, 1, 0],
     ['apoteksdisk', 1, 7, 0], ['hylla', 0, 6, 1], ['hylla', 3, 6, 0], ['rontgen', 9, 6, 1], ['skarm', 11, 7, 0], ['ljuslada', 8, 5, 1], ['barnsang', 4, 6, 1], ['leksaker', 7, 6, 0], ['ballonger', 6, 7, 1], ['gunghast', 4, 7, 2]];
-  for(const [t, x, y, b, h] of rum){ G.rit(g, G.rumBak(t, b, h, 'standard', n), X(x), Y(y)); G.rit(g, G.rumSkylt(t), X(x) + b * 16 - 16, Y(y) + 4); }
+  for(const [t, x, y, b, h] of rum){ G.rit(g, G.rumBak(t, b, h, 'standard', n), X(x), Y(y) - G.KRON * 2); G.rit(g, G.rumSkylt(t), X(x) + b * 16 - 16, Y(y) + 4); }
   const lista = [];
   for(const [id, x, y, t] of saker) lista.push({ y: Y(y + 1), f: () => { const s = G.sak(id, t, 1); G.rit(g, s, X(x), Y(y + SAKER[id].h) - s.height * 2); } });
   const folk = [[{ roll: 'reception', look: 0, anim: 'work', dir: 0, fi: 1 }, 6, 1.1], [{ roll: 'patient', look: 0, anim: 'walk', dir: 1, fi: 2, symptom: 'snuva' }, 5.5, 4.6], [{ roll: 'patient', look: 1, anim: 'sit', dir: 0, fi: 0, symptom: 'prickar' }, 0.5, 2], [{ roll: 'patient', look: 4, anim: 'sit', dir: 0, fi: 0, symptom: 'trott' }, 1.5, 2],
@@ -57,10 +57,10 @@ sektion('Översikt – nivå 4, klassiskt tema', 'gras');
   for(const [o, x, y] of folk) lista.push({ y: Y(y), f: () => G.figur(g, o, X(x), Y(y)) });
   lista.sort((a, b) => a.y - b.y).forEach(q => q.f());
   G.rit(g, G.flack(0), X(7.2), Y(9.2)); G.rit(g, G.bubbla('rum_apotek'), X(5.5) - 18, Y(4.6) - 90); G.rit(g, G.bubbla('hjarta'), X(6) - 18, Y(9.4) - 84);
-  for(const [t, x, y, b, h] of rum) G.rit(g, G.rumFram(t, b, 'standard'), X(x), Y(y + h) - 8);
+  for(const [t, x, y, b, h] of rum) G.rit(g, G.rumFram(t, b, 'standard'), X(x), Y(y + h) - G.FRAMUPP * 2);
   G.rit(g, G.ytterFram(FB, n), X(0) - 8, Y(FH) - 4);
   G.ritFot(g, G.trad(0), 50, Y(3)); G.ritFot(g, G.trad(2), 44, Y(8)); G.ritFot(g, G.buske(1), X(2), Y(FH) + 40); G.ritFot(g, G.lykta(), X(5) + 10, Y(FH) + 52); G.ritFot(g, G.bank(), X(9), Y(FH) + 44); G.ritFot(g, G.blomrabatt(0), X(8), Y(FH) + 30); G.ritFot(g, G.blomrabatt(1), X(4), Y(FH) + 30);
-  G.ritFot(g, G.ambulans(0, true), (FB + 7) * 32, 180); G.ritFot(g, G.bil(1, 0), (FB + 7) * 32, 420);
+  G.ritFot(g, G.ambulans(0, true), (FB + 7) * 32, 180);
   G.rit(g, G.journal(150, 26), 8, 6); G.rit(g, G.ikon('mynt'), 22, 22); G.rit(g, G.ikon('hjarta'), 120, 22); G.rit(g, G.ikon('diamant'), 216, 22); G.matare(g, 156, 30, 48, 12, 0.7, 'rod');
   lagg(c);
 }
@@ -68,7 +68,7 @@ sektion('Översikt – nivå 4, klassiskt tema', 'gras');
 // ---------- 2. mark och golv ----------
 sektion('Mark: gräs, gata (gata, linje, infart, trottoar) och korridorgolvet nivå 0–9');
 { const [c, g] = duk(8 * 32, 3 * 32); for(let y = 0; y < 3; y++) for(let x = 0; x < 8; x++) G.rit(g, G.ute(x, y), x * 32, y * 32); lagg(c, 'ute'); }
-{ const [c, g] = duk(5 * 32, 3 * 32); const t = ['gata', 'linje', 'infart', 'gata', 'trottoar']; for(let y = 0; y < 3; y++) for(let x = 0; x < 5; x++) G.rit(g, G.gata(t[x], x, y), x * 32, y * 32); lagg(c, 'gata · linje · infart · gata · trottoar'); }
+{ const [c, g] = duk(5 * 32, 3 * 32); const t = ['kant', 'linje', 'infart', 'zebra', 'trottoar']; for(let y = 0; y < 3; y++) for(let x = 0; x < 5; x++) G.rit(g, G.gata(t[x], x, y), x * 32, y * 32); lagg(c, 'gata · linje · infart · gata · trottoar'); }
 nyRad();
 for(let n = 0; n < 10; n++){ const [c, g] = duk(4 * 32, 3 * 32); for(let y = 0; y < 3; y++) for(let x = 0; x < 4; x++) G.rit(g, G.korridor(x, y, n), x * 32, y * 32); lagg(c, 'nivå ' + n); }
 
@@ -137,7 +137,7 @@ nyRad(); { const [c, g] = duk(420, 60); G.rit(g, G.panel(210, 30, 'papper'), 0, 
 // ---------- 8. ute och fordon ----------
 sektion('Utemiljön och fordonen', 'gras');
 for(let v = 0; v < 3; v++) x2(G.trad(v), 'träd ' + v); for(let v = 0; v < 3; v++) x2(G.buske(v), 'buske ' + v); x2(G.lykta(), 'lykta'); x2(G.bank(), 'bänk'); for(let v = 0; v < 3; v++) x2(G.blomrabatt(v), 'rabatt ' + v);
-nyRad(); for(let v = 0; v < 5; v++) x2(G.bil(v, 0), 'bil ' + v); x2(G.bil(0, 1, true), 'bakifrån'); x2(G.ambulans(0, false), 'ambulans'); x2(G.ambulans(1, true), 'blink'); x2(G.ambulans(0, true, true), 'bakifrån');
+nyRad(); for(let v = 0; v < 4; v++) x2(G.hack(v, v === 3), 'häck ' + v); x2(G.kruka(), 'kruka'); x2(G.ambulans(0, false), 'ambulans'); x2(G.ambulans(1, true), 'blink'); x2(G.ambulans(0, true, true), 'bakifrån');
 for(let f = 0; f < 4; f++) x2(G.helikopter(f), 'helikopter ' + f); x2(G.helipad(), 'helipad');
 sektion('Appikonen 64×64 (×2 och ×4) och startbilden 96×96');
 x2(G.appikon(), '×2'); { const b = G.appikon(), [c, g] = duk(256, 256); g.drawImage(b, 0, 0, 256, 256); lagg(c, '×4'); } { const b = G.appikon(), [c, g] = duk(64, 64); g.drawImage(b, 0, 0); lagg(c, '×1'); }
