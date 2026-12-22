@@ -107,3 +107,11 @@ Alla 39 valda, en rad per del. Går ut i TestFlight 1.0 (4) medan 1.0 granskas.
 - **p2 + p5–p7:** Startpaketet visar innehållet utan nedräkning. Guldstetoskopet står i målrutan en gång per nivå med myntmål. Första turbon är gratis från nivå 2. Teman provas 10 s i det egna rummet före köp.
 - **p3:** Nya händelser: minuter och arga per nivå, personal utan plats. `inget_golv` och köp per ruta fanns redan.
 - **s5:** Tolv läkare med namn, utseende och specialitet. Vid anställning väljer spelaren bland tre, och «Dina läkare» samlar dem. Specialiteten gäller hela sjukhuset när läkaren har ett rum.
+
+## 22 dec, natten – resten av rapporten
+- **s6 Operera själv:** knappen «Operera!» visas ibland över operationssalen och akutrummet när någon behandlas. 15
+  sekunder: plocka ut leksakerna, sy, sätt på plåstret. Det ger 25–75 % mer betalt. Hinner spelaren inte gör läkaren
+  klart, utan avdrag. Lugn och rolig grafik utan blod, så att åldersgränsen 4+ håller.
+- **s8 Topplistan** ligger i Game Center (veckolista, botade patienter) i stället för en egen server. Den kräver ingen
+  inloggning i spelet och inga nya personuppgifter. Knappen göms om Game Center saknas.
+- **p4 Butiksbilderna** är nytagna på 15 språk och utan jultema, eftersom de ska hålla hela året.

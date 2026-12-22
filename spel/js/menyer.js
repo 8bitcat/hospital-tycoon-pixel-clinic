@@ -451,6 +451,22 @@ const TYPER = {
       stycke(L(['Once a day.', 'En gång om dagen.']), x, y + 112, w, { storlek: 13, farg: FARG.gra });
       knapp('smittJa', x, y + 128, w, 46, L(['Bring them in!', 'Släpp in dem!']), () => F.smittStart(), { farg: 'gul' }); knapp('smittNej', x, y + 182, w, 38, L(['Not now', 'Inte nu']), () => stang(), { farg: 'vit', storlek: 13 }); }, 290);
   },
+  // ---------- s6: operera själv ----------
+  opera(m){
+    const TX = [L(['Tap the toys to pick them out', 'Tryck på leksakerna och plocka ut dem']), L(['Sew! Tap the glowing stitch', 'Sy! Tryck på stygnet som lyser']), L(['Put on the plaster', 'Sätt på plåstret'])];
+    const nu = C.t, dt = m.sist ? Math.min(0.1, nu - m.sist) : 0; m.sist = nu; if(m.gar && !m.klar){ m.tid -= dt; if(m.tid <= 0){ m.klar = true; m.st = 0; ljud('gava'); } }
+    if(m.steg === 3 && !m.klar && (m.vanta = (m.vanta || 0) + dt) > 0.7){ m.klar = true; m.st = F.operaKlar(m); }
+    ruta(L(['Operating room', 'Operationen']), 'rum_operation', (x, y, w) => {
+      if(m.klar){ text(m.st ? L(['Well done, doctor!', 'Snyggt jobbat, doktorn!']) : L(['Time is up. Your doctor finishes the job.', 'Tiden är slut. Läkaren gör klart.']), x + w / 2, y + 24, { just: 'center', storlek: 15, max: w }); for(let i = 0; i < 3; i++){ C.g.globalAlpha = i < m.st ? 1 : 0.25; ikon('stjarna', x + w / 2 - 84 + i * 58, y + 48, 3); } C.g.globalAlpha = 1;
+        if(m.st) stycke(L(['The patient pays {0} % more.', 'Patienten betalar {0} % mer.'], m.st * 25), x + w / 2, y + 126, w, { just: 'center', storlek: 14 }); knapp('operaOk', x, y + 158, w, 46, L(['Great!', 'Toppen!']), () => stang(), { farg: 'gul' }); return; }
+      text(TX[Math.min(2, m.steg)], x + w / 2, y + 14, { just: 'center', storlek: 15, max: w }); matare(x, y + 26, w, 10, m.tid / 15, m.tid > 5 ? 'gron' : 'gul');
+      const bx = Math.round((x + w / 2 - 150) / 2) * 2, by = Math.round(y / 2) * 2 + 44, tr = (id, px, py, fn) => kn(id, bx + px * 2 - 26, by + py * 2 - 26, 52, 52, () => { m.gar = true; fn(); }); bild(G.opScen(Math.min(2, m.steg), m.sydda, m.steg === 3), bx, by);
+      const puls = Math.round(Math.sin(C.t * 7)) * 2;
+      if(m.steg === 0) m.saker.forEach((k, i) => { if(m.tagna.includes(i)) return; const [px, py] = G.OPSAKER[i]; bild(G.opSak(k), bx + px * 2 - 20, by + py * 2 - 20 + (i % 2 ? puls : -puls)); tr('opSak' + i, px, py, () => { m.tagna.push(i); ljud('pling'); if(m.tagna.length === m.saker.length) m.steg = 1; }); });
+      if(m.steg === 1){ const [px, py] = G.OPSTYGN[m.sydda]; C.g.fillStyle = 'rgba(255,208,80,0.55)'; const r = 14 + puls; C.g.fillRect(bx + px * 2 - r, by + py * 2 - r, r * 2, r * 2); C.g.fillStyle = '#3a6ea8'; C.g.fillRect(bx + px * 2 - 2, by + py * 2 - 8, 4, 18); tr('opStygn', px, py, () => { m.sydda++; ljud('klick'); if(m.sydda === G.OPSTYGN.length) m.steg = 2; }); }
+      if(m.steg === 2){ C.g.fillStyle = 'rgba(255,208,80,0.45)'; C.g.fillRect(bx + 94 - puls, by + 80 - puls, 112 + puls * 2, 40 + puls * 2); kn('opPlaster', bx + 80, by + 60, 140, 80, () => { m.gar = true; m.steg = 3; ljud('mynt'); }); }
+      m.tagna.forEach((i, n) => bild(G.opSak(m.saker[i]), x + n * 46, by + 200)); }, m.klar ? 280 : 344);
+  },
   smittKlar(m){
     ruta(m.klar ? L(['Outbreak stopped!', 'Smittan är stoppad!']) : L(['The outbreak is over', 'Smittdagen är slut']), m.klar ? 'stjarna' : 'sjuk_hosta', (x, y, w) => { if(!m.flog){ m.flog = true; for(let i = 0; i < 8; i++) F.flyg(C.W / 2 + (i - 3.5) * 12, C.H / 2, 'dia', i * 0.07); }
       text(L(['Cured: {0} of {1}', 'Botade: {0} av {1}'], m.n, m.mal), x, y + 20, { storlek: 18 }); matare(x, y + 32, w, 10, m.n / m.mal, m.klar ? 'gron' : 'gul'); ikon('diamant', x, y + 54, 2); text('+' + m.dia, x + 40, y + 76, { storlek: 20 });

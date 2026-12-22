@@ -150,6 +150,12 @@ export function smittStart(){ S.smitt = dagStr(); T.smitt = { t: SMITT.sek, n: 0
 function smittTick(dt){ const m = T.smitt; if(!m) return; if(!C.modal?.paus) m.t -= dt; if(m.t > 0 && m.n < m.mal) return;
   if(C.modal || C.plac || T.vaxt) return;   // resultatet väntar tills spelaren har stängt det som är öppet
   const klar = m.n >= m.mal, dia = klar ? SMITT.dia : SMITT.trost; T.smitt = null; S.dia += dia; P.h('smittdag_slut', { klar: klar ? 1 : 0, botade: m.n }); ljud(klar ? 'niva' : 'gava'); if(klar) fest(C.W / 2, C.H / 2); M.oppna('smittKlar', { klar, n: m.n, mal: m.mal, dia }); spara(); }
+// s6: operera själv. En patient i operationssalen eller akuten, högst en gång var 75:e sekund. Missar man går allt som vanligt.
+function operaKan(){ if(!S.guide.klar || C.plac || T.prov || T.vaxt || (T.operaTid || 0) > 0) return null;
+  for(const p of T.pat){ if(p.lage !== 'beh' || p.opereras || p.bonus || p.t > 4) continue; const s = V.slots.find((q) => q.key === p.slot), r = s && S.rum.find((q) => q.id === s.rum); if(r && (r.typ === 'operation' || r.typ === 'akut') && personalI(S, r)) return { p, rum: r }; } return null; }
+function operaStart(p){ p.opereras = true; ljud('oppna'); const l = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5).slice(0, 3); M.oppna('opera', { p, saker: l, tagna: [], steg: 0, sydda: 0, tid: 15, gar: false }); P.h('opera_start', {}); }
+export function operaKlar(m){ T.operaTid = 75; const p = m.p, st = m.tid > 8 ? 3 : m.tid > 4 ? 2 : 1; p.opereras = false; p.bonus = 1 + st * 0.25; p.nojd = 100; p.t = 1e6; ljud('niva'); fest(C.W / 2, C.H / 2); P.h('opera_klar', { stjarnor: st }); return st; }
+function operaTick(dt){ if(T.operaTid > 0) T.operaTid -= dt; if(C.modal?.typ === 'opera') return; for(const p of T.pat) if(p.opereras){ p.opereras = false; p.bonus = 1; T.operaTid = 30; } }
 // a8: glimt på en sak, och en anställd som hoppar till
 export function glimtSak(sak){ const d = SAKER[sak.sak]; for(let i = 0; i < 3; i++) fx({ typ: 'glimt', x: (sak.x + d.b * (0.2 + i * 0.3)) * RUTA, y: (sak.y + d.h * 0.5) * RUTA - 14 + (i & 1) * 14, t: -i * 0.14, liv: 0.6 }); }
 export function hoppa(p){ const e = T.pers.get(p.id); if(!e) return; e.hopp = 0.7; for(let i = 0; i < 3; i++) fx({ typ: 'glimt', x: e.x - 18 + i * 18, y: e.y - 62 + (i & 1) * 10, t: -i * 0.12, liv: 0.6 }); }
@@ -410,7 +416,8 @@ function ritaVarld(dt){
       lista.push({ k: Math.max(y - 20, V.FH * RUTA + 1), f: () => { G.ritFot(g, G.ambulans(a.lage === 'kor' || a.lage === 'aker' ? Math.floor(C.t * 6) % 4 : 0, a.lage !== 'aker', a.lage === 'lossar'), sx(mx), sy(y));
         if(a.lage === 'vantar'){ const c = G.bubbla('utrop'); bild(c, sx(mx) - c.width, sy(y) - 112 + Math.round(Math.sin(C.t * 6) * 2) * 2);
           kn('ambulans', sx(mx) - 32, sy(y) - 100, 64, 104, () => { a.lossa = true; ljud('klick'); }); } } }); } }
-  const koKn = []; lista.sort((a, b) => a.k - b.k); for(const o of lista) o.f(); for(const k of koKn) kn(...k);
+  const koKn = []; const op = operaKan(); if(op){ const R = rekt(op.rum), t = L(['Operate!', 'Operera!']), w = Math.round((bredd(t, 13) + 42) / 2) * 2, x = Math.round(sx((R.x + R.b / 2) * RUTA) - w / 2), y = sy(R.y * RUTA) - 6 + (Math.sin(C.t * 5) > 0 ? 2 : 0);
+    if(x > -w && x < C.W && y > vy().top - 20){ lista.push({ k: 1e8, f: () => { panel(x, y, w, 28, 'mork'); ikon('rum_operation', x + 2, y - 2); text(t, x + 36, y + 19, { storlek: 13, farg: FARG.guld }); } }); koKn.push(['opera', x - 4, y - 8, w + 8, 44, () => operaStart(op.p)]); } } lista.sort((a, b) => a.k - b.k); for(const o of lista) o.f(); for(const k of koKn) kn(...k);
   if(jul) for(let i = 0; i < 54; i++){ const x = (i * 97.3 + Math.sin(C.t * 0.7 + i) * 14 + C.t * 9) % (C.W + 20) - 10, y = (i * 61.7 + C.t * (26 + (i % 5) * 7)) % (C.H + 20) - 10, wx = varldX(x), wy = varldY(y); if(wx > -8 && wx < V.FB * RUTA + 8 && wy > -60 && wy < V.FH * RUTA) continue; g.fillStyle = i % 3 ? '#ffffff' : '#cfe2f4'; const z = i % 4 ? 2 : 4; g.fillRect(Math.round(x / 2) * 2, Math.round(y / 2) * 2, z, z); }
   // placeringen
   if(C.plac){ const p = C.plac, [pb, ph] = placStorlek(), ok = placGiltig();
@@ -631,7 +638,7 @@ function loop(nu){
   const dt = Math.min(0.1, (nu - sist) / 1000); sist = nu; C.t += dt;
   dagen();
   if(!document.hidden){ steg(S, T, C.modal?.paus ? 0 : dt, krokar); guideTick(); }
-  T.forsta = false; vaxtTick(dt); smittTick(dt); gcTick(dt); if(!document.hidden) S.nivaStat.tid = (S.nivaStat.tid || 0) + dt;
+  T.forsta = false; vaxtTick(dt); smittTick(dt); gcTick(dt); operaTick(dt); if(!document.hidden) S.nivaStat.tid = (S.nivaStat.tid || 0) + dt;
   if(T.prov){ T.prov.t -= dt; if(T.prov.t <= 0) provSlut(false); }
   if(T.ko) for(const k in T.ko){ const o = passet().ko; if(T.ko[k] > (o[k] || 0)) o[k] = T.ko[k]; }
   for(const r of S.rum) if(r.bygger && r.bygger <= Date.now()){ if(Date.now() - r.bygger < 5000) (T.klara || (T.klara = [])).push({ id: r.id, t: 0 }); r.bygger = 0; spara(); }
@@ -655,7 +662,7 @@ function loop(nu){
 storlekar(); centrera();
 lakarna(S); nyttBesok(); dagen(); kollaBok();
 P.startaStats(befintlig);
-M.init({ toppen, prydKvar, smittStart, visaRond, provaTema, gratisTurbo, glimtSak, hoppa, farPlats, ordnaGolvet, flyg, spara, borjaBygga, borjaSak, flyttaRum, betala, betalaDia, mynt, malVarde, malText, malKlara, nivaKlar, nastaNiva, personalTak, sjukhusNamn, uppdragVarde, guideStart, kassaTim, startpaketAktivt, fest, centrera, krokar });
+M.init({ toppen, operaKlar, prydKvar, smittStart, visaRond, provaTema, gratisTurbo, glimtSak, hoppa, farPlats, ordnaGolvet, flyg, spara, borjaBygga, borjaSak, flyttaRum, betala, betalaDia, mynt, malVarde, malText, malKlara, nivaKlar, nastaNiva, personalTak, sjukhusNamn, uppdragVarde, guideStart, kassaTim, startpaketAktivt, fest, centrera, krokar });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => ({ kassaFull: S.takt > 0 ? Date.now() + kassaTim() * 3600e3 : null, sjukhus: sjukhusNamn() }), serverInfo: () => ({ stjarnor: S.niva + 1, svit: S.gava.svit | 0, idag: S.dag?.st.bota | 0 }), oppnad: () => {} });
 P.startaUppdatering();

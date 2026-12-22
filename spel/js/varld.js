@@ -384,6 +384,7 @@ function patient(S, T, p, dt, sdt, nu, h){
       const tid = (p.guide ? (r.typ === 'unders' ? 2 : 1) : def.tid) / f;
       if(pers){ const e = T.pers.get(pers.id); if(e){ if(e.sover){ return; } e.arbetar = 0.3; } }
       if(r.typ === 'unders' && p.guide && T.guideVantaLakare) return;   // guiden: läkaren ropar in när spelaren trycker
+      if(p.opereras) return;   // s6: spelaren opererar själv
       p.t += sdt;
       if(p.t >= tid){ T.upp.delete(p.slot); p.slot = null; p.i++;
         if(r.typ === 'unders'){ p.kandSjuk = true; p.nojd = Math.min(100, p.nojd + spec(S, 'glad')); const nasta = p.plan[p.i]; p.bubbla = nasta ? 'rum_' + nasta : 'hjarta'; p.bubblaT = 2.2; h.ljud?.('pling'); }
@@ -421,7 +422,7 @@ function frisk(S, T, p, h, nu){
   let mynt = d.betalt * (0.6 + Math.max(0, p.nojd) / 100 * 0.7);
   const sas = sasong(nu); if(p.plan.includes(sas.rum)) mynt *= 1.25;
   if(S.kop.guldstetoskop || S.kop.helasjukhuset) mynt *= 2;
-  mynt *= 1 + spec(S, 'mynt');
+  mynt *= (1 + spec(S, 'mynt')) * (p.bonus || 1);
   mynt = Math.max(1, Math.round(mynt));
   const nojd = Math.round(Math.max(0, Math.min(100, p.nojd)));
   p.frisk = true; p.bebis = p.sjuk === 'vantar';

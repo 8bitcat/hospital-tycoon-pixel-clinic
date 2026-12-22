@@ -1,5 +1,5 @@
 // Smått som kom efter 1.0: bår, mopp, glimt (rapporten a4–a8). Samma regler som i GRAFIK.md.
-import { Pix, memo, klar, hash, MORK, STAL, MINT, GRADDE, GULD, TRA, BLA, GRAS, ROD, ROSA } from './bas.js';
+import { Pix, memo, klar, hash, MORK, STAL, MINT, GRADDE, GULD, TRA, BLA, GRAS, ROD, ROSA, HUD } from './bas.js';
 
 // Rullbåren under en liggande akutpatient. Hjulen snurrar med fi.
 export function rullbar(fi){ const f = (fi | 0) & 1; return memo('rbar' + f, () => { const P = Pix(34, 13);
@@ -35,3 +35,26 @@ const SNOAT = new WeakMap();
 export function snoa(c){ let ut = SNOAT.get(c); if(ut) return ut; ut = document.createElement('canvas'); ut.width = c.width; ut.height = c.height; for(const k of Object.keys(c)) ut[k] = c[k]; const g = ut.getContext('2d'); g.drawImage(c, 0, 0); const D = g.getImageData(0, 0, c.width, c.height), d = D.data;
   for(let x = 0; x < c.width; x++) for(let y = 0; y < c.height * 0.8; y++){ if(d[(y * c.width + x) * 4 + 3] < 200) continue; const n = 2 + ((hash(x >> 1, c.width, 4) * 3) | 0); for(let j = 1; j <= n && y + j < c.height; j++){ const i = ((y + j) * c.width + x) * 4; if(d[i + 3] < 200) break; const k = j === n ? SNO[2] : SNO[0]; d[i] = k >> 16; d[i + 1] = (k >> 8) & 255; d[i + 2] = k & 255; } break; }
   g.putImageData(D, 0, 0); SNOAT.set(c, ut); return ut; }
+
+// ---------- operera själv (rapporten s6) ----------
+// Magen under operationsduken. steg 0 = öppen ficka, 1 = söm, 2 = plåster. Punkterna i bildpunkter i scenen (150×96).
+export const OPSTYGN = [[51, 47], [63, 51], [75, 52], [87, 51], [99, 47]], OPSAKER = [[55, 48], [76, 43], [95, 51]];
+export function opScen(steg, sydda, plastrad){ return memo('ops' + steg + ',' + sydda + ',' + (plastrad ? 1 : 0), () => { const P = Pix(150, 96), H = HUD[1];
+  P.rect(0, 0, 150, 96, MINT[2]); for(let y = 0; y < 96; y += 12) for(let x = 0; x < 150; x += 12) if(((x + y) / 12) & 1) P.rect(x, y, 12, 12, MINT[1]);
+  for(let i = 0; i < 9; i++){ const x = 6 + i * 17; P.rect(x, 0, 1, 14 + (hash(i, 1, 2) * 8 | 0), MINT[3]); P.rect(x + 5, 80 + (hash(i, 2, 2) * 6 | 0), 1, 16, MINT[3]); }
+  P.ellips(75, 49, 60, 41, MINT[3]); P.ellips(75, 48, 59, 40, GRADDE[1]); P.ellips(75, 49, 54, 36, GRADDE[2]); P.ellips(75, 50, 52, 34, H[2]); P.ellips(72, 46, 46, 28, H[1]); P.ellips(60, 34, 14, 6, H[0]); P.ellips(76, 53, 45, 27, H[2]); P.ellips(70, 46, 40, 22, H[1]);
+  P.rect(74, 74, 3, 2, H[3]); P.px(75, 73, H[3]);
+  if(steg === 0){ P.ellips(75, 48, 34, 15, H[3]); P.ellips(75, 48, 32, 13, ROSA[1]); P.ellips(75, 49, 31, 12, ROSA[3]); P.ellips(75, 51, 28, 9, ROSA[2]); }
+  else { for(let x = 46; x <= 104; x++){ const y = Math.round(52 - Math.pow((x - 75) / 29, 2) * 6); P.px(x, y, H[3]); P.px(x, y + 1, ROSA[2]); }
+    OPSTYGN.forEach(([x, y], i) => { if(i < sydda){ P.rect(x - 1, y - 4, 2, 10, BLA[3]); P.px(x - 1, y - 4, BLA[1]); P.rect(x - 2, y - 5, 4, 1, BLA[2]); P.rect(x - 2, y + 6, 4, 1, BLA[2]); } }); }
+  if(plastrad){ P.rect(49, 42, 52, 16, 0xe8b888); P.rect(49, 42, 52, 1, 0xf6d4ac); P.rect(49, 57, 52, 1, 0xc08a5c); P.rect(48, 44, 1, 12, 0xe8b888); P.rect(101, 44, 1, 12, 0xc08a5c); P.rect(64, 44, 22, 12, 0xf6d4ac); for(const x of [53, 57, 91, 95]) for(const y of [46, 50, 54]) P.px(x, y, 0xc08a5c);
+    P.px(70, 48, MORK); P.px(70, 49, MORK); P.px(79, 48, MORK); P.px(79, 49, MORK); P.rect(72, 52, 6, 1, MORK); P.px(71, 51, MORK); P.px(78, 51, MORK); }
+  return P.canvas(); }); }
+// leksakerna patienten har svalt
+export function opSak(i){ return memo('opsak' + i, () => { const P = Pix(20, 20);
+  if(i === 0){ P.ellips(9, 13, 7, 4, GULD[1]); P.ellips(9, 14, 6, 3, GULD[2]); P.ellips(13, 7, 4, 4, GULD[1]); P.rect(16, 7, 3, 2, 0xf28a3c); P.px(14, 6, MORK); P.rect(5, 12, 5, 2, GULD[3]); P.px(11, 5, GULD[0]); }
+  else if(i === 1){ P.rect(3, 9, 14, 5, ROD[2]); P.rect(3, 9, 14, 1, ROD[1]); P.rect(6, 5, 8, 4, ROD[2]); P.rect(7, 6, 3, 3, BLA[0]); P.rect(11, 6, 2, 3, BLA[0]); P.ellips(6, 14, 2, 2, MORK); P.ellips(14, 14, 2, 2, MORK); P.px(6, 14, STAL[1]); P.px(14, 14, STAL[1]); P.rect(16, 10, 1, 2, GULD[0]); }
+  else if(i === 2){ P.ellips(10, 8, 5, 6, GULD[1]); P.ellips(9, 7, 3, 3, GULD[0]); P.px(8, 5, 0xffffff); P.rect(8, 13, 5, 1, STAL[1]); P.rect(8, 14, 5, 1, STAL[3]); P.rect(8, 15, 5, 1, STAL[1]); P.rect(9, 16, 3, 1, STAL[3]); P.px(10, 9, 0xf28a3c); P.px(10, 10, 0xf28a3c); }
+  else if(i === 3){ P.ellips(10, 10, 7, 7, BLA[2]); P.ellips(9, 9, 5, 5, BLA[1]); P.rect(3, 10, 14, 2, 0xffffff); P.px(7, 6, 0xffffff); }
+  else { P.ellips(6, 10, 4, 4, GULD[2]); P.ellips(6, 10, 2, 2, ROSA[3]); P.rect(9, 9, 9, 2, GULD[2]); P.rect(9, 9, 9, 1, GULD[1]); P.rect(14, 11, 2, 3, GULD[2]); P.rect(17, 11, 1, 2, GULD[2]); }
+  P.kontur(); return P.canvas(); }); }
