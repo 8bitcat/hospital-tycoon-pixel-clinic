@@ -21,6 +21,7 @@
 
 ## Öppna frågor
 - Inga beslut väntar på Carl.
+- Apprapporten för 1.0 beställdes i tornet 22 dec cirka 21:15 (`/rapport/hospital-tycoon-pixel-clinic/`). Beställ den inte igen. Förslagen byggs till TestFlight så länge 1.0 granskas.
 - Nysljudet är syntljud. Ett nytt (cirka 0,5 s) kan göras med `tools/ljud/gen_hc_sfx.py`. Det brådskar inte.
 
 ## Var bevisen finns
