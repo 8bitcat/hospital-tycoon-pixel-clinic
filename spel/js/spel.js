@@ -4,8 +4,8 @@
 import { L, LANG } from './i18n.js';
 import * as G from './grafik.js';
 import { NIVAER, RUM, SAKER, SJUK, KOP, RUTA, GAVOR, KASSA_TIM, KASSA_TIM_HELI, klarDia, rumNiva, RUMORDNING, NAMN } from './data.js';
-import { V, EX, UTE, nyttSpel, bygg, rekt, rumKlart, steg, nyT, nyPatient, hjartan, kanRum, kanSak, platsForRum, platsForSak, nyttRum,
-  placeraPersonal, anstall, cellPx, dagStr, sasong, personalI, stationer } from './varld.js';
+import { V, EX, UTE, nyttSpel, bygg, friaPersonalen, rekt, rumKlart, steg, nyT, nyPatient, hjartan, kanRum, kanSak, platsForRum, platsForSak, nyttRum,
+  placeraPersonal, anstall, cellPx, dagStr, personalI, stationer } from './varld.js';
 import { C, FARG, kn, traff, text, bredd, radbryt, stycke, ikon, bild, panel, rundKnapp, knapp, matare, toast, ritaToast, tal, tid } from './ui.js';
 import * as M from './menyer.js';
 import { ljudStart, ljud, musik } from './ljud.js';
@@ -23,7 +23,7 @@ if(!S) S = nyttSpel();
 const T = nyT();
 C.S = S; C.T = T;
 export function spara(){ S.sistSedd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* fullt */ } }
-bygg(S); placeraPersonal(S); T.forsta = true;
+friaPersonalen(S); placeraPersonal(S); T.forsta = true;
 
 // ---------- storlek och notch ----------
 function storlekar(){
@@ -51,7 +51,6 @@ const sx = (wx) => Math.round((wx - cam.x) / 2) * 2, sy = (wy) => Math.round((wy
 const varldX = (x) => x + cam.x, varldY = (y) => y + cam.y;
 
 // ---------- spelets händelser ----------
-const sasNu = () => sasong(Date.now());
 function dagen(){
   const d = dagStr();
   if(S.dag?.datum === d) return;
@@ -410,15 +409,12 @@ function ritaHud(){
   const sida = (id, ik, prick, fn, etikett) => { rundKnapp(id, 10, sy0, d, 'vit', ik, etikett, fn, { prick, skylt: true }); sy0 += d + (etikett ? 24 : 10); };
   sida('sidGava', 'gava', gavaKlar(), () => { ljud('oppna'); M.oppna('gava'); }, L(['Gift', 'Gåva']));
   sida('sidUppdrag', 'uppdrag', uppdragKlart() > 0, () => { ljud('oppna'); M.oppna('uppdrag'); }, L(['Tasks', 'Uppdrag']));
-  sida('sidBok', 'bok', false, () => { ljud('oppna'); M.oppna('bok'); }, L(['Casebook', 'Journal']));
-  sida('sidVanner', 'kompisar', false, () => { ljud('oppna'); M.oppna('kompisar'); }, L(['Friends', 'Kompisar']));
-  // höger: säsongen, turbo, erbjudandet
+  // Journalen, Kompisar och Veckan ligger under Mer, så att knapparna inte täcker rummen (rapporten u2)
+  // höger: turbo, erbjudandet
   let hy = ny + 48; const hx = C.W - 10 - d;
-  const sas = sasNu(); rundKnapp('sidSasong', hx, hy, d, 'vit', 'sasong', L(['This week', 'Veckan']), () => { ljud('oppna'); M.oppna('sasong'); }, { skylt: true }); hy += d + 24;
   const turbo = S.turboTill > Date.now();
   rundKnapp('sidTurbo', hx, hy, d, turbo ? 'gul' : 'vit', 'turbo', turbo ? tid((S.turboTill - Date.now()) / 1000) : L(['Turbo', 'Turbo']), () => { ljud('oppna'); M.oppna('turbo'); }, { skylt: true }); hy += d + 24;
   if(startpaketAktivt()){ rundKnapp('sidErbjudande', hx, hy, d, 'rod', 'kop_startpaket', tid((S.startpaket.visad + 72 * 3600e3 - Date.now()) / 1000), () => { ljud('oppna'); M.oppna('erbjudande'); }, { skylt: true }); }
-  void sas;
 }
 export const startpaketAktivt = () => S.startpaket.visad && !S.kop.startpaket && !S.kop.helasjukhuset && Date.now() < S.startpaket.visad + 72 * 3600e3;
 function ritaBricka(){
@@ -456,7 +452,7 @@ function ritaGuide(){
   const bh = Math.max(116, hTxt + 94);
   // K5: bubblan läggs under målet om det får plats där (ovanför brickan), annars ovanför – aldrig över målet
   const golv = C.H - C.sb - 100, under = mal ? golv - (mal.y + mal.h + 24) : 0;
-  const by = !mal ? Math.min(golv - bh, C.H * 0.42) : under >= bh ? mal.y + mal.h + 24 : Math.max(C.st + 96, mal.y - bh - 40);
+  const by = !mal ? golv - bh - 6 : under >= bh ? mal.y + mal.h + 24 : Math.max(C.st + 96, mal.y - bh - 40);
   const bx = 16;
   panel(bx, Math.round(by / 2) * 2, Math.round(tw / 2) * 2, Math.round(bh / 2) * 2, 'blad');
   G.figur(g, { roll: 'lakare', look: 0, anim: 'idle', dir: 0, fi: Math.floor(C.t * 8), symptom: null }, bx + 34, Math.round(by / 2) * 2 + 74);

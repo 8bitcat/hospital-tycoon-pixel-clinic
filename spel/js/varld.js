@@ -11,7 +11,7 @@ export const UTE = 3;                      // rader utanför (trottoar, gata)
 const FRAMFOR = new Set(['disk', 'apoteksdisk', 'labbank', 'gipsbank', 'cafebord', 'kaffebar']);
 const SITT = new Set(['stol', 'soffa', 'toalett']);           // patienten går in på saken och sätter sig
 
-export const V = { FB: 8, FH: 9, O: null, B: null, SAK: null, slots: [], staffPlats: new Map(), rumById: new Map(), sakById: new Map() };
+export const V = { FB: 8, FH: 9, O: null, B: null, SAK: null, slots: [], staffPlats: new Map(), personalRuta: new Set(), rumById: new Map(), sakById: new Map() };
 const idx = (x, y) => y * V.FB + x;
 const iGrid = (x, y) => x >= 0 && y >= 0 && x < V.FB && y < V.FH + UTE;
 export const ute = (y) => y >= V.FH;
@@ -37,7 +37,7 @@ export function nyttSpel(){
   const rec = nyttRum(S, 'reception', 0, fh - 4, 0), vr = nyttRum(S, 'vantrum', 4, fh - 4, 0), ud = nyttRum(S, 'unders', 0, fh - 8, 0);
   S.saker.push({ id: S.nid++, sak: 'disk', rum: rec.id, x: 0, y: fh - 3, tier: 0 });
   S.saker.push({ id: S.nid++, sak: 'stol', rum: vr.id, x: 4, y: fh - 3, tier: 0 }, { id: S.nid++, sak: 'stol', rum: vr.id, x: 6, y: fh - 3, tier: 0 });
-  S.saker.push({ id: S.nid++, sak: 'brits', rum: ud.id, x: 0, y: fh - 7, tier: 0 }, { id: S.nid++, sak: 'skrivbord', rum: ud.id, x: 2, y: fh - 6, tier: 0 });
+  S.saker.push({ id: S.nid++, sak: 'brits', rum: ud.id, x: 0, y: fh - 7, tier: 0 }, { id: S.nid++, sak: 'skrivbord', rum: ud.id, x: 2, y: fh - 7, tier: 0 });
   S.personal.push({ id: S.nid++, roll: 'reception', namn: 'Maja', look: 0, skill: 1, rum: rec.id });
   S.personal.push({ id: S.nid++, roll: 'lakare', namn: 'Ingrid', look: 0, skill: 1, rum: ud.id });
   return S;
@@ -96,7 +96,7 @@ const nasbar = (sx, sy) => { const W = V.FB, H = V.FH + UTE, sett = new Uint8Arr
 
 // ---------- stationerna (där patienterna behandlas eller sitter) och personalens platser ----------
 function byggSlots(S){
-  V.slots = []; V.staffPlats.clear();
+  V.slots = []; V.staffPlats.clear(); V.personalRuta.clear();
   const sett = nasbar(EX, V.FH + 1), W = V.FB, nu = Date.now();
   const fri = (x, y, r) => iGrid(x, y) && V.O[idx(x, y)] === r.id && !V.B[idx(x, y)] && sett[y * W + x];
   const anvanda = new Set();
@@ -124,6 +124,8 @@ function byggSlots(S){
         for(let j = -1; j <= d.h; j++) for(let i = -1; i <= d.b; i++) k.push([st.x + i, st.y + j]);
         p = k.find(([x, y]) => fri(x, y, r) && !anvanda.has(x + ',' + y) && !(x === R.dorr.x && y === R.dorr.y)); }
       if(!p) for(let y = R.y + 1; y < R.y + R.h && !p; y++) for(let x = R.x; x < R.x + R.b && !p; x++) if(fri(x, y, r) && !anvanda.has(x + ',' + y) && !(x === R.dorr.x && y === R.dorr.y)) p = [x, y];
+      // reserv för gamla sparfiler där rummet är fullt: personalen står i rummets dörr, aldrig ute i entrén
+      if(!p) p = [R.dorr.x, R.dorr.y]; else V.personalRuta.add(r.id);
       if(p){ anvanda.add(p[0] + ',' + p[1]); V.staffPlats.set(r.id, { x: p[0], y: p[1], dir: st ? (p[1] < st.y ? 0 : p[1] >= st.y + SAKER[st.sak].h ? 1 : p[0] < st.x ? 3 : 2) : 0 }); }
     }
   }
@@ -173,7 +175,20 @@ export function kanSak(S, rum, sak, x, y, ignorera = null){
   const narSak = (sx, sy, sb, sh) => { for(let yy = sy - 1; yy <= sy + sh; yy++) for(let xx = sx - 1; xx <= sx + sb; xx++){ const kant = (yy === sy - 1 || yy === sy + sh) !== (xx === sx - 1 || xx === sx + sb); if(kant && sett.has(xx + ',' + yy)) return true; } return false; };
   if(!narSak(x, y, d.b, d.h)) return false;
   for(const s of S.saker){ if(s.rum !== r.id || s.id === ignorera) continue; const e = SAKER[s.sak]; if(!narSak(s.x, s.y, e.b, e.h)) return false; }
-  return true;
+  // Personalen och varje station behåller sin ruta: prova med saken på plats. Ett rum som redan är för fullt får inte bli sämre.
+  const lage = () => ({ pers: V.personalRuta.has(r.id), st: V.slots.filter((q) => q.rum === r.id).length }), fore = lage();
+  bygg({ niva: S.niva, rum: S.rum, saker: S.saker.filter((q) => q.id !== ignorera).concat([{ id: ignorera ?? TMPID, sak, rum: r.id, x, y, tier: 0 }]) });
+  const efter = lage(); bygg(S);
+  return (efter.pers || !fore.pers) && efter.st >= fore.st;
+}
+// Sparfiler från 1.0: startrummets skrivbord stod på läkarens enda ruta. Flytta en sak i taget tills personalen får plats.
+export function friaPersonalen(S){
+  bygg(S);
+  for(const r of S.rum){ if(!RUM[r.typ].roll || V.personalRuta.has(r.id)) continue;
+    const R = rekt(r); let klar = false;
+    for(const s of S.saker.filter((q) => q.rum === r.id && !RUM[r.typ].station.includes(q.sak))){ const x0 = s.x, y0 = s.y, d = SAKER[s.sak];
+      for(let y = R.y + 1; y + d.h <= R.y + R.h && !klar; y++) for(let x = R.x; x + d.b <= R.x + R.b && !klar; x++) if(kanSak(S, r, s.sak, x, y, s.id)){ s.x = x; s.y = y; bygg(S); klar = V.personalRuta.has(r.id); if(!klar){ s.x = x0; s.y = y0; bygg(S); } }
+      if(klar) break; } }
 }
 export function platsForSak(S, rum, sak){
   const r = typeof rum === 'object' ? rum : V.rumById.get(rum); const R = rekt(r), d = SAKER[sak], kand = [];

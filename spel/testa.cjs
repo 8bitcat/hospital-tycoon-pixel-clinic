@@ -15,7 +15,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: STOR ? { width: 430, height: 932 } : { width: 390, height: 844 }, deviceScaleFactor: SNABB ? 1 : 3 }), fel = [];
   p.on('pageerror', e => fel.push(String(e.stack || e))); p.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|ERR_NAME|net::/.test(m.text())) fel.push(m.text()); });
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}&testkop=1&testnotis=1&notch=1`);
-  await p.evaluate(() => localStorage.clear()); await p.reload();
+  // (nytt fönster = tom sparfil. En omladdning här hann spara guidens steg 1 och hoppade fram till steg 3.)
   await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
   let n = 0; const bild = async (namn) => { n++; await p.waitForTimeout(250); await p.screenshot({ path: path.join(UT, LANG + (STOR ? 'S' : '') + '-' + String(n).padStart(2, '0') + '-' + namn + '.png') }); };
   const kn = () => p.evaluate(() => window.SPEL.kn());

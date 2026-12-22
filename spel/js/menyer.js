@@ -241,13 +241,15 @@ const TYPER = {
   mer(){
     const s = S(), inst = installning(), rader = [];
     const r2 = (id, ik, rub, under, fn) => rader.push(R(58, (x, y, w) => rad(x, y, w, 58, ik, rub, under, null, fn, { id })));
+    r2('merBok', 'bok', L(['Casebook', 'Journal']), '', () => { ljud('klick'); oppna('bok'); });
+    r2('merSasong', 'sasong', L(['This week', 'Veckan']), L(sasong(Date.now()).namn), () => { ljud('klick'); oppna('sasong'); });
+    r2('merKompisar', 'kompisar', L(['Friends', 'Kompisar']), '', () => { ljud('klick'); oppna('kompisar'); });
     r2('merMusik', 'musik', L(['Music', 'Musik']), inst.musik ? L(['On', 'På']) : L(['Off', 'Av']), () => { sattLjud('musik', !inst.musik); ljud('klick'); });
     r2('merLjud', 'ljud', L(['Sounds', 'Ljud']), inst.effekter ? L(['On', 'På']) : L(['Off', 'Av']), () => { sattLjud('effekter', !inst.effekter); ljud('klick'); });
     r2('merNotis', 'notis', L(['Notifications', 'Notiser']), P.notisPa() ? L(['On', 'På']) : L(['Off', 'Av']), () => { P.satNotis(!P.notisPa()); ljud('klick'); });
     r2('merSprak', 'sprak', L(['Language', 'Språk']), langName(LANG), () => { ljud('klick'); oppna('sprak'); });
     r2('merGuide', 'guide', L(['Show the guide again', 'Visa guiden igen']), '', () => { F.guideStart(3); ljud('klick'); });
     r2('merMal', 'stjarna', L(['Goals and the 10 levels', 'Målen och de 10 nivåerna']), '', () => { ljud('klick'); oppna('mal'); });
-    r2('merKompisar', 'kompisar', L(['Friends', 'Kompisar']), '', () => { ljud('klick'); oppna('kompisar'); });
     r2('merFler', 'fler', L(['More games from 8bitcat', 'Fler spel från 8bitcat']), '', () => { ljud('klick'); oppna('fler'); });
     r2('merDela', 'dela', L(['Share the game', 'Dela spelet']), '', () => { ljud('klick'); P.dela(); });
     r2('merBetyg', 'betyg', L(['Rate the game', 'Betygsätt spelet']), '', () => { ljud('klick'); P.betygKnapp(); });

@@ -83,3 +83,9 @@ Provkört i Playwright vid 390×844 (sv, en) och 430×932 (de), som ny spelare, 
   Därför blev det bygge 3 i stället för bygge 2. Andra spel med samma typsnitt har samma fel.
 - 2026-12-22: Apprapporten för 1.0 (3) är klar: https://kingensdator.taildec823.ts.net/rapport/hospital-tycoon-pixel-clinic/ (39 förslag, 37 som självuppdatering). Ingen kod ändrad.
   Största felet: personalen saknar plats i rummen och ställer sig i entrén (startrummets skrivbord står i vägen, och 7 av 8 i det möblerade nivå 5-sjukhuset). En nyanställd läkare i ett sådant rum gör rummet stängt tills appen startas om.
+
+## Rapportens förslag byggs (22 dec 2026)
+
+Alla 39 valda, en rad per del. Går ut i TestFlight 1.0 (4) medan 1.0 granskas.
+
+- **u1 + u2:** Personalen får alltid en egen ruta i rummet. En sak som skulle ta den går inte att ställa ut, och gamla sparfiler får en sak flyttad. Guidens ruta ligger längst ner. Journal, Veckan och Kompisar ligger under Mer. Prov: `node tools/plats-test.cjs`.
