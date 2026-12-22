@@ -12,7 +12,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   s.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); }).listen(0, '127.0.0.1', async () => {
   const port = srv.address().port; fs.mkdirSync(UT, { recursive: true });
   for(const f of fs.readdirSync(UT)) if(f.startsWith(LANG + (STOR ? 'S' : '') + '-')) fs.unlinkSync(path.join(UT, f));
-  const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: STOR ? { width: 430, height: 932 } : { width: 390, height: 844 }, deviceScaleFactor: SNABB ? 1 : 3 }), fel = [];
+  const b = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11'] }), p = await b.newPage({ viewport: STOR ? { width: 430, height: 932 } : { width: 390, height: 844 }, deviceScaleFactor: SNABB ? 1 : 3 }), fel = [];
   p.on('pageerror', e => fel.push(String(e.stack || e))); p.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|ERR_NAME|net::/.test(m.text())) fel.push(m.text()); });
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}&testkop=1&testnotis=1&notch=1`);
   // (nytt fönster = tom sparfil. En omladdning här hann spara guidens steg 1 och hoppade fram till steg 3.)

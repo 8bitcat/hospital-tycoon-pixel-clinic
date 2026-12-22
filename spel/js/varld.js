@@ -4,7 +4,7 @@
 // Koordinater: golvruta (x, y), 0 ≤ x < FB, 0 ≤ y < FH. Raderna FH … FH+2 är trottoaren och gatan utanför.
 // Entrén ligger alltid i kolumn EX i nedersta golvraden. Golvet växer uppåt och åt höger vid ny nivå, så att entrén
 // och allt som står vid nederkanten stannar där det är (spel.js flyttar rummen nedåt med lika många rader).
-import { NIVAER, RUM, SAKER, SJUK, ROLLER, NAMN, SASONGER, tierFart, tierKomfort, skillFart, RUTA } from './data.js';
+import { NIVAER, RUM, SAKER, SJUK, ROLLER, NAMN, SASONGER, JUL, tierFart, tierKomfort, skillFart, RUTA } from './data.js';
 
 export const EX = 3;                       // entréns kolumn
 export const UTE = 3;                      // rader utanför (trottoar, gata)
@@ -19,7 +19,8 @@ export const ute = (y) => y >= V.FH;
 // ---------- hjälp ----------
 export const dagStr = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const vecka = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7)); const v1 = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - v1) / 864e5 - 3 + ((v1.getDay() + 6) % 7)) / 7); };
-export const sasong = (t) => SASONGER[vecka(t) % SASONGER.length];
+export const arJul = (t = Date.now()) => { const d = new Date(t), m = d.getMonth(), g = d.getDate(); return (m === 11 && g >= 15) || (m === 0 && g <= 6); };
+export const sasong = (t) => arJul(t) ? JUL : SASONGER[vecka(t) % SASONGER.length];
 export const rnd = (a, b) => a + Math.random() * (b - a);
 export const valj = (l) => l[Math.floor(Math.random() * l.length)];
 export const cellPx = (x, y) => ({ x: x * RUTA + RUTA / 2, y: y * RUTA + RUTA - 6 });
@@ -29,7 +30,8 @@ export function nyttSpel(){
   const S = { v: 1, niva: 0, mynt: 260, dia: 25, nid: 1, rum: [], saker: [], personal: [], nivaStat: { bota: 0, mynt: 0, akut: 0, sjuk: {} },
     tot: { bota: 0, mynt: 0, akut: 0 }, hjartan: [], bok: {}, dag: null, gava: { senast: '', kort: 0, svit: 0 }, sallsynt: { datum: '', kommit: false },
     kop: {}, tx: [], teman: { standard: true }, turboTill: 0, sistSedd: Date.now(), takt: 0, guide: { steg: 0, klar: false },
-    sessioner: 0, speldagar: [], startpaket: { visad: 0 }, forstaVinst: false };
+    sessioner: 0, speldagar: [], startpaket: { visad: 0 }, forstaVinst: false,
+    pass: null, bokRader: [], smitt: '', gratisTurbo: false, stet: -1 };
   const fh = NIVAER[0].golv[1];
   // Reception nere till vänster om entrén, väntrummet bredvid och undersökningsrummet ovanför (konceptet: «en disk, två
   // stolar och en trött sjuksköterska»). Apoteket bygger spelaren själv i guiden.
@@ -264,8 +266,8 @@ export function nyPatient(S, T, sjuk, o = {}){
 }
 function valjSjuk(S, nu){
   const sas = sasong(nu), l = [];
-  for(const [k, d] of Object.entries(SJUK)){ if(d.niva > S.niva || d.sallsynt || d.akut) continue;
-    let w = 1; if(sas.fler.includes(k)) w *= 3; if(!d.vag.every((t) => harRum(S, t))) w *= 0.12; if(k === 'forkyld') w = S.niva < 2 ? 1.2 : 0.4; l.push([k, w]); }
+  for(const [k, d] of Object.entries(SJUK)){ if(d.niva > S.niva || d.sallsynt || d.akut || (d.jul && sas.id !== 'jul')) continue;
+    let w = 1; if(sas.fler.includes(k)) w *= d.jul ? 1.5 : 3; if(!d.vag.every((t) => harRum(S, t))) w *= 0.12; if(k === 'forkyld') w = S.niva < 2 ? 1.2 : 0.4; l.push([k, w]); }
   let t = Math.random() * l.reduce((a, b) => a + b[1], 0); for(const [k, w] of l){ t -= w; if(t <= 0) return k; } return l[0][0];
 }
 
@@ -289,12 +291,12 @@ export function steg(S, T, dt, h){
 
   // nya patienter
   const rec = S.rum.find((r) => r.typ === 'reception');
-  const kap = 4 + V.slots.length + S.niva;
+  const kap = (4 + V.slots.length + S.niva) * (T.smitt ? 1.5 : 1);
   if(!T.paus){
     T.spawn -= sdt;
     if(T.spawn <= 0 && rec && T.pat.length < kap && !T.guideSpawnStopp){
       const hj = hjartan(S);
-      T.spawn = Math.max(2.4, 8.5 - S.niva * 0.55) * (hj < 50 ? 1.4 : hj > 85 ? 0.85 : 1) * rnd(0.7, 1.3);
+      T.spawn = Math.max(2.4, 8.5 - S.niva * 0.55) * (hj < 50 ? 1.4 : hj > 85 ? 0.85 : 1) * rnd(0.7, 1.3) * (T.smitt ? 0.5 : 1);
       nyPatient(S, T, valjSjuk(S, nu));
     }
     // dagens sällsynta patient (samlarboken), efter en minuts spel

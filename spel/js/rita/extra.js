@@ -1,5 +1,5 @@
 // Smått som kom efter 1.0: bår, mopp, glimt (rapporten a4–a8). Samma regler som i GRAFIK.md.
-import { Pix, memo, klar, block, MORK, STAL, MINT, GRADDE, GULD, TRA, BLA } from './bas.js';
+import { Pix, memo, klar, hash, MORK, STAL, MINT, GRADDE, GULD, TRA, BLA, GRAS, ROD, ROSA } from './bas.js';
 
 // Rullbåren under en liggande akutpatient. Hjulen snurrar med fi.
 export function rullbar(fi){ const f = (fi | 0) & 1; return memo('rbar' + f, () => { const P = Pix(34, 13);
@@ -15,4 +15,23 @@ export function mopp(fi){ const f = (fi | 0) & 3, d = [-2, 0, 2, 0][f]; return m
 // En glimt som slår ut och slocknar (0–3)
 export function glimt(fi){ const f = Math.max(0, Math.min(3, fi | 0)); return memo('glimt' + f, () => { const P = Pix(11, 11), r = [1, 3, 5, 2][f];
   for(let i = -r; i <= r; i++){ const c = Math.abs(i) < r * 0.4 ? 0xffffff : Math.abs(i) < r * 0.75 ? GULD[0] : GULD[1]; P.px(5 + i, 5, c); P.px(5, 5 + i, c); } if(r > 2) for(const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) P.px(5 + x, 5 + y, GULD[1]); return P.canvas(); }); }
-void klar; void block;
+
+// ---------- julen (rapporten s1) ----------
+const SNO = [0xffffff, 0xf0f8ff, 0xd8e8f6, 0xb8cfe6];
+const GRAN = [0x7cc46a, 0x4f9e54, 0x35794a, 0x255c44, 0x1b4238];
+export function julgran(stor, fi){ const f = (fi | 0) & 3; return memo('gran' + (stor ? 1 : 0) + f, () => { const W = stor ? 30 : 16, H = stor ? 46 : 27, P = Pix(W, H), cx = W >> 1, lag = stor ? 4 : 3, bas = H - (stor ? 8 : 5), topp = stor ? 7 : 5;
+  P.rect(cx - 2, bas, 4, H - bas - 3, TRA[3]); P.rect(cx - (stor ? 5 : 3), H - (stor ? 5 : 4), stor ? 10 : 6, stor ? 5 : 4, ROD[2]); P.rect(cx - (stor ? 5 : 3), H - (stor ? 5 : 4), stor ? 10 : 6, 1, ROD[1]);
+  const h = (bas - topp) / lag; for(let k = lag - 1; k >= 0; k--){ const y0 = Math.round(topp + k * h - (k ? 2 : 0)), y1 = Math.round(topp + (k + 1) * h); for(let y = y0; y < y1; y++){ const b = Math.max(1, Math.round((y - y0 + 1) / (y1 - y0) * (3 + (k + 1) * (cx - 4) / lag))); for(let x = -b; x <= b; x++){ const t = x / b; P.px(cx + x, y, y === y1 - 1 ? GRAN[4] : t < -0.45 ? GRAN[1] : t > 0.4 ? GRAN[3] : hash(x + 30, y, 5) < 0.2 ? GRAN[1] : GRAN[2]); } P.px(cx - b, y, GRAN[0]); } for(let x = -2 - k * 2; x <= 1 + k * 2; x += 3) P.rect(cx + x, y1 - 2 - (hash(x + 9, k, 2) * 2 | 0), 2, 1, SNO[1]); }
+  const F = [GULD, ROD, BLA, ROSA], n = stor ? 13 : 6; for(let i = 0; i < n; i++){ const y = topp + 4 + Math.floor((i + 0.5) / n * (bas - topp - 6)), b = Math.max(1, ((y - topp) % h) / h * (cx - 5)), x = cx + Math.round((hash(i, 3, 8) * 2 - 1) * b), R = F[i & 3], pa = (i + f) % 4 !== 0; P.rect(x, y, stor ? 2 : 1, stor ? 2 : 1, pa ? R[1] : R[3]); if(pa) P.px(x, y, R[0]); }
+  P.rect(cx - 1, topp - 4, 2, 5, GULD[1]); P.rect(cx - 3, topp - 2, 6, 1, GULD[1]); P.px(cx - 1, topp - 3, GULD[0]); P.kontur(); return klar(P, [cx, H - 2, stor ? 9 : 5, 2], true); }); }
+export function ljusslinga(b, fi){ const f = (fi | 0) & 3; return memo('slinga' + b + ',' + f, () => { const P = Pix(b, 10), F = [ROD, GULD, [0xe0fab4, 0xa4e078, 0x5cb84c, 0x3a8840], BLA];
+  for(let x = 0; x < b; x++){ const u = (x % 24) / 24, y = 1 + Math.round(Math.sin(u * Math.PI) * 4); P.px(x, y, 0x2c5c48); if(x % 6 === 3){ const k = (x / 6) | 0, R = F[k & 3], pa = ((k + f) & 3) !== 0; P.rect(x, y + 1, 2, 3, pa ? R[1] : R[3]); if(pa){ P.px(x, y + 1, R[0]); P.px(x - 1, y + 2, R[1], 0.4); P.px(x + 2, y + 2, R[1], 0.4); } } } return P.canvas(); }); }
+export function uteSno(x, y){ const v = (hash(x, y, 7) * 14) | 0; return memo('usno' + v, () => { const P = Pix(16, 16); P.rect(0, 0, 16, 16, SNO[1]);
+  for(let i = 0; i < 5; i++){ const px = (hash(i, v, 21) * 11) | 0, py = (hash(i, v, 22) * 14) | 0, w = 2 + ((hash(i, v, 23) * 4) | 0); P.rect(px, py, w, 1, i % 2 ? SNO[0] : SNO[2]); if(i % 2 === 0) P.rect(px + 1, py + 1, w - 1, 1, SNO[2]); }
+  if(v < 3){ P.px(5, 9, GRAS[3]); P.px(6, 8, GRAS[2]); P.px(7, 9, GRAS[3]); P.px(6, 9, GRAS[4]); } if(v === 5){ P.rect(8, 6, 2, 1, SNO[3]); P.rect(11, 8, 2, 1, SNO[3]); } return P.canvas(); }); }
+export function snoflack(x, y){ const v = (hash(x, y, 9) * 6) | 0; return memo('snf' + v, () => { const P = Pix(16, 16); for(let i = 0; i < 3 + (v & 1); i++){ const px = (hash(i, v, 1) * 11) | 0, py = (hash(i, v, 2) * 12) | 0, w = 3 + ((hash(i, v, 3) * 5) | 0); P.rect(px, py, w, 2, SNO[1]); P.rect(px + 1, py - 1, Math.max(1, w - 2), 1, SNO[0]); P.rect(px, py + 1, w, 1, SNO[2]); } return P.canvas(); }); }
+// Snö på allt som sticker upp: de översta bildpunkterna i varje kolumn blir vita
+const SNOAT = new WeakMap();
+export function snoa(c){ let ut = SNOAT.get(c); if(ut) return ut; ut = document.createElement('canvas'); ut.width = c.width; ut.height = c.height; for(const k of Object.keys(c)) ut[k] = c[k]; const g = ut.getContext('2d'); g.drawImage(c, 0, 0); const D = g.getImageData(0, 0, c.width, c.height), d = D.data;
+  for(let x = 0; x < c.width; x++) for(let y = 0; y < c.height * 0.8; y++){ if(d[(y * c.width + x) * 4 + 3] < 200) continue; const n = 2 + ((hash(x >> 1, c.width, 4) * 3) | 0); for(let j = 1; j <= n && y + j < c.height; j++){ const i = ((y + j) * c.width + x) * 4; if(d[i + 3] < 200) break; const k = j === n ? SNO[2] : SNO[0]; d[i] = k >> 16; d[i + 1] = (k >> 8) & 255; d[i + 2] = k & 255; } break; }
+  g.putImageData(D, 0, 0); SNOAT.set(c, ut); return ut; }

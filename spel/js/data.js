@@ -141,7 +141,15 @@ export const SAKER = {
   skanner: { namn: ['Body Scanner', 'Kroppsskanner'], b: 3, h: 2, pris: 60000, station: true },
   bbsang: { namn: ['Maternity Bed', 'BB-säng'], b: 2, h: 1, pris: 70000, station: true },
   vagga: { namn: ['Cradle', 'Vagga'], b: 1, h: 1, pris: 30000, komfort: 12 },
+  // prydnaderna från journalboken (s2): gratis, en per full rad, går bara att ställa i väntrummet
+  pryd_pokal: { namn: ['Golden Trophy', 'Guldpokal'], b: 1, h: 1, pris: 0, komfort: 14, pryd: true },
+  pryd_glob: { namn: ['Snow Globe', 'Snöglob'], b: 1, h: 1, pris: 0, komfort: 14, pryd: true },
+  pryd_fyr: { namn: ['Little Lighthouse', 'Liten fyr'], b: 1, h: 1, pris: 0, komfort: 14, pryd: true },
+  pryd_skepp: { namn: ['Model Ship', 'Modellskepp'], b: 1, h: 1, pris: 0, komfort: 14, pryd: true },
+  pryd_anka: { namn: ['Golden Duck', 'Guldanka'], b: 1, h: 1, pris: 0, komfort: 14, pryd: true },
+  pryd_jordglob: { namn: ['World Globe', 'Jordglob'], b: 1, h: 1, pris: 0, komfort: 14, pryd: true },
 };
+export const PRYDNADER = Object.keys(SAKER).filter((k) => SAKER[k].pryd);
 export const TIERNAMN = [['Basic', 'Enkel'], ['Better', 'Bättre'], ['Deluxe', 'Lyx']];
 export const tierPris = (id, t) => Math.round(SAKER[id].pris * [1, 4, 12][t]);
 export const tierFart = (t) => [1, 1.35, 1.75][t];          // stationer: behandlingen går så mycket fortare
@@ -191,8 +199,16 @@ export const SJUK = {
   bakfram: { namn: ['Backwards Feet', 'Bakochframfötter'], text: ['Walks backwards without meaning to.', 'Går baklänges utan att vilja.'], vag: ['gips'], betalt: 450, niva: 2, symptom: 'fot', sallsynt: true },
   pratfot: { namn: ['Chatty Toes', 'Pratiga tår'], text: ['The toes keep telling jokes.', 'Tårna drar skämt hela tiden.'], vag: ['gips', 'apotek'], betalt: 480, niva: 2, symptom: 'fot', sallsynt: true },
   stjarnogon: { namn: ['Starry Eyes', 'Stjärnögon'], text: ['Sees little stars everywhere.', 'Ser små stjärnor överallt.'], vag: ['ogon'], betalt: 900, niva: 7, symptom: 'ogon', sallsynt: true },
+  fnissfeber: { namn: ['Giggle Fever', 'Fnissfeber'], text: ['Laughs at everything, even the wallpaper.', 'Skrattar åt allt, till och med tapeten.'], vag: ['cafe', 'apotek'], betalt: 420, niva: 3, symptom: 'hicka', sallsynt: true },
+  // julen (15 dec – 6 jan)
+  pepparkaka: { namn: ['Gingerbread Tummy', 'Pepparkaksmage'], text: ['Ate the whole gingerbread house, roof and all.', 'Åt hela pepparkakshuset, med tak och allt.'], vag: ['apotek'], betalt: 26, niva: 0, symptom: 'peppar', jul: true },
+  tomteskagg: { namn: ['Santa Beard', 'Tomteskägg'], text: ['Woke up with a long white beard. Ho ho ho!', 'Vaknade med ett långt vitt skägg. Ho ho ho!'], vag: [], betalt: 20, niva: 0, symptom: 'tomte', jul: true },
+  glittersnuva: { namn: ['Glitter Sniffles', 'Glittersnuva'], text: ['Every sneeze sprinkles glitter over the tree.', 'Varje nysning strör glitter över granen.'], vag: ['apotek'], betalt: 24, niva: 0, symptom: 'gsnuva', jul: true },
 };
 export const SJUKORDNING = Object.keys(SJUK);
+// Journalen (s2): rader om tre. Alla tre botade tre gånger = en prydnad. Nya sjukdomar läggs alltid sist, så att raderna står kvar.
+export const BOKRADER = Math.floor(SJUKORDNING.length / 3);
+export const bokRad = (i) => SJUKORDNING.slice(i * 3, i * 3 + 3);
 
 // ---------- personalen ----------
 // Varje rum med roll behöver en anställd av rollen. Skicklighet 1–5 (träning kostar mynt) ger snabbare behandling.
@@ -213,6 +229,9 @@ export const SASONGER = [
   { id: 'pollen', namn: ['Pollen Week', 'Pollenvecka'], text: ['Spots and sneezes everywhere. Lab pays +25 %.', 'Prickar och nysningar överallt. Labbet betalar +25 %.'], fler: ['prickar', 'snuva'], rum: 'labb' },
   { id: 'godis', namn: ['Candy Week', 'Godisvecka'], text: ['Too many sweets. Dentist pays +25 %.', 'För mycket godis. Tandvården betalar +25 %.'], fler: ['tandvark', 'bubbelmage'], rum: 'tand' },
 ];
+
+export const JUL = { id: 'jul', namn: ['Christmas Weeks', 'Julveckorna'], text: ['Snow, lights and three funny Christmas illnesses. Pharmacy pays +25 %.', 'Snö, ljus och tre roliga julsjukdomar. Apoteket betalar +25 %.'], fler: ['pepparkaka', 'tomteskagg', 'glittersnuva'], rum: 'apotek' };
+export const SMITT = { sek: 180, dia: 20, trost: 5, mal: (niva) => 14 + niva * 4 };   // stora smittdagen (s4)
 
 // ---------- dagens gåva (sju kort) ----------
 export const GAVOR = [

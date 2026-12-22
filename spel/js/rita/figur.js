@@ -48,7 +48,7 @@ function figL(o, W, H, OX, FY, bara){
   if(sy === 'fot' && anim === 'walk') P.bob = (fi & 7) < 4 ? 2 : 0;
   if(sy === 'trott' && P.oga === 'oppen') P.oga = (fi & 7) < 6 ? 'halv' : 'blink';
   if(sy === 'ogon') P.oga = 'snurr';
-  if((sy === 'mage' || sy === 'feber' || sy === 'vantar' || o.bebis) && P.aL !== 'upp') P.aL = P.aR = 'fram';
+  if((sy === 'mage' || sy === 'feber' || sy === 'vantar' || sy === 'peppar' || o.bebis) && P.aL !== 'upp') P.aL = P.aR = 'fram';
   if(sy === 'hosta' && (fi & 7) < 3 && P.aR !== 'upp') P.aR = 'mun';
   if(sy === 'frost' && anim !== 'walk' && (fi & 1)) OX += 1;
   // material
@@ -104,6 +104,7 @@ function figL(o, W, H, OX, FY, bara){
     const n = tl - 1; for(let i = 0; i < n; i++){ const x = OX - 1 + Math.round(sw * 1.6 * i / n); L.rect(x, tt + 1 + i, 2, 1, i >= kort ? mH : mA); ton(x, tt + 1 + i); } const hx = OX - 1 + Math.round(sw * 1.6); L.rect(hx, tt + n, 2, 2, mH); ton(hx, tt + n); ton(hx, tt + n + 1); };
   // mage (gravid, ballong) och saker i famnen
   const famn = () => { const s = v === 3;
+    if(sy === 'peppar'){ const x = s ? OX + 1 : OX - 2, y = tt; L.rect(x, y, 4, 3, mNalle); L.rect(x - 1, y + 3, 6, 1, mNalle); L.rect(x, y + 4, 4, 2, mNalle); L.px(x, y + 6, mNalle); L.px(x + 3, y + 6, mNalle); L.px(x + 1, y + 1, fVit); L.px(x + 2, y + 1, fVit); L.px(x + 1, y + 3, fRod); L.px(x + 1, y + 5, fGron); L.px(x - 1, y + 3, fVit); L.px(x + 4, y + 3, fVit); }
     if(sy === 'feber'){ const x = s ? OX + 1 : OX - 2, y = tt + 1; L.rect(x, y, 4, 4, mNalle); L.px(x, y - 1, mNalle); L.px(x + 3, y - 1, mNalle); L.px(x + (s ? 2 : 1), y + 1, fMork); if(!s) L.px(x + 2, y + 1, fMork); L.px(x + (s ? 3 : 1), y + 2, fGrad); }
     if(o.bebis){ const x = s ? OX : OX - 3, y = tt + 1; L.rect(x, y, 6, 4, mFilt); L.rect(x, y, 2, 2, mSk2); L.px(x + 1, y + 1, fOga); L.px(x + 2, y, fRosa); L.ton(x + 4, y + 2); }
     if(sy === 'mage') for(let i = 0; i < 3; i++){ const k = (fi + i * 3) & 7; if(k < 6) L.px((s ? OX + 5 : OX + 6) + (i & 1) * 2 + ((k >> 1) & 1), tt + 3 - k - i, i === 1 ? fGulL : fGron); } };
@@ -145,6 +146,8 @@ function figL(o, W, H, OX, FY, bara){
     const kastrull = bak => { for(let r = -4; r <= 2; r++) hr(-6, 5, r, mStal); for(let r = -3; r <= 1; r++){ L.ton(cx - 4, ty + r, 2); L.ton(cx + 3, ty + r, 3); L.ton(cx + 4, ty + r, 3); } hr(-7, 6, 3, mStal); for(let x = -7; x <= 6; x++) L.ton(cx + x, ty + 3, 3); const s = bak ? -1 : 1, x0 = bak ? -7 : 6; for(let i = 0; i < 6; i++){ hp(x0 + s * i, -2, fMork); if(i > 1) hp(x0 + s * i, -1, fMork); } hp(x0 + s * 5, -2, fRod); hp(x0 + s * 5, -1, fRod); };
     const bula = x0 => { const mB = L.mat(ton(mix(hud[2], 0xf06058, 0.5))); hr(x0 + 1, x0 + 4, -5, mB); for(let r = -4; r <= 0; r++) hr(x0, x0 + 5, r, mB); L.ton(cx + x0 + 1, ty - 4, 2); hr(x0 + 1, x0 + 4, -2, fGrad); hp(x0 + 2, -3, fGrad); hp(x0 + 3, -3, fGrad); hp(x0 + 2, -1, fGrad); hp(x0 + 3, -1, fGrad); hp(x0 + 2, -2, fFeb);
       const st = (x, y) => { hp(x, y, fGulL); hp(x - 1, y, fGul); hp(x + 1, y, fGul); hp(x, y - 1, fGul); hp(x, y + 1, fGul); }; if(fi & 2){ st(x0 - 4, -5); hp(x0 + 9, -3, fGul); } else { st(x0 + 9, -5); hp(x0 - 3, -3, fGul); } };
+    const tomte = vy2 => { if(vy2 !== 1){ const a = vy2 === 3 ? 0 : -5, b = vy2 === 3 ? 6 : 4; hr(a, b, 8, mVit); hr(a, b, 9, mVit); hr(a + 1, b - (vy2 === 3 ? 0 : 1), 10, mVit); hr(a + 2, b - 1, 11, mVit); hr(a + 3, b - 2, 12, mVit); if(vy2 === 3) hp(5, 7, mVit); else { hp(-3, 7, mVit); hp(-2, 7, mVit); hp(1, 7, mVit); hp(2, 7, mVit); hr(-1, 0, 8, fMun); } }
+      hr(-6, 5, 1, mVit); hr(-6, 5, 0, mVit); const mH = L.mat(ton(0xe0443c)); hr(-5, 4, -1, mH); hr(-5, 4, -2, mH); hr(-4, 3, -3, mH); hr(-2, 4, -4, mH); hr(0, 6, -5, mH); hr(5, 7, -4, mVit); hr(5, 7, -3, mVit); };
     const rosett = x => { hr(x - 3, x - 1, -3, mVit); hr(x + 1, x + 3, -3, mVit); hr(x - 3, x + 3, -2, mVit); hp(x - 3, -1, mVit); hp(x + 3, -1, mVit); hr(x - 1, x + 1, -1, mVit); L.ton(cx + x, ty - 2, 3); };
     const PR = [fRod, fBla, fGron, fGul], prick = pts => pts.forEach((q, i) => hp(q[0], q[1], sy === 'regnbage' ? REGN[(i + (fi >> 1)) % 6] : PR[i & 3]));
     const stj = (x, y) => { hp(x, y, fVit); hp(x - 1, y, fGul); hp(x + 1, y, fGul); hp(x, y - 1, fGul); hp(x, y + 1, fGul); };
@@ -177,13 +180,13 @@ function figL(o, W, H, OX, FY, bara){
       hp(1, 8, fKind); hp(0, 8, fKind); if(P.mun === 'oppen'){ hr(3, 4, 8, fMun); hp(3, 9, fMun); } else if(P.mun === 'glad'){ hp(4, 8, fMun); hp(3, 9, fMun); } else hp(4, 8, fMun);
       if(u.skagg){ hr(0, 4, 9, fHrD); hr(-1, 3, 10, fHrD); hp(-1, 8, fHrD); hp(4, 8, fHrD); }
       if(u.glas){ hr(1, 4, 4, fGl); hr(1, 4, 8, fGl); hp(1, 5, fGl); hp(1, 6, fGl); hp(1, 7, fGl); hp(0, 5, fGl); hp(-1, 5, fGl); hp(4, 5, fBlaL); }
-      if(sy === 'snuva'){ L.rect(cx + 4, ty + 6, 3, 2, fRod); hp(4, 6, fRodL); if(fi & 2) hp(6, 9, fBlaL); }
+      if(sy === 'snuva' || sy === 'gsnuva'){ L.rect(cx + 4, ty + 6, 3, 2, fRod); hp(4, 6, fRodL); if(fi & 2) hp(6, 9, fBlaL); }
       if(sy === 'frost'){ L.rect(cx + 4, ty + 6, 3, 2, fBla); hp(4, 6, fBlaL); hp(6, 8, fBlaL); hp(6, 9, fBlaL); }
       if(sy === 'blatunga'){ hr(3, 4, 8, fMun); hr(4, 6, 9, fBla); hr(5, 6, 10, fBla); hp(6, 11, fBla); hp(5, 9, fBlaL); }
       if(sy === 'tand'){ hp(5, 8, mSk); hp(5, 9, mSk); hr(3, 4, 8, fRodL); for(let r = -1; r <= 10; r++) hp(-1, r, mVit); for(let r = -1; r <= 10; r++) hp(0, r, mVit); rosett(-1); }
       if(sy === 'prickar' || sy === 'regnbage') prick([[0, 4], [4, 5], [-1, 8], [2, 9], [1, 6]]);
-      if(sy === 'glitter'){ [[0, 7], [1, 8], [4, 7], [-1, 8]].forEach((q, i) => hp(q[0], q[1], (fi + i) & 2 ? fGul : fVit)); if(fi & 2) stj(8, 2); else { hp(-9, 5, fVit); stj(8, 8); } }
-      hatt(); if(sy === 'kastrull') kastrull(true); if(sy === 'bula') bula(-3); host(false);
+      if(sy === 'glitter' || sy === 'gsnuva'){ [[0, 7], [1, 8], [4, 7], [-1, 8]].forEach((q, i) => hp(q[0], q[1], (fi + i) & 2 ? fGul : fVit)); if(fi & 2) stj(8, 2); else { hp(-9, 5, fVit); stj(8, 8); } }
+      hatt(); if(sy === 'kastrull') kastrull(true); if(sy === 'bula') bula(-3); if(sy === 'tomte') tomte(3); host(false);
     } else {
       const bak = vy === 1;
       if(f === 5) [[-4, 3, -5], [-6, 5, -4], [-7, 6, -3], [-8, 7, -2], [-8, 7, -1], [-9, 8, 0], [-9, 8, 1], [-9, 8, 2], [-9, 8, 3], [-9, 8, 4], [-9, 8, 5], [-8, 7, 6], [-8, 7, 7], [-7, 6, 8]].forEach(q => hr(q[0], q[1], q[2], mHr));
@@ -211,20 +214,20 @@ function figL(o, W, H, OX, FY, bara){
         else if(P.oga === 'snurr'){ E.forEach((x, i) => { const x0 = x - i; for(let r = 5; r < 8; r++) hr(x0, x0 + 2, r, fVit); const k = (fi + i * 2) & 3; hp(x0 + [0, 2, 2, 0][k], [5, 5, 7, 7][k], fOga); hp(x0 + 1, 6, fOga); hp(x0 + [1, 2, 1, 0][k], [5, 6, 7, 6][k], fOga); }); if(fi & 2) stj(-9, 1); else stj(8, 0); }
         else E.forEach(x => { for(let r = 5; r < 8; r++) hr(x, x + 1, r, fOga); hp(x, 5, fVit); hp(x + 1, 7, fIris); if(f !== 5 && f !== 6 && !u.glas) hr(x, x + 1, 4, fBryn); });
         if(P.oga !== 'halv'){ hr(-5, -4, 8, fKind); hr(3, 4, 8, fKind); }
-        const nasa = sy === 'snuva' || sy === 'frost', my = nasa ? 9 : 8; if(!nasa){ hp(0, 7, mSk); L.ton(cx, ty + 7, 3); }
+        const nasa = sy === 'snuva' || sy === 'gsnuva' || sy === 'frost', my = nasa ? 9 : 8; if(!nasa){ hp(0, 7, mSk); L.ton(cx, ty + 7, 3); }
         if(u.skagg){ hr(-4, 3, 9, fHrD); hr(-3, 2, 10, fHrD); hr(-2, 1, 8, fHrD); hp(-5, 8, fHrD); hp(4, 8, fHrD); hr(-1, 0, 9, fMun); }
         else if(sy === 'blatunga'){ hr(-2, 1, 8, fMun); hr(-1, 0, 9, fBla); hr(-1, 0, 10, fBla); hr(-1, 0, 11, fBla); hp(-1, 9, fBlaL); }
         else if(P.mun === 'oppen'){ hr(-2, 1, my, fMun); if(my === 8){ hr(-1, 0, 9, fMun); hr(-1, 0, 8, fVit); } }
         else if(P.mun === 'glad'){ hp(-2, 8, fMun); hp(1, 8, fMun); hr(-1, 0, 9, fMun); }
         else hr(-1, 0, my, fMun);
         if(u.glas){ E.forEach((x, i) => { const a = x - 1; hr(a, a + 3, 4, fGl); hr(a, a + 3, 8, fGl); for(let r = 5; r < 8; r++){ hp(a, r, fGl); hp(a + 3, r, fGl); } }); hr(-1, 0, 5, fGl); }
-        if(sy === 'snuva'){ hr(-1, 0, 6, fRod); hr(-2, 1, 7, fRod); hr(-1, 0, 8, fRod); hp(-1, 7, fRodL); if(fi & 2) hp(1, 9, fBlaL); if((fi & 7) === 5){ hp(-8, 6, fRodL); hp(7, 6, fRodL); } }
+        if(sy === 'snuva' || sy === 'gsnuva'){ hr(-1, 0, 6, fRod); hr(-2, 1, 7, fRod); hr(-1, 0, 8, fRod); hp(-1, 7, fRodL); if(fi & 2) hp(1, 9, fBlaL); if((fi & 7) === 5){ hp(-8, 6, fRodL); hp(7, 6, fRodL); } }
         if(sy === 'frost'){ hr(-1, 0, 6, fBla); hr(-2, 1, 7, fBla); hp(-1, 7, fBlaL); hp(0, 8, fBlaL); hp(0, 9, fBlaL); if(fi & 2){ hp(-8, 3, fBlaL); hp(7, 5, fVit); hp(8, 0, fBlaL); } else { hp(7, 2, fBlaL); hp(-8, 6, fVit); hp(-9, 0, fBlaL); } }
         if(sy === 'prickar' || sy === 'regnbage') prick([[-1, 4], [1, 5], [-2, 6], [-5, 7], [4, 6], [2, 9], [-3, 9], [4, 4]]);
-        if(sy === 'glitter'){ [[-2, 7], [1, 7], [-1, 5], [-5, 8], [4, 8], [3, 9]].forEach((q, i) => hp(q[0], q[1], (fi + i) & 2 ? fGul : fVit)); if(fi & 2) stj(8, 1); else stj(-9, 4); hp(fi & 2 ? -8 : 7, fi & 2 ? 9 : 8, fGulL); }
+        if(sy === 'glitter' || sy === 'gsnuva'){ [[-2, 7], [1, 7], [-1, 5], [-5, 8], [4, 8], [3, 9]].forEach((q, i) => hp(q[0], q[1], (fi + i) & 2 ? fGul : fVit)); if(fi & 2) stj(8, 1); else stj(-9, 4); hp(fi & 2 ? -8 : 7, fi & 2 ? 9 : 8, fGulL); }
       }
       if(sy === 'tand'){ for(let r = 0; r <= 8; r++){ hp(-6, r, mVit); if(r < 5 || bak) hp(5, r, mVit); } if(!bak){ for(let r = 5; r < 9; r++) hp(7, r, mVit); hr(-5, 6, 10, mVit); hp(6, 9, mVit); hp(-6, 9, mVit); } else hr(-6, 5, 6, mVit); hr(-5, 4, 0, mVit); rosett(0); }
-      hatt(); if(sy === 'kastrull') kastrull(false); if(sy === 'bula') bula(-2); host(bak);
+      hatt(); if(sy === 'kastrull') kastrull(false); if(sy === 'bula') bula(-2); if(sy === 'tomte') tomte(bak ? 1 : 0); host(bak);
     }
     if(sy === 'trott' || P.zzz) zzz(); if(sy === 'surr') bi(); if(sy === 'hicka') ringar();
   }

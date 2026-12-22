@@ -100,3 +100,9 @@ Alla 39 valda, en rad per del. Går ut i TestFlight 1.0 (4) medan 1.0 granskas.
 - **a4 + a5:** Ambulansen backar in i hallen genom en bred port, bakdörrarna öppnas och patienten rullas ut på en bår. Vaktmästaren har en mopp, och fläcken krymper.
 - **a6 + a7:** Vid ny nivå flyttar sig väggarna steg för steg med damm, sedan kommer stjärnan och rutan. När ett rum är klart faller ställningen, lampan tänds och skylten studsar.
 - **a8 + a9:** Glimt på saken och raden vid uppgradering, och den anställde hoppar till vid träning. Efter ett köp flyger diamanterna och dr Ingrid tackar med en lista på vad man fick.
+- **s1:** Julveckorna 15 dec–6 jan: snö, ljusslingor, granar, tre julsjukdomar med egen rad i journalen, och apoteket betalar +25 %.
+- **s2:** Tre botade ger en stjärna, tre stjärnor i en rad ger en prydnad till väntrummet (sex olika). Ny sällsynt sjukdom, Fnissfeber, så att julen får en hel rad.
+- **s3 + p1:** Dagens rond visas när spelaren kommer tillbaka: botade, arga, längsta kön och ett förslag med knapp. Ett nytt besök räknas efter 30 min i bakgrunden.
+- **s4:** Stora smittdagen från nivå 2, en gång om dagen, 3 min. Målet (14 + 4 per nivå) ger 20 diamanter, annars 5.
+- **p2 + p5–p7:** Startpaketet visar innehållet utan nedräkning. Guldstetoskopet står i målrutan en gång per nivå med myntmål. Första turbon är gratis från nivå 2. Teman provas 10 s i det egna rummet före köp.
+- **p3:** Nya händelser: minuter och arga per nivå, personal utan plats. `inget_golv` och köp per ruta fanns redan.
