@@ -47,7 +47,7 @@ async function byggSjukhus(pg) {
       for (const sak of R.saker) for (let k = 0; k < (R.station.includes(sak) ? 3 : 1); k++) { const p = v.platsForSak(S, r, sak); if (!p) break; S.saker.push({ id: S.nid++, sak, rum: r.id, x: p.x, y: p.y, tier: 1 + (k % 2) }); v.bygg(S); } }
     for (const r of S.rum) { const roll = d.RUM[r.typ].roll; if (roll && !v.personalI(S, r)) v.anstall(S, roll); }
     v.bygg(S); v.placeraPersonal(S); for (const e of SP.T.pers.values()) e.sover = false; SP.centrera(); S.mynt = 48250; S.dia = 185; S.hjartan = Array(30).fill(96);
-    for (const k of Object.keys(d.SJUK).slice(0, 17)) S.bok[k] = 1 + (k.length % 5);
+    for (const k of Object.keys(d.SJUK)) S.bok[k] = 1 + (k.length % 5);   // alla kända, annars öppnas rutan om en ny sjukdom mitt i bilden
     S.gava.senast = ''; S.turboTill = Date.now() + 15 * 60e3; SP.spara();
   });
 }
@@ -79,14 +79,14 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     }
     const mapp = path.join(ROT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(mapp, { recursive: true });
     for (const f of fs.readdirSync(mapp)) if (f.startsWith('iphone69-')) fs.unlinkSync(path.join(mapp, f));
-    const raa = []; const bild = async (vanta) => { await pg.waitForTimeout(vanta); raa.push(await pg.screenshot()); };
+    const raa = []; const bild = async (vanta) => { await pg.waitForTimeout(vanta); await ev(() => { window.SPEL.C.toast = []; }); await pg.waitForTimeout(40); raa.push(await pg.screenshot()); };
     // 1 + 2: roliga sjukdomar i alla rum, ingen turbo så att läkarna hinner synas i arbete
     const ROLIGA = ['regnbage', 'ballong', 'prickar', 'glitter', 'frostnasa', 'benbrott', 'blatunga', 'tandvark', 'hicka', 'bubbelmage', 'feber', 'snuva', 'vrickad', 'gaspsjuka'];
     const fyll = (n) => ev(async ([l, n]) => { const v = await import('./js/varld.js'), SP = window.SPEL, S = SP.S(), T = SP.T; T.guideSpawnStopp = true; for (let i = 0; i < n; i++) v.nyPatient(S, T, l[(i + (window.nr = (window.nr || 0) + 1)) % l.length]); }, [ROLIGA, n]);
-    const ren = () => ev(() => { const SP = window.SPEL; SP.C.modal = null; SP.T.flackar = []; for (const q of SP.T.pat) q.nojd = Math.max(q.nojd, 90); SP.S().smitt = new Date(Date.now()).toISOString().slice(0, 10); });
+    const ren = () => ev(() => { const SP = window.SPEL; SP.C.modal = null; SP.C.toast = []; SP.T.flackar = []; for (const q of SP.T.pat) q.nojd = Math.max(q.nojd, 90); SP.S().smitt = new Date(Date.now()).toISOString().slice(0, 10); });
     for (let i = 0; i < 6; i++) { await fyll(3); await pg.waitForTimeout(3600); await ren(); } await ev(() => { window.SPEL.S().turboTill = 0; }); await pg.waitForTimeout(5000); await ren();
     await ev(() => { const SP = window.SPEL, u = SP.S().rum.find((r) => r.typ === 'reception'); SP.centrera(); }); await bild(300);
-    const zoom = await pg.screenshot({ scale: 'device' }); raa.push(zoom);            // 2 beskärs till en närbild på det patienttätaste stället nedan
+    await ren(); await pg.waitForTimeout(60); const zoom = await pg.screenshot({ scale: 'device' }); raa.push(zoom);            // 2 beskärs till en närbild på det patienttätaste stället nedan
     const plats = await ev(() => { const SP = window.SPEL, P = SP.T.pat.filter((q) => q.y !== undefined).map((q) => [q.x - SP.cam.x, q.y - SP.cam.y]).filter(([x, y]) => x > 20 && x < 420 && y > 300 && y < 800); let b = [220, 520], bn = -1; for (const [x, y] of P) { const n = P.filter(([a, c]) => Math.abs(a - x) < 90 && Math.abs(c - y) < 150).length; if (n > bn) { bn = n; b = [x, y]; } } return b; });
     // 3: nivå 9 med alla rum
     await ev(async () => { const v = await import('./js/varld.js'), d = await import('./js/data.js'), pl = await import('./js/plan.js'), SP = window.SPEL, S = SP.S(), T = SP.T; for (let i = 0; i < 4; i++) { SP.nastaNiva(true); SP.C.modal = null; }
