@@ -81,3 +81,5 @@ Provkört i Playwright vid 390×844 (sv, en) och 430×932 (de), som ny spelare, 
 - Tornsida med före och efter: https://kingensdator.taildec823.ts.net/rapport/hospital-tycoon-pixel-clinic-omritning/ (byggs med `python tools/omritsida.py`).
 - Siffrorna 5 och 2 i Pixelify Sans såg ut som S eller 8 ($5.99 kunde läsas som $8.99), och B såg ut som G. 5, 2, B och Z är omritade med `tools/femman.py` (OFL-licensen tillåter det).
   Därför blev det bygge 3 i stället för bygge 2. Andra spel med samma typsnitt har samma fel.
+- 2026-12-22: Apprapporten för 1.0 (3) är klar: https://kingensdator.taildec823.ts.net/rapport/hospital-tycoon-pixel-clinic/ (39 förslag, 37 som självuppdatering). Ingen kod ändrad.
+  Största felet: personalen saknar plats i rummen och ställer sig i entrén (startrummets skrivbord står i vägen, och 7 av 8 i det möblerade nivå 5-sjukhuset). En nyanställd läkare i ett sådant rum gör rummet stängt tills appen startas om.

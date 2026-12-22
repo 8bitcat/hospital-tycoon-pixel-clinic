@@ -21,7 +21,7 @@
 
 ## Öppna frågor
 - Inga beslut väntar på Carl.
-- Apprapporten för 1.0 beställdes i tornet 22 dec cirka 21:15 (`/rapport/hospital-tycoon-pixel-clinic/`). Beställ den inte igen. Förslagen byggs till TestFlight så länge 1.0 granskas.
+- Apprapporten för 1.0 är klar (22 dec): https://kingensdator.taildec823.ts.net/rapport/hospital-tycoon-pixel-clinic/ . Beställ den inte igen. Vänta på Carls val av förslag. Börja med personalens plats (u1, u2). Så länge 1.0 granskas byggs ändringar bara till TestFlight som bygge 4, inte som självuppdatering. Verktyg: `kontrolltorn/app/rapporter/_verktyg/hospital/`.
 - Nysljudet är syntljud. Ett nytt (cirka 0,5 s) kan göras med `tools/ljud/gen_hc_sfx.py`. Det brådskar inte.
 
 ## Var bevisen finns
