@@ -1,14 +1,14 @@
 # Grafiken i Hospital Tycoon: Pixel Clinic – kontraktet mellan grafik.js och spel.js
 
 Stilen är Drömgården-stilen (`C:\Users\palss\.claude\rules\pixelstil.md`, `D:\GamesProjects\grafikstilar\dromgarden\README.md`).
-Allt ritas i kod med `window.ARK` (`js/kit.js`: `ARK.Pix`, `ARK.PAL`, `P.kontur()`, `P.skugga()`) och figurerna med
-`window.FIGUR` (`js/figur.js`). 1 bildpunkt (bp) = 2×2 CSS-pixlar överallt. En ruta = 16 bp = 32 CSS-px.
+Allt ritas i kod med `window.ARK` (`js/kit.js`). Sedan omritningen 22 dec 2026 ligger koden i `js/rita/`: `bas.js` (5-tonsramper
+[glans, ljus, bas, skugga, djup] och formerna), `glyfer.js` (småbilder), `miljo.js`, `saker.js`, `figur.js` och `ui.js`. `grafik.js` samlar exporterna. 1 bildpunkt (bp) = 2×2 CSS-pixlar överallt. En ruta = 16 bp = 32 CSS-px.
 Innehållet (id:n för rum, saker, sjukdomar och roller) står i `js/data.js`.
 
 Sjukhuset ses **snett uppifrån i genomskärning** (som Drömgårdens gård): golv i rutnät, rum med en hög bakvägg
 (fasaden syns), tunna sidoväggar och en låg främre vägg med en dörr. Varma trägolv i korridorerna, mintgröna
 kakelväggar i rummen, läkare i gräddvita rockar med stetoskop, sjuksköterskor i mintgrönt, patienter med tydliga och
-harmlösa sjukdomstecken (röd näsa, gips, prickar). Rött kors på fasaden, krukväxter, en kaffeautomat i väntrummet.
+harmlösa sjukdomstecken (röd näsa, gips, prickar). Grönt vårdkors på fasaden (aldrig rött), krukväxter, en kaffeautomat i väntrummet.
 Konceptets palett: `#2a1c1e` (kontur), `#5f8f7e` (mint/kakel mörk), `#fff1dc` (grädde), `#e0574a` (korsets röda), `#f2b84b` (guld).
 **Inget blod, inga sprutor, inget läskigt** (4+).
 
@@ -21,23 +21,23 @@ Alla funktioner som ger en bild returnerar en **cachad canvas i bildpunkter** (1
 | `G.rit(g, c, x, y)` | ritar canvasen `c` ×2 med övre vänstra hörnet på CSS-px (x, y), avrundat till jämna px, utan utjämning |
 | `G.ritFot(g, c, cx, by)` | samma, förankrad i underkant–mitt (cx = mitten, by = underkanten, CSS-px) |
 | `G.ute(x, y)` | 16×16 gräsruta (x, y = rutans index, variant via `ARK.hash`) |
-| `G.gata(typ, x, y)` | 16×16: `'gata'` (asfalt), `'trottoar'` (plattor), `'linje'` (asfalt med vit mittlinje), `'infart'` (asfalt med gula pilar) |
+| `G.gata(typ, x, y)` | 16×16: `'gata'` (asfalt), `'trottoar'` (plattor), `'linje'` (asfalt med vit mittlinje), `'infart'` (gula pilar), `'matta'` (entrén), `'kant'`, `'zebra'`, `'zebrakant'` |
 | `G.korridor(x, y, niva)` | 16×16 korridorgolv. Nivå 0–9 (data.js NIVAER) blir finare: slitna brädor → ljust trä → ljust linoleum med prickar → kakel → marmor |
-| `G.ytterVagg(fb, fh, niva)` | ytterväggen runt golvet: canvas `(fb*16+8) × (fh*16+28)`. Golvrutan (0,0) ligger på bp (4, 24). Bakväggens fasad 24 bp hög ovanför golvet (tegel eller puts enligt nivån, fönster, en skylt med rött kors i mitten), sidoväggar 4 bp. **Golvet ritas inte** (genomskinligt där). Nedersta väggen tas inte med här |
-| `G.ytterFram(fb, niva)` | den främre väggremsan `(fb*16+8) × 8` med entrén: glasdörrar en ruta breda vid ruta `floor(fb/2)` (öppning). Ritas efter figurerna, med överkanten vid golvets nederkant − 2 bp |
-| `G.rumBak(typ, b, h, tema, niva)` | ett rum: canvas `(b*16) × (h*16)`. Rummets eget golv (typ och tema), bakväggen i översta rutraden (väggfasad 16 bp hög med list, kakel/tapet efter typ och tema), sidoväggar 2 bp. Nedre kanten lämnas öppen (rumFram ritar den) |
-| `G.rumFram(typ, b, tema)` | nedre väggremsan `(b*16) × 6` med dörrkarm och en öppning (dörr) vid ruta `floor(b/2)`. Ritas efter figurerna, överkant vid rummets nederkant − 4 bp |
-| `G.rumSkylt(typ)` | liten skylt 16×12 med rumstypens bild, hänger mitt på bakväggen |
+| `G.ytterVagg(fb, fh, niva)` | ytterväggen runt golvet: canvas `(fb*16+8) × (fh*16+4+FASAD)`. Golvrutan (0,0) ligger på bp (4, FASAD), FASAD = 36. Bakväggens fasad 36 bp hög ovanför golvet (tegel eller puts enligt nivån, fönster, en skylt med grönt vårdkors i mitten), sidoväggar 4 bp. **Golvet ritas inte** (genomskinligt där). Nedersta väggen tas inte med här |
+| `G.ytterFram(fb, niva, ex)` | den främre väggremsan `(fb*16+8) × 10` med entrén: glasdörrar en ruta breda vid ruta `ex` (öppning). Ritas efter figurerna, med överkanten vid golvets nederkant − 2 bp |
+| `G.rumBak(typ, b, h, tema, niva)` | ett rum: canvas `(b*16) × (h*16+KRON)`, ritas KRON (4) bp ovanför rummets övre kant. Rummets eget golv (typ och tema), bakväggen i översta rutraden (väggfasad 16 bp hög med list, kakel/tapet efter typ och tema), sidoväggar 2 bp. Nedre kanten lämnas öppen (rumFram ritar den) |
+| `G.rumFram(typ, b, tema)` | nedre väggremsan `(b*16) × 13` med dörrkarm och en öppning (dörr) vid ruta `floor(b/2)`. Ritas efter figurerna, överkant vid rummets nederkant − FRAMUPP (6) bp |
+| `G.rumSkylt(typ)` | liten skylt 16×14 med rumstypens bild, hänger mitt på bakväggen |
 | `G.byggplats(b, h, fi)` | rum under byggnad: avspärrningsband, byggställning, en kon, lite damm (fi 0–3), `(b*16) × (h*16)` |
 | `G.sak(id, tier, fi)` | en sak ur `SAKER`: canvas `(b*16) × (h*16+16)`, nederkanten = rutornas nederkant (högst 16 bp över rutorna). tier 0–2 = enkel/bättre/lyx (synligt finare). fi 0–3 för det som rör sig (fiskar, tv, monitor, centrifug, ballonger, lampa). Markskugga under |
-| `G.sakIkon(id)` | 16×16 ikon av saken till menyerna (egen ritning, aldrig nerskalad) |
+| `G.sakIkon(id)` | 20×20 platta med ett utsnitt av den riktiga saken i samma pixelstorlek |
 | `G.figur(g, o, x, y)` | ritar en person med fötterna på CSS-px (x, y). `o = { roll, look, anim, dir, fi, symptom, frisk, bebis }` – se nedan |
 | `G.portratt(roll, look)` | 20×20 porträtt (huvud och axlar) till personalmenyn |
 | `G.LOOKS` | `{ patient, barn, lakare, skoterska, reception, vaktmastare }` = antal utseenden per roll |
 | `G.ikon(namn)` | 16×16 ikon, se listan nedan |
 | `G.bubbla(namn)` | pratbubbla 18×18 (gräddvit, 1 bp kant, spets nertill) med en liten bild 10×10: `'sjuk_<symptom>'`, `'rum_<typ>'`, `'hjarta'`, `'arg'`, `'zzz'`, `'utrop'`, `'mynt'`, `'kaffe'`, `'wc'`, `'bebis'` |
 | `G.journal(w, h)` | HUD:en överst, w×h bp: en journaltavla (skrivplatta i trä med metallklämma upptill mitt, papper med svaga linjer) |
-| `G.panel(w, h, typ)` | ruta/meny: `'papper'` (gräddvitt ark med mintgrön rubrikremsa och tejp i hörnen), `'mint'` (mintgrönt kort), `'mork'` (mörk liten tooltip) |
+| `G.panel(w, h, typ)` | ruta/meny: `'papper'` (ark med kakelrubrik, 26 bp hög, ljus text), `'blad'` (utan rubrik), `'mint'` (mintgrönt kort), `'mork'` (mörk liten tooltip) |
 | `G.bricka(w, h)` | brickan nederst där de runda knapparna ligger (mintgrönt kakel med trälist upptill) |
 | `G.rundKnapp(d, farg, nere)` | rund knapp, diameter d bp, med «läpp» (mörkare underkant) som försvinner när `nere`. farg: `'rod' 'mint' 'gul' 'bla' 'gra' 'vit'` |
 | `G.knapp(w, h, farg, nere)` | rundad rektangulär knapp med läpp, samma färger |
@@ -53,10 +53,9 @@ Alla funktioner som ger en bild returnerar en **cachad canvas i bildpunkter** (1
 | `G.ledig(ok)` | 16×16 markering av en ruta vid placering (grön om ok, röd annars), halvgenomskinlig |
 | `G.ram(b, h, ok)` | streckad ram runt ett rum/en sak som placeras, b×h rutor, grön/röd |
 | `G.puff(fi)` | 24×16 dammoln när något blir klart (fi 0–3) |
-| `G.trad(v)`, `G.buske(v)`, `G.lykta()`, `G.bank()`, `G.blomrabatt(v)` | utemiljön: träd ca 26×34, buske 16×12, lyktstolpe 8×28, parkbänk 18×12, rabatt 16×10 |
-| `G.bil(v, fi)` | en bil sedd uppifrån-framifrån som kör nedåt/uppåt på gatan, ca 18×26 |
-| `G.ambulans(fi, blink)` | ambulansen (vit, rött kors, blått ljus som blinkar när `blink`), ca 22×30, kör uppifrån-framifrån |
-| `G.helikopter(fi)`, `G.helipad()` | ambulanshelikoptern (rotor snurrar, fi 0–3) ca 40×32 och platta 40×40 (köpet) |
+| `G.trad(v)` (0–3), `G.buske(v)`, `G.hack(v, slut)`, `G.lykta()`, `G.bank()`, `G.blomrabatt(v)`, `G.kruka()` | utemiljön, ritas med `ritFot` |
+| `G.ambulans(fi, blink)` | ambulansen (vit, rött kors, blått ljus som blinkar när `blink`), 28×40, kör uppifrån-framifrån |
+| `G.helikopter(fi)`, `G.helipad()` | ambulanshelikoptern (rotor snurrar, fi 0–3) 48×36 och platta 48×46 (köpet) |
 | `G.appikon()` | 64×64 bp, appikonen (förstoras ×16 till 1024×1024 RGB utan alfa) |
 | `G.splash()` | 96×96 bp, startbilden (förstoras ×28 till 2688 och läggs mitt på 2732×2732) |
 

@@ -71,3 +71,11 @@ Provkört i Playwright vid 390×844 (sv, en) och 430×932 (de), som ny spelare, 
 - job-000356 är klar: 3 låtar och 13 effekter (2eb7160). Nysljudet blev 0,13 s, och urvalet underkände det. Det är borttaget ur
   manifestet, så nysningen spelar syntljudet (ljud.js) tills ett nytt nysljud görs. Ljuden går ut som självuppdatering
   1.0.1 när 1.0 är READY_FOR_SALE (HANDOVER.md).
+
+## 22 dec – omritningen (OMRITNING.md)
+- All grafik är omritad i kod i spelets egen stil: `spel/js/rita/{bas,glyfer,miljo,saker,figur,ui}.js`. `grafik.js` exporterar bara vidare.
+  En bildpunkt är 2×2 CSS-punkter överallt, med mörka färgade konturer. Vårdkorset är fortfarande grönt.
+- 1.0 ligger hos Apple, så inskicket är orört (bygge 1). Den nya grafiken ligger i TestFlight som **1.0 (2)**: VALID, IN_BETA_TESTING, Carl INSTALLED.
+- Nya App Store-bilder på 15 språk, ny appikon och ny granskningsbild för köpen är gjorda men inte uppladdade, eftersom versionen granskas.
+- Likhetskollen körs mot `<spelet>/spel` (roten ger 0 filer och säger därför inget): 20 % som mest (dromgarden-app), Hotel 11 %. Gränsen är 30 %.
+- Tornsida med före och efter: https://kingensdator.taildec823.ts.net/rapport/hospital-tycoon-pixel-clinic-omritning/ (byggs med `python tools/omritsida.py`).
