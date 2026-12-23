@@ -135,7 +135,7 @@ function vaxtTick(dt){
 }
 export function nastaNiva(tvinga){
   if(S.niva >= NIVAER.length - 1 || (tvinga !== true && !nivaKlar())) return;
-  const [fb0, fh0] = NIVAER[S.niva].golv; S.niva++; const [fb1, fh1] = NIVAER[S.niva].golv, dy = fh1 - fh0;
+  const [fb0, fh0] = NIVAER[S.niva].golv; S.niva++; S.dag.nytt = true; const [fb1, fh1] = NIVAER[S.niva].golv, dy = fh1 - fh0;
   for(const r of S.rum) r.y += dy; for(const s of S.saker) s.y += dy;
   const st0 = S.nivaStat; S.nivaStat = { bota: 0, mynt: 0, akut: 0, sjuk: {} };
   T.pat = []; T.upp.clear(); T.flackar = []; T.amb = null;
@@ -186,7 +186,7 @@ const krokar = {
   botad(p, n, nojd){
     mynt(n); S.hjartan = [...S.hjartan.slice(-29), nojd]; S.tot.bota++; S.nivaStat.bota++; S.dag.st.bota++;
     S.nivaStat.sjuk[p.sjuk] = (S.nivaStat.sjuk[p.sjuk] || 0) + 1; S.dag.st.sjuk[p.sjuk] = (S.dag.st.sjuk[p.sjuk] || 0) + 1;
-    const ny = !S.bok[p.sjuk]; S.bok[p.sjuk] = (S.bok[p.sjuk] || 0) + 1;
+    const ny = !S.bok[p.sjuk]; if(ny) S.dag.nytt = true; S.bok[p.sjuk] = (S.bok[p.sjuk] || 0) + 1;
     if(p.akut){ S.nivaStat.akut++; S.tot.akut++; S.dag.st.akut++; if(p.akutTid > 0){ S.dia += 2; fx({ typ: 'dia', x: p.x, y: p.y - 60, v: 2 }); } P.h('akut_klar'); }
     fx({ typ: 'mynt', x: p.x, y: p.y - 50, v: n }); fx({ typ: 'hjarta', x: p.x + 14, y: p.y - 40, v: nojd, liv: 1.2 });
     flyg(p.x - cam.x, p.y - 50 - cam.y, 'mynt', 0.15);

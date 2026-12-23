@@ -308,9 +308,15 @@ export function steg(S, T, dt, h){
       nyPatient(S, T, valjSjuk(S, nu));
     }
     // dagens sällsynta patient (samlarboken), efter en minuts spel
-    if(S.sallsynt.datum !== dagStr(nu) && T.tid > 60 && rec){
+    // Hann en ny sällsynt inte bli botad (spelaren stängde, eller patienten gick hem) kommer den tillbaka samma dag, högst tre gånger.
+    const sl = S.sallsynt, igen = sl.datum === dagStr(nu) && sl.sjuk && !S.bok[sl.sjuk] && (sl.igen || 0) < 3 && !T.pat.some((p) => p.sjuk === sl.sjuk);
+    if((sl.datum !== dagStr(nu) || igen) && T.tid > 60 && rec){
       const kand = Object.keys(SJUK).filter((k) => SJUK[k].sallsynt && SJUK[k].niva <= S.niva && SJUK[k].vag.every((t) => harRum(S, t)));
-      if(kand.length){ const dagnr = Math.floor(nu / 864e5), nya = kand.filter((q) => !S.bok[q]), l = nya.length ? nya : kand, k = l[dagnr % l.length];   // helst en som inte finns i journalen än
+      // De fem sista som saknas i journalen sparas till dagar då inget annat är nytt: då väntar vi högst tre minuters spel på något nytt, sedan kommer en av dem.
+      const osedda = Object.keys(SJUK).filter((k) => SJUK[k].sallsynt && !S.bok[k]).length, nya = kand.filter((q) => !S.bok[q]), sedda = kand.filter((q) => S.bok[q]), spara = nya.length && sedda.length && osedda <= 5, d = S.dag || {};
+      const vanta = spara && !d.nytt && (d.sallVantan = (d.sallVantan || 0) + dt) < 180;
+      if(igen){ sl.igen = (sl.igen || 0) + 1; if(kand.includes(sl.sjuk)){ nyPatient(S, T, sl.sjuk); h.fx?.('sallsynt'); } }
+      else if(kand.length && !vanta){ const l = spara && d.nytt ? sedda : nya.length ? nya : kand, k = l[Math.floor(nu / 864e5) % l.length];
         S.sallsynt = { datum: dagStr(nu), sjuk: k, kommit: false };
         nyPatient(S, T, k); h.fx?.('sallsynt'); }
     }

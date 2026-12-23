@@ -94,7 +94,7 @@ export const RUM = {
     saker: ['synstol', 'syntavla', 'glasogonhylla', 'vaxt'], station: ['synstol'] },
   skanner: { namn: ['Scanner Room', 'Skannerrum'], roll: 'skoterska', storlek: [[5, 4], [5, 4], [5, 5], [6, 5]], pris: 85000, byggtid: 14400, tid: 8, max: 1,
     saker: ['skanner', 'skarm', 'vaxt'], station: ['skanner'] },
-  bb: { namn: ['Maternity Ward', 'BB'], roll: 'skoterska', storlek: [[4, 3], [5, 4], [6, 4], [6, 5]], pris: 160000, byggtid: 21600, tid: 12, max: 2,
+  bb: { namn: ['Maternity Ward', 'BB'], roll: 'skoterska', storlek: [[4, 3], [5, 4], [6, 4], [6, 5]], pris: 190000, byggtid: 21600, tid: 12, max: 2,
     saker: ['bbsang', 'vagga', 'blommor', 'vaxt'], station: ['bbsang'] },
 };
 export const RUMORDNING = ['reception', 'vantrum', 'unders', 'apotek', 'wc', 'labb', 'rontgen', 'gips', 'tand', 'cafe', 'barn', 'vardsal', 'akut', 'ambulans', 'operation', 'personalrum', 'ogon', 'skanner', 'bb'];
