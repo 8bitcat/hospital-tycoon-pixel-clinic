@@ -5,7 +5,8 @@
 //   node asc/asc-gamecenter.mjs skapa             slå på Game Center och skapa/uppdatera topplistor, prestationer, texter
 //   node asc/asc-gamecenter.mjs bilder [mapp]     prestationsbilderna (<id>.png 1024×1024, standard app/store/gamecenter,
 //                                                       ritade av gamecenter-bilder.py); klara hoppas över, --om byter alla
-//   node asc/asc-gamecenter.mjs koppla <version>  Game Center på appversionen + topplistor/prestationer med i inskicket
+//   node asc/asc-gamecenter.mjs koppla <version>  Game Center på appversionen
+//   node asc/asc-gamecenter.mjs skicka <inskick>   lägger topplistans version i inskicket (efter asc-app.mjs skicka --forbered)
 // Id:na här och i spel/js/plattform.js (TOPPLISTA) måste vara samma. Ett vendorIdentifier kan aldrig återanvändas efter att det
 // tagits bort hos Apple – byt aldrig namn på dem.
 import fs from 'fs';
@@ -198,20 +199,17 @@ if (cmd === 'koppla') {
       return gv.id;
     });
   } else console.log(`✓ Game Center finns redan på version ${a1} (${gv.id})`);
+  // inga gameCenterLeaderboardReleases här: ett sådant utkast stoppar topplistans version (CANNOT_ADD_TO_REVIEW_HAVE_DRAFT_RELEASES)
   const d = await detalj();
-  for (const [typ, lista, relTyp] of [['gameCenterLeaderboards', TOPPLISTOR, 'gameCenterLeaderboard'], ['gameCenterAchievements', PRESTATIONER, 'gameCenterAchievement']]) {
-    const finns = await alla(`/v1/gameCenterDetails/${d.id}/${typ}?limit=200`);
-    const slapptyp = relTyp + 'Releases';
-    const slappta = new Set();
-    try { for (const r of await alla(`/v1/gameCenterDetails/${d.id}/${typ === 'gameCenterLeaderboards' ? 'leaderboardReleases' : 'achievementReleases'}?limit=200&include=${relTyp}`)) slappta.add(r.relationships?.[relTyp]?.data?.id); } catch { /* inga än */ }
-    for (const x of lista) {
-      const o = finns.find((f) => f.attributes.vendorIdentifier === x.id);
-      if (!o) { console.log(`✗ ${x.id} finns inte – kör skapa`); process.exitCode = 1; continue; }
-      if (slappta.has(o.id)) { console.log(`✓ ${x.id} redan med`); continue; }
-      await steg(`${x.id} med i inskicket`, async () => {
-        await call('POST', `/v1/${slapptyp}`, { data: { type: slapptyp, relationships: { gameCenterDetail: rel('gameCenterDetails', d.id), [relTyp]: rel(typ, o.id) } } });
-        return 'ok';
-      });
-    }
+  for (const r of await alla(`/v1/gameCenterDetails/${d.id}/leaderboardReleases?limit=50`)) if (r.attributes.live === false) await steg('gammalt utkast för topplistan borttaget', async () => { await call('DELETE', `/v1/gameCenterLeaderboardReleases/${r.id}`); return r.id; });
+  console.log('nästa: asc-app.mjs skicka --forbered, sedan skicka <id> här, sedan asc-app.mjs skicka');
+}
+if (cmd === 'skicka') {
+  // koppla räcker inte: topplistans version måste ligga som en egen post i samma reviewSubmission som appversionen
+  if (!a1) throw new Error('ange inskickets id');
+  const d = await detalj();
+  for (const x of await alla(`/v1/gameCenterDetails/${d.id}/gameCenterLeaderboardsV2?limit=50`)) for (const v of await alla(`/v2/gameCenterLeaderboards/${x.id}/versions?limit=20`)) {
+    if (!['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED'].includes(v.attributes.state)) { console.log(`- ${x.attributes.vendorIdentifier}: ${v.attributes.state}`); continue; }
+    await steg(`${x.attributes.vendorIdentifier} i inskicket`, async () => { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', a1), gameCenterLeaderboardVersion: rel('gameCenterLeaderboardVersions', v.id) } } }); return v.id; });
   }
 }

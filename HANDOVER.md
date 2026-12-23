@@ -2,14 +2,9 @@
 
 ## Läget nu
 - **1.0 är ute i App Store.** 1.0.1 är släppt som självuppdatering.
-- **1.1 är nästa version** (id 0876d6b4-6181-4c18-921c-cc98ce7f4ee6, AFTER_APPROVAL). Texter och granskningsanteckning är uppladdade, topplistan är kopplad.
-  Bygge 6 (job-000459, loggen `tools/out/bygg.log`) är det som skickas in. Bygge 5 är VALID men saknar fjällsjukhuset.
-- **Apprapporten:** alla 39 förslagen är byggda. s8 och p4 bockas av när 1.1 är inskickad.
-
-## Inskicket, i ordning
-1. `node asc/asc-testflight.mjs --bundle io.eightbitcat.hospitaltycoonpixelclinic` (IN_BETA_TESTING och Carl ACCEPTED/INSTALLED).
-2. `node asc/asc-app.mjs bilder --om` tills alla 15 språk är klara (den hoppar över färdiga), sedan `bygge` och `koll`.
-3. `node asc/asc-app.mjs skicka`. Sedan `framsteg.mjs --klar s8,p4` och `klart.mjs --typ inskick`.
+- **1.1 (bygge 6) är hos App Review sedan 23 dec natten:** WAITING_FOR_REVIEW, AFTER_APPROVAL, inskick 610c4acd, med topplistan hospital_vecka. Rör inte inskicket.
+  Bygge 6 är IN_BETA_TESTING och Carl INSTALLED.
+- **Apprapporten:** alla 39 förslagen är byggda och avbockade.
 
 ## När jag väcks
 - **1.1 godkänd:** nästa självuppdatering är 1.1.1 (`node tools/slapp.mjs 1.1.1 "<titel>"`).

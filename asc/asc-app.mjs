@@ -353,6 +353,7 @@ async function skicka() {
     catch (e) { throw new Error(`köpet ${iap.attributes.productId} kunde inte läggas i inskicket – skickar INTE: ${e.message.replace(/\s+/g, ' ').slice(0, 400)}`); }
   }
   // 4. skicka
+  if (args.includes('--forbered')) { console.log(`✓ förberett, inte skickat: ${rs.id}`); return; }
   await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
   console.log(`✓ inskickad till App Review: ${v.attributes.versionString} med bygge ${b.data.attributes.version}`);
 }

@@ -120,3 +120,6 @@ Alla 39 valda, en rad per del. Går ut i TestFlight 1.0 (4) medan 1.0 granskas.
   köp, journal, läkare och teman delas. Patienterna betalar dubbelt där, så att det går fortare än första gången.
   Sjukhuset man lämnar fortsätter tjäna mynt med samma tak som kassan. Nivån kompisarna ser räknas vidare från 10.
 - **1.1 får med alla 39 förslagen.** s7 var tänkt som självuppdatering efter godkännandet, men den hann bli klar före inskicket.
+- **Inskicket av 1.1 gjordes om en gång:** första inskicket (1a3b7414) saknade topplistan, så det drogs tillbaka efter några
+  minuter och ersattes av 610c4acd med både appen och topplistan. Verktygen är rättade, ordningen står i asc-gamecenter.mjs.
+- Namnet behålls (spelet finns inte i NAMNVAL.md). Inga priser är ändrade.
