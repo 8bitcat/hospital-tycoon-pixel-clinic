@@ -24,7 +24,7 @@ if(!S) S = nyttSpel();
 valjOrt(S.ort | 0);
 // Sparfiler före 1.1.1: kassan räknades in i farten, så S.takt kunde bli hur stor som helst. Mynten behålls, farten rättas.
 let gammalKassa = false;
-if(befintlig && !S.bal){ gammalKassa = true; if(S.kop.helikopter || S.kop.helasjukhuset) S.heliForr = true; }
+if(befintlig && !S.bal){ gammalKassa = true; if(S.kop.helikopter || S.kop.helasjukhuset) S.heliForr = true; S.gamlaMal = { [S.ort | 0]: S.niva, ...(S.park ? { [S.ort ? 0 : 1]: S.park.niva } : {}) }; }
 S.bal = 1;
 for(const o of [S, S.tot, S.nivaStat, S.park, S.park?.nivaStat]) if(o && !Number.isFinite(o.mynt)) o.mynt = 1e300;   // för stort för sparfilen blev null
 S.takt = rimligTakt(S.takt, S, S.ort | 0, S.kop); if(S.park) S.park.takt = rimligTakt(S.park.takt, S.park, S.ort ? 0 : 1, S.kop);
@@ -78,9 +78,10 @@ export function uppdragVarde(u){ const st = S.dag.st; return u.typ === 'bota' ? 
 export const uppdragKlart = () => S.dag.uppdrag.filter((u) => !u.tagen && uppdragVarde(u) >= u.n).length;
 export const gavaKlar = () => S.gava.senast !== dagStr();
 
+const botaMal = (m) => m.forr && S.gamlaMal?.[S.ort | 0] === S.niva ? m.forr : m.n;
 export function malVarde(m){
   switch(m.typ){
-    case 'bota': return [S.nivaStat.bota, m.n];
+    case 'bota': return [S.nivaStat.bota, botaMal(m)];
     case 'rum': return [S.rum.some((r) => r.typ === m.rum && rumKlart(r)) ? 1 : 0, 1];
     case 'nojd': return [hjartan(S), m.n];
     case 'saker': return [S.saker.length, m.n];
@@ -93,7 +94,7 @@ export function malVarde(m){
 }
 export function malText(m){
   switch(m.typ){
-    case 'bota': return L(['Cure {0} patients', 'Bota {0} patienter'], m.n);
+    case 'bota': return L(['Cure {0} patients', 'Bota {0} patienter'], botaMal(m));
     case 'rum': return L(['Build: {0}', 'Bygg: {0}'], L(RUM[m.rum].namn));
     case 'nojd': return L(['Reach {0} % happiness', 'Nå {0} % nöjdhet'], m.n);
     case 'saker': return L(['Place {0} items', 'Ställ ut {0} saker'], m.n);

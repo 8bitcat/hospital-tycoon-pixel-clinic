@@ -10,6 +10,7 @@ export const RUTA = 32;          // en ruta = 16 bildpunkter = 32 CSS-pixlar (1 
 // mal = tre mål som ska klaras för att gå vidare. Typerna: bota (antal patienter totalt på nivån), rum (ett rum av typen
 // finns), nojd (hjärtan i procent), saker (antal saker utställda), sjuk (en viss sjukdom botad på nivån), mynt (intjänat
 // på nivån), personal (antal anställda), akut (akutfall klarade).
+// forr = patientmålet före 1.1.1: den nivå en spelare redan var inne på behåller det (S.gamlaMal i spel.js).
 export const NIVAER = [
   { namn: ['Corner Clinic', 'Hörnmottagningen'], golv: [8, 9], steg: 1, tier: 0, personal: 4, nya: ['reception', 'vantrum', 'unders', 'apotek'],
     mal: [{ typ: 'bota', n: 12 }, { typ: 'rum', rum: 'apotek' }, { typ: 'saker', n: 8 }] },
@@ -20,17 +21,17 @@ export const NIVAER = [
   { namn: ['Harbour Clinic', 'Hamnkliniken'], golv: [11, 15], steg: 2, tier: 1, personal: 10, nya: ['tand', 'cafe'],
     mal: [{ typ: 'bota', n: 80 }, { typ: 'sjuk', sjuk: 'tandvark' }, { typ: 'nojd', n: 75 }] },
   { namn: ['Family Hospital', 'Familjesjukhuset'], golv: [12, 17], steg: 2, tier: 1, personal: 12, nya: ['barn', 'vardsal'],
-    mal: [{ typ: 'bota', n: 110 }, { typ: 'rum', rum: 'barn' }, { typ: 'mynt', n: 12000 }] },
+    mal: [{ typ: 'bota', n: 200, forr: 110 }, { typ: 'rum', rum: 'barn' }, { typ: 'mynt', n: 12000 }] },
   { namn: ['Emergency Hospital', 'Akutsjukhuset'], golv: [14, 19], steg: 3, tier: 2, personal: 14, nya: ['akut', 'ambulans'],
-    mal: [{ typ: 'bota', n: 140 }, { typ: 'akut', n: 3 }, { typ: 'nojd', n: 80 }] },
+    mal: [{ typ: 'bota', n: 400, forr: 140 }, { typ: 'akut', n: 3 }, { typ: 'nojd', n: 80 }] },
   { namn: ['Specialist Hospital', 'Specialistkliniken'], golv: [14, 21], steg: 3, tier: 2, personal: 16, nya: ['operation', 'personalrum'],
-    mal: [{ typ: 'bota', n: 180 }, { typ: 'sjuk', sjuk: 'glodlampa' }, { typ: 'personal', n: 14 }] },
+    mal: [{ typ: 'bota', n: 260, forr: 180 }, { typ: 'sjuk', sjuk: 'glodlampa' }, { typ: 'personal', n: 14 }] },
   { namn: ['County Hospital', 'Länssjukhuset'], golv: [15, 23], steg: 3, tier: 2, personal: 19, nya: ['ogon'],
-    mal: [{ typ: 'bota', n: 230 }, { typ: 'sjuk', sjuk: 'suddig' }, { typ: 'mynt', n: 180000 }] },
+    mal: [{ typ: 'bota', n: 750, forr: 230 }, { typ: 'sjuk', sjuk: 'suddig' }, { typ: 'mynt', n: 180000 }] },
   { namn: ['Seaside Infirmary', 'Lasarettet'], golv: [16, 25], steg: 4, tier: 2, personal: 22, nya: ['skanner'],
-    mal: [{ typ: 'bota', n: 280 }, { typ: 'sjuk', sjuk: 'surrhuvud' }, { typ: 'nojd', n: 85 }] },
+    mal: [{ typ: 'bota', n: 850, forr: 280 }, { typ: 'sjuk', sjuk: 'surrhuvud' }, { typ: 'nojd', n: 85 }] },
   { namn: ['Ljungby Harbour Hospital', 'Ljungby Hamns sjukhus'], golv: [17, 27], steg: 4, tier: 2, personal: 26, nya: ['bb'],
-    mal: [{ typ: 'bota', n: 350 }, { typ: 'sjuk', sjuk: 'vantar' }, { typ: 'saker', n: 75 }] },
+    mal: [{ typ: 'bota', n: 1200, forr: 350 }, { typ: 'sjuk', sjuk: 'vantar' }, { typ: 'saker', n: 75 }] },
 ];
 export const STADEN = ['Ljungby Harbour', 'Ljungby Hamn'];
 // s7: sjukhus nummer två, i fjällen. Sex nivåer med egna mål. Alla rummen finns, men de öppnas i en annan ordning.
@@ -40,13 +41,13 @@ const FJALLET = [
   { namn: ['Slope Clinic', 'Backkliniken'], golv: [11, 15], steg: 2, tier: 1, personal: 11, nya: ['rontgen', 'gips', 'labb'],
     mal: [{ typ: 'bota', n: 60 }, { typ: 'sjuk', sjuk: 'skidkna' }, { typ: 'nojd', n: 75 }] },
   { namn: ['Cable Car Clinic', 'Linbanekliniken'], golv: [13, 18], steg: 3, tier: 2, personal: 14, nya: ['tand', 'barn', 'vardsal'],
-    mal: [{ typ: 'bota', n: 110 }, { typ: 'rum', rum: 'barn' }, { typ: 'mynt', n: 20000 }] },
+    mal: [{ typ: 'bota', n: 200, forr: 110 }, { typ: 'rum', rum: 'barn' }, { typ: 'mynt', n: 20000 }] },
   { namn: ['Mountain Rescue', 'Fjällräddningen'], golv: [14, 21], steg: 3, tier: 2, personal: 18, nya: ['akut', 'ambulans', 'personalrum'],
-    mal: [{ typ: 'bota', n: 170 }, { typ: 'akut', n: 6 }, { typ: 'personal', n: 15 }] },
+    mal: [{ typ: 'bota', n: 550, forr: 170 }, { typ: 'akut', n: 6 }, { typ: 'personal', n: 15 }] },
   { namn: ['Glacier Hospital', 'Glaciärsjukhuset'], golv: [16, 24], steg: 4, tier: 2, personal: 23, nya: ['operation', 'ogon'],
-    mal: [{ typ: 'bota', n: 240 }, { typ: 'sjuk', sjuk: 'snoogon' }, { typ: 'nojd', n: 85 }] },
+    mal: [{ typ: 'bota', n: 800, forr: 240 }, { typ: 'sjuk', sjuk: 'snoogon' }, { typ: 'nojd', n: 85 }] },
   { namn: ['Summit Hospital', 'Toppsjukhuset'], golv: [17, 27], steg: 4, tier: 2, personal: 26, nya: ['skanner', 'bb'],
-    mal: [{ typ: 'bota', n: 320 }, { typ: 'sjuk', sjuk: 'vantar' }, { typ: 'saker', n: 75 }] },
+    mal: [{ typ: 'bota', n: 600, forr: 320 }, { typ: 'sjuk', sjuk: 'vantar' }, { typ: 'saker', n: 75 }] },
 ];
 export const ORTER = [{ namn: STADEN, nivaer: [...NIVAER], betalt: 1, mynt: 260 }, { namn: ['Snow Peak', 'Snötoppen'], nivaer: FJALLET, betalt: 2, mynt: 1500 }];
 // NIVAER är alltid nivåerna i sjukhuset man är i. Sjukdomarna följer med: i fjällen kommer de när rummen de behöver har öppnat.
@@ -90,11 +91,11 @@ export const RUM = {
     saker: ['opbord', 'oplampa', 'monitor', 'droppstall', 'vaxt'], station: ['opbord'] },
   personalrum: { namn: ['Staff Room', 'Personalrum'], roll: null, storlek: [[3, 3], [4, 3], [5, 4], [5, 4]], pris: 16000, byggtid: 2700, tid: 0, max: 1,
     saker: ['soffa', 'kaffe', 'kyl', 'vaxt', 'tavla'], station: [] },
-  ogon: { namn: ['Eye Clinic', 'Ögonmottagning'], roll: 'lakare', storlek: [[3, 3], [4, 3], [4, 4], [5, 4]], pris: 45000, byggtid: 7200, tid: 6, max: 2,
+  ogon: { namn: ['Eye Clinic', 'Ögonmottagning'], roll: 'lakare', storlek: [[3, 3], [4, 3], [4, 4], [5, 4]], pris: 70000, byggtid: 7200, tid: 6, max: 2,
     saker: ['synstol', 'syntavla', 'glasogonhylla', 'vaxt'], station: ['synstol'] },
-  skanner: { namn: ['Scanner Room', 'Skannerrum'], roll: 'skoterska', storlek: [[5, 4], [5, 4], [5, 5], [6, 5]], pris: 85000, byggtid: 14400, tid: 8, max: 1,
+  skanner: { namn: ['Scanner Room', 'Skannerrum'], roll: 'skoterska', storlek: [[5, 4], [5, 4], [5, 5], [6, 5]], pris: 140000, byggtid: 14400, tid: 8, max: 1,
     saker: ['skanner', 'skarm', 'vaxt'], station: ['skanner'] },
-  bb: { namn: ['Maternity Ward', 'BB'], roll: 'skoterska', storlek: [[4, 3], [5, 4], [6, 4], [6, 5]], pris: 190000, byggtid: 21600, tid: 12, max: 2,
+  bb: { namn: ['Maternity Ward', 'BB'], roll: 'skoterska', storlek: [[4, 3], [5, 4], [6, 4], [6, 5]], pris: 260000, byggtid: 21600, tid: 12, max: 2,
     saker: ['bbsang', 'vagga', 'blommor', 'vaxt'], station: ['bbsang'] },
 };
 export const RUMORDNING = ['reception', 'vantrum', 'unders', 'apotek', 'wc', 'labb', 'rontgen', 'gips', 'tand', 'cafe', 'barn', 'vardsal', 'akut', 'ambulans', 'operation', 'personalrum', 'ogon', 'skanner', 'bb'];
