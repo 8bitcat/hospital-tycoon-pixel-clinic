@@ -169,7 +169,6 @@ export default {
   "{0} coins": "{0} mønter",
   "For your hospital": "Til hospitalet",
   "More diamonds": "Flere diamanter",
-  "In the shop": "I butikken",
   "Offers": "Tilbud",
   "Diamonds": "Diamanter",
   "All room themes": "Alle rumtemaer",

@@ -169,7 +169,6 @@ export default {
   "{0} coins": "{0} monete",
   "For your hospital": "Per il tuo ospedale",
   "More diamonds": "Altri diamanti",
-  "In the shop": "Nel negozio",
   "Offers": "Offerte",
   "Diamonds": "Diamanti",
   "All room themes": "Tutti i temi delle stanze",

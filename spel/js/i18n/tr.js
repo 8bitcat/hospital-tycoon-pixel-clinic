@@ -169,7 +169,6 @@ export default {
   "{0} coins": "{0} altın",
   "For your hospital": "Hastanen için",
   "More diamonds": "Daha çok elmas",
-  "In the shop": "Mağazada",
   "Offers": "Teklifler",
   "Diamonds": "Elmaslar",
   "All room themes": "Tüm oda temaları",

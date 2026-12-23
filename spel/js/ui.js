@@ -33,7 +33,7 @@ export function radbryt(s, max, st = 16){
   return ut;
 }
 export function stycke(s, x, y, max, o = {}){ const st = o.storlek || 16, rh = o.rad || Math.round(st * 1.3); const r = radbryt(s, max, st); r.forEach((l, i) => text(l, x, y + i * rh, o)); return r.length * rh; }
-export const tal = (n) => { n = Math.floor(n); if(n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.0', '') + 'M'; if(n >= 1e4) return Math.floor(n / 1e3) + 'k'; return n.toLocaleString('sv-SE').replace(/\u00a0/g, ' '); };
+export const tal = (n) => { n = Math.floor(n); if(n >= 1e15) return n.toExponential(1).replace('.0', '').replace('+', ''); if(n >= 1e12) return (n / 1e12).toFixed(n >= 1e13 ? 0 : 1).replace('.0', '') + 'T'; if(n >= 1e9) return (n / 1e9).toFixed(n >= 1e10 ? 0 : 1).replace('.0', '') + 'B'; if(n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.0', '') + 'M'; if(n >= 1e4) return Math.floor(n / 1e3) + 'k'; return n.toLocaleString('sv-SE').replace(/\u00a0/g, ' '); };
 export const tid = (s) => { s = Math.max(0, Math.ceil(s)); const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h}:${String(m % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${m}:${String(s % 60).padStart(2, '0')}`; };
 
 // ---------- grafik ----------

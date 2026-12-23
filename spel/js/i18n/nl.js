@@ -169,7 +169,6 @@ export default {
   "{0} coins": "{0} munten",
   "For your hospital": "Voor je ziekenhuis",
   "More diamonds": "Meer diamanten",
-  "In the shop": "In de winkel",
   "Offers": "Acties",
   "Diamonds": "Diamanten",
   "All room themes": "Alle kamerthema's",

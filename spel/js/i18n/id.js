@@ -169,7 +169,6 @@ export default {
   "{0} coins": "{0} koin",
   "For your hospital": "Untuk rumah sakitmu",
   "More diamonds": "Tambah berlian",
-  "In the shop": "Di toko",
   "Offers": "Promo",
   "Diamonds": "Berlian",
   "All room themes": "Semua tema ruangan",

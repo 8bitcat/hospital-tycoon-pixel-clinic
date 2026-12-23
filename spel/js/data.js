@@ -30,7 +30,7 @@ export const NIVAER = [
   { namn: ['Seaside Infirmary', 'Lasarettet'], golv: [16, 25], steg: 4, tier: 2, personal: 22, nya: ['skanner'],
     mal: [{ typ: 'bota', n: 280 }, { typ: 'sjuk', sjuk: 'surrhuvud' }, { typ: 'nojd', n: 85 }] },
   { namn: ['Ljungby Harbour Hospital', 'Ljungby Hamns sjukhus'], golv: [17, 27], steg: 4, tier: 2, personal: 26, nya: ['bb'],
-    mal: [{ typ: 'bota', n: 350 }, { typ: 'sjuk', sjuk: 'vantar' }, { typ: 'saker', n: 120 }] },
+    mal: [{ typ: 'bota', n: 350 }, { typ: 'sjuk', sjuk: 'vantar' }, { typ: 'saker', n: 75 }] },
 ];
 export const STADEN = ['Ljungby Harbour', 'Ljungby Hamn'];
 // s7: sjukhus nummer två, i fjällen. Sex nivåer med egna mål. Alla rummen finns, men de öppnas i en annan ordning.
@@ -46,7 +46,7 @@ const FJALLET = [
   { namn: ['Glacier Hospital', 'Glaciärsjukhuset'], golv: [16, 24], steg: 4, tier: 2, personal: 23, nya: ['operation', 'ogon'],
     mal: [{ typ: 'bota', n: 240 }, { typ: 'sjuk', sjuk: 'snoogon' }, { typ: 'nojd', n: 85 }] },
   { namn: ['Summit Hospital', 'Toppsjukhuset'], golv: [17, 27], steg: 4, tier: 2, personal: 26, nya: ['skanner', 'bb'],
-    mal: [{ typ: 'bota', n: 320 }, { typ: 'sjuk', sjuk: 'vantar' }, { typ: 'saker', n: 120 }] },
+    mal: [{ typ: 'bota', n: 320 }, { typ: 'sjuk', sjuk: 'vantar' }, { typ: 'saker', n: 75 }] },
 ];
 export const ORTER = [{ namn: STADEN, nivaer: [...NIVAER], betalt: 1, mynt: 260 }, { namn: ['Snow Peak', 'Snötoppen'], nivaer: FJALLET, betalt: 2, mynt: 1500 }];
 // NIVAER är alltid nivåerna i sjukhuset man är i. Sjukdomarna följer med: i fjällen kommer de när rummen de behöver har öppnat.
@@ -72,29 +72,29 @@ export const RUM = {
     saker: ['labbank', 'mikroskop', 'centrifug', 'skap', 'vaxt'], station: ['labbank'] },
   rontgen: { namn: ['X-ray', 'Röntgen'], roll: 'skoterska', storlek: [[4, 4], [4, 4], [5, 4], [5, 5]], pris: 2500, byggtid: 60, tid: 5.5, max: 2,
     saker: ['rontgen', 'ljuslada', 'skarm', 'vaxt'], station: ['rontgen'] },
-  gips: { namn: ['Cast Room', 'Gipsrum'], roll: 'skoterska', storlek: [[3, 3], [4, 3], [5, 4], [5, 4]], pris: 1800, byggtid: 60, tid: 6, max: 3,
+  gips: { namn: ['Cast Room', 'Gipsrum'], roll: 'skoterska', storlek: [[3, 3], [4, 3], [5, 4], [5, 4]], pris: 1800, byggtid: 180, tid: 6, max: 3,
     saker: ['gipsbank', 'kryckor', 'rullstol', 'vaxt'], station: ['gipsbank'] },
-  tand: { namn: ['Dentist', 'Tandvård'], roll: 'lakare', storlek: [[3, 3], [4, 3], [4, 4], [5, 4]], pris: 5000, byggtid: 120, tid: 6, max: 3,
+  tand: { namn: ['Dentist', 'Tandvård'], roll: 'lakare', storlek: [[3, 3], [4, 3], [4, 4], [5, 4]], pris: 5000, byggtid: 300, tid: 6, max: 3,
     saker: ['tandstol', 'tandskap', 'tandborste', 'vaxt'], station: ['tandstol'] },
-  cafe: { namn: ['Café', 'Kafé'], roll: null, storlek: [[3, 3], [4, 3], [5, 4], [6, 4]], pris: 3500, byggtid: 90, tid: 4, max: 2,
+  cafe: { namn: ['Café', 'Kafé'], roll: null, storlek: [[3, 3], [4, 3], [5, 4], [6, 4]], pris: 3500, byggtid: 240, tid: 4, max: 2,
     saker: ['kaffebar', 'cafebord', 'kakor', 'vaxt'], station: ['cafebord'] },
-  barn: { namn: ['Children\'s Ward', 'Barnavdelning'], roll: 'skoterska', storlek: [[4, 3], [5, 4], [6, 4], [6, 5]], pris: 9000, byggtid: 180, tid: 7, max: 2,
+  barn: { namn: ['Children\'s Ward', 'Barnavdelning'], roll: 'skoterska', storlek: [[4, 3], [5, 4], [6, 4], [6, 5]], pris: 9000, byggtid: 600, tid: 7, max: 2,
     saker: ['barnsang', 'leksaker', 'gunghast', 'ballonger', 'vaxt'], station: ['barnsang'] },
-  vardsal: { namn: ['Ward', 'Vårdsal'], roll: 'skoterska', storlek: [[4, 3], [5, 4], [6, 4], [7, 5]], pris: 12000, byggtid: 180, tid: 10, max: 3,
+  vardsal: { namn: ['Ward', 'Vårdsal'], roll: 'skoterska', storlek: [[4, 3], [5, 4], [6, 4], [7, 5]], pris: 12000, byggtid: 900, tid: 10, max: 3,
     saker: ['sang', 'nattduksbord', 'blommor', 'vaxt'], station: ['sang'] },
-  akut: { namn: ['Emergency Room', 'Akutrum'], roll: 'lakare', storlek: [[4, 3], [4, 4], [5, 4], [6, 4]], pris: 20000, byggtid: 240, tid: 6, max: 2,
+  akut: { namn: ['Emergency Room', 'Akutrum'], roll: 'lakare', storlek: [[4, 3], [4, 4], [5, 4], [6, 4]], pris: 14000, byggtid: 1800, tid: 6, max: 2,
     saker: ['bar', 'monitor', 'droppstall', 'vaxt'], station: ['bar'] },
-  ambulans: { namn: ['Ambulance Bay', 'Ambulanshall'], roll: null, storlek: [[4, 4], [4, 4], [4, 4], [4, 4]], pris: 15000, byggtid: 240, tid: 0, max: 1,
+  ambulans: { namn: ['Ambulance Bay', 'Ambulanshall'], roll: null, storlek: [[4, 4], [4, 4], [4, 4], [4, 4]], pris: 9000, byggtid: 1200, tid: 0, max: 1,
     saker: [], station: [], kant: true },
-  operation: { namn: ['Operating Room', 'Operationssal'], roll: 'lakare', storlek: [[4, 4], [5, 4], [5, 5], [6, 5]], pris: 40000, byggtid: 300, tid: 9, max: 2,
+  operation: { namn: ['Operating Room', 'Operationssal'], roll: 'lakare', storlek: [[4, 4], [5, 4], [5, 5], [6, 5]], pris: 24000, byggtid: 5400, tid: 9, max: 2,
     saker: ['opbord', 'oplampa', 'monitor', 'droppstall', 'vaxt'], station: ['opbord'] },
-  personalrum: { namn: ['Staff Room', 'Personalrum'], roll: null, storlek: [[3, 3], [4, 3], [5, 4], [5, 4]], pris: 25000, byggtid: 200, tid: 0, max: 1,
+  personalrum: { namn: ['Staff Room', 'Personalrum'], roll: null, storlek: [[3, 3], [4, 3], [5, 4], [5, 4]], pris: 16000, byggtid: 2700, tid: 0, max: 1,
     saker: ['soffa', 'kaffe', 'kyl', 'vaxt', 'tavla'], station: [] },
-  ogon: { namn: ['Eye Clinic', 'Ögonmottagning'], roll: 'lakare', storlek: [[3, 3], [4, 3], [4, 4], [5, 4]], pris: 70000, byggtid: 360, tid: 6, max: 2,
+  ogon: { namn: ['Eye Clinic', 'Ögonmottagning'], roll: 'lakare', storlek: [[3, 3], [4, 3], [4, 4], [5, 4]], pris: 45000, byggtid: 7200, tid: 6, max: 2,
     saker: ['synstol', 'syntavla', 'glasogonhylla', 'vaxt'], station: ['synstol'] },
-  skanner: { namn: ['Scanner Room', 'Skannerrum'], roll: 'skoterska', storlek: [[5, 4], [5, 4], [5, 5], [6, 5]], pris: 140000, byggtid: 480, tid: 8, max: 1,
+  skanner: { namn: ['Scanner Room', 'Skannerrum'], roll: 'skoterska', storlek: [[5, 4], [5, 4], [5, 5], [6, 5]], pris: 85000, byggtid: 14400, tid: 8, max: 1,
     saker: ['skanner', 'skarm', 'vaxt'], station: ['skanner'] },
-  bb: { namn: ['Maternity Ward', 'BB'], roll: 'skoterska', storlek: [[4, 3], [5, 4], [6, 4], [6, 5]], pris: 260000, byggtid: 600, tid: 12, max: 2,
+  bb: { namn: ['Maternity Ward', 'BB'], roll: 'skoterska', storlek: [[4, 3], [5, 4], [6, 4], [6, 5]], pris: 160000, byggtid: 21600, tid: 12, max: 2,
     saker: ['bbsang', 'vagga', 'blommor', 'vaxt'], station: ['bbsang'] },
 };
 export const RUMORDNING = ['reception', 'vantrum', 'unders', 'apotek', 'wc', 'labb', 'rontgen', 'gips', 'tand', 'cafe', 'barn', 'vardsal', 'akut', 'ambulans', 'operation', 'personalrum', 'ogon', 'skanner', 'bb'];
@@ -288,10 +288,14 @@ export const KOP = {
   diamanthog: { usd: '$9.99', kr: 99, namn: ['Diamond Pile', 'Diamanthög'], text: ['6,000 diamonds to finish rooms, turbo and themes. Can be bought again.', '6 000 diamanter till rum, turbo och teman. Går att köpa flera gånger.'], marke: ['Best value', 'Bäst värde'] },
   kaffekassa: { usd: '$0.99', kr: 10, namn: ['Coffee Fund', 'Kaffekassan'], text: ['2,000 coins and 40 diamonds. Can be bought again.', '2 000 mynt och 40 diamanter. Går att köpa flera gånger.'] },
 };
-export const KOPORDNING = ['helasjukhuset', 'guldstetoskop', 'helikopter', 'startpaket', 'diamanthog', 'kaffekassa'];
+export const KOPORDNING = ['startpaket', 'guldstetoskop', 'helikopter', 'helasjukhuset', 'diamanthog', 'kaffekassa'];
 
 // ---------- diamanter i spelet ----------
 export const TURBO = { dia: 20, min: 15 };             // dubbel fart i 15 minuter
 export const MYNTPAKET = [{ dia: 20, mynt: 1000 }, { dia: 90, mynt: 6000 }, { dia: 300, mynt: 25000 }];
 export const KASSA_TIM = 8, KASSA_TIM_HELI = 24;
-export const klarDia = (sek) => Math.max(1, Math.ceil(sek / 30));   // bygg klart direkt: 1 diamant per 30 s
+// Kassan medan spelaren är borta, räknat i minuters spel: halva farten de första 10 minuterna, sedan långsamt tills den är full.
+// Tre besök om dagen ger då ungefär dubbelt mot själva spelandet (balansrundan, mal.json: högst 2 gånger).
+export const KASSA = { kort: 10, fart: 0.5, lang: 0.018, langHeli: 0.036 };
+export const kassaMin = (min, heli) => KASSA.fart * Math.min(min, KASSA.kort) + Math.max(0, Math.min(min, (heli ? KASSA_TIM_HELI : KASSA_TIM) * 60) - KASSA.kort) * (heli ? KASSA.langHeli : KASSA.lang);
+export const klarDia = (sek) => Math.max(1, Math.round(6 * (sek / 600) ** 0.65));   // bygg klart direkt, med mängdrabatt: 10 min = 6, 45 min = 16, 2 h = 30, 6 h = 62

@@ -310,7 +310,8 @@ export function steg(S, T, dt, h){
     // dagens sällsynta patient (samlarboken), efter en minuts spel
     if(S.sallsynt.datum !== dagStr(nu) && T.tid > 60 && rec){
       const kand = Object.keys(SJUK).filter((k) => SJUK[k].sallsynt && SJUK[k].niva <= S.niva && SJUK[k].vag.every((t) => harRum(S, t)));
-      if(kand.length){ const dagnr = Math.floor(nu / 864e5); const k = kand[dagnr % kand.length]; S.sallsynt = { datum: dagStr(nu), sjuk: k, kommit: false };
+      if(kand.length){ const dagnr = Math.floor(nu / 864e5), nya = kand.filter((q) => !S.bok[q]), l = nya.length ? nya : kand, k = l[dagnr % l.length];   // helst en som inte finns i journalen än
+        S.sallsynt = { datum: dagStr(nu), sjuk: k, kommit: false };
         nyPatient(S, T, k); h.fx?.('sallsynt'); }
     }
     // ambulansen (från nivå 6, med ambulanshall och akutrum)
@@ -417,6 +418,10 @@ function patient(S, T, p, dt, sdt, nu, h){
       return; }
   }
 }
+// Det mesta ett sjukhus på nivån kan tjäna per minut: patienterna som hinner komma × det dyraste besöket, dubbelt för turbo och smittdag.
+export function rimligTakt(takt, park, ort, kop){ const niv = ORTER[ort].nivaer, oppna = new Set(niv.slice(0, park.niva + 1).flatMap((n) => n.nya));
+  const dyrast = Math.max(...Object.values(SJUK).filter((d) => !d.sallsynt && (!d.ort || d.ort === ort) && d.vag.every((t) => oppna.has(t))).map((d) => d.betalt));
+  const tak = Math.round(60 / Math.max(2.4, 8.5 - park.niva * 0.55) * dyrast * ORTER[ort].betalt * (kop.guldstetoskop || kop.helasjukhuset ? 4 : 2)); return Number.isFinite(takt) ? Math.max(0, Math.min(takt, tak)) : tak; }
 function frisk(S, T, p, h, nu){
   const d = SJUK[p.sjuk];
   let mynt = d.betalt * (0.6 + Math.max(0, p.nojd) / 100 * 0.7);

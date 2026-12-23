@@ -169,7 +169,6 @@ export default {
   "{0} coins": "{0} kolikkoa",
   "For your hospital": "Sairaalallesi",
   "More diamonds": "Lisää timantteja",
-  "In the shop": "Kaupassa",
   "Offers": "Tarjoukset",
   "Diamonds": "Timantit",
   "All room themes": "Kaikki huoneteemat",

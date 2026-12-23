@@ -3,9 +3,9 @@
 //   ?lang=de  ?notch=1 (simulerar iPhone-notch)  ?testkop=1  ?testnotis=1  ?ny=1 (börja om)
 import { L, LANG } from './i18n.js';
 import * as G from './grafik.js';
-import { NIVAER, ORTER, valjOrt, RUM, SAKER, SJUK, KOP, RUTA, GAVOR, TEMAN, KASSA_TIM, KASSA_TIM_HELI, klarDia, rumNiva, RUMORDNING, NAMN, SMITT, BOKRADER, bokRad, PRYDNADER } from './data.js';
+import { NIVAER, ORTER, valjOrt, RUM, SAKER, SJUK, KOP, RUTA, GAVOR, TEMAN, KASSA_TIM, KASSA_TIM_HELI, kassaMin, klarDia, rumNiva, RUMORDNING, NAMN, SMITT, BOKRADER, bokRad, PRYDNADER } from './data.js';
 import { V, EX, UTE, nyttSpel, bygg, friaPersonalen, rekt, rumKlart, steg, nyT, nyPatient, hjartan, kanRum, kanSak, platsForRum, platsForSak, nyttRum,
-  placeraPersonal, arJul, lakarna, anstall, cellPx, dagStr, personalI, stationer } from './varld.js';
+  placeraPersonal, rimligTakt, arJul, lakarna, anstall, cellPx, dagStr, personalI, stationer } from './varld.js';
 import { C, FARG, kn, traff, text, bredd, radbryt, stycke, ikon, bild, panel, rundKnapp, knapp, matare, toast, ritaToast, tal, tid } from './ui.js';
 import * as M from './menyer.js';
 import { ljudStart, ljud, musik } from './ljud.js';
@@ -22,6 +22,13 @@ let S, befintlig = false;
 try { const r = Q.has('ny') ? null : localStorage.getItem(KEY); if(r){ S = Object.assign(nyttSpel(), JSON.parse(r)); befintlig = true; } } catch { /* ok */ }
 if(!S) S = nyttSpel();
 valjOrt(S.ort | 0);
+// Sparfiler före 1.1.1: kassan räknades in i farten, så S.takt kunde bli hur stor som helst. Mynten behålls, farten rättas.
+let gammalKassa = false;
+if(befintlig && !S.bal){ gammalKassa = true; if(S.kop.helikopter || S.kop.helasjukhuset) S.heliForr = true; }
+S.bal = 1;
+for(const o of [S, S.tot, S.nivaStat, S.park, S.park?.nivaStat]) if(o && !Number.isFinite(o.mynt)) o.mynt = 1e300;   // för stort för sparfilen blev null
+S.takt = rimligTakt(S.takt, S, S.ort | 0, S.kop); if(S.park) S.park.takt = rimligTakt(S.park.takt, S.park, S.ort ? 0 : 1, S.kop);
+for(const u of S.dag?.uppdrag || []) if(u.typ === 'tjana' && !(u.n <= S.takt * 20 + 150)) u.n = Math.max(150, Math.round(S.takt * 10 / 50) * 50);   // dagens uppdrag räknades på den felaktiga farten
 const T = nyT();
 C.S = S; C.T = T;
 export function spara(){ S.sistSedd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* fullt */ } }
@@ -106,14 +113,14 @@ export const sjukhusNamn = () => L(NIVAER[S.niva].namn);
 // Fälten i PARK hör till ett sjukhus. Resten av S (diamanter, köp, journal, läkare, teman) delas. S.park = det andra sjukhuset.
 const PARK = ['niva', 'rum', 'saker', 'personal', 'nivaStat', 'hjartan', 'takt', 'mynt'];
 export const rang = () => (S.ort || S.park) ? 10 + (S.ort ? S.niva : S.park.niva) + 1 : S.niva + 1;   // nivån kompisarna ser: den sjunker aldrig
-export const parkKassa = () => { const p = S.park; return p ? Math.round((p.takt || 0) * Math.min(kassaTim() * 60, Math.max(0, Date.now() - p.t) / 60e3) * 0.5) : 0; };
+export const parkKassa = () => { const p = S.park; return p ? Math.round((p.takt || 0) * kassan(Math.max(0, Date.now() - p.t) / 60e3)) : 0; };
 function fjallTick(){ if(S.fjall || S.ort || S.niva < 9 || !S.guide.klar || C.modal || C.plac || T.vaxt || T.smitt || malKlara() < 3) return; S.fjall = true; ljud('niva'); fest(C.W / 2, C.H * 0.4); P.h('fjall_oppnat', {}); M.oppna('ort', {}); spara(); }
 export function bytOrt(){
   if(!S.fjall || T.vaxt) return; const forsta = !S.park, nu = { t: Date.now() }, summa = parkKassa(); for(const k of PARK) nu[k] = S[k];
   const o = S.ort ? 0 : 1; valjOrt(o); const ny = S.park || nyttSpel(o); for(const k of PARK) S[k] = ny[k]; S.park = nu; S.ort = o; S.stet = -1;
   Object.assign(T, { pat: [], fx: [], flackar: [], amb: null, smitt: null, prov: null, ko: {}, myntMinut: 0, spawn: 2, ambTid: 60 }); T.upp.clear(); T.pers.clear();
   C.modal = null; C.plac = null; dekorFor = ''; bygg(S); friaPersonalen(S); placeraPersonal(S); centrera(); if(summa > 0) S.mynt += summa;
-  ljud('niva'); musik(musikNamn()); P.h('sjukhus_byte', { ort: o, forsta: forsta ? 1 : 0 }); M.oppna('ortKlar', { forsta, summa }); if(forsta) fest(C.W / 2, C.H * 0.4); spara(); P.tillServern();
+  ljud('niva'); musik(musikNamn()); window.balans8?.niva(rang()); P.h('sjukhus_byte', { ort: o, forsta: forsta ? 1 : 0 }); M.oppna('ortKlar', { forsta, summa }); if(forsta) fest(C.W / 2, C.H * 0.4); spara(); P.tillServern();
 }
 
 // Nästa nivå: golvet växer uppåt och åt höger, allt flyttas ner lika många rader så att entrén står kvar
@@ -136,17 +143,18 @@ export function nastaNiva(tvinga){
   bygg(S); placeraPersonal(S); centrera();
   P.h('niva_upp', { niva: S.niva + 1, minuter: Math.round((st0.tid || 0) / 60), arga: st0.arg || 0 });   // p3: speltid och arga på nivån som klarades
   if(tvinga === true){ ljud('niva'); M.oppna('nyNiva'); fest(C.W / 2, C.H / 2); } else { C.modal = null; C.plac = null; T.vaxt = { t: 0, db: fb1 - fb0, dh: dy, k: 0 }; T.spawn = 4; }
-  P.gladtOgonblick('niva', S.speldagar.length);
+  window.balans8?.niva(rang()); P.gladtOgonblick('niva', S.speldagar.length);
   musik(musikNamn()); spara(); P.tillServern();
 }
 const musikNamn = () => 'spel' + (1 + Math.floor(S.niva / (S.ort ? 2 : 4)));
 
-export function mynt(n, kalla){ S.mynt += n; if(n > 0 && kalla !== 'kop'){ S.tot.mynt += n; S.nivaStat.mynt += n; S.dag.st.mynt += n; S.dag.inkomst += n; T.myntMinut = (T.myntMinut || 0) + n; } }
+export function mynt(n, kalla){ S.mynt = Math.min(1e300, S.mynt + n); if(n > 0 && kalla !== 'kop'){ S.tot.mynt += n; S.nivaStat.mynt += n; S.dag.st.mynt += n; S.dag.inkomst += n; if(kalla !== 'borta') T.myntMinut = (T.myntMinut || 0) + n; } }   // 'borta' = kassan: räknas i målen men aldrig i farten (S.takt), annars växer nästa kassa av den förra
 export function betala(n){ if(S.mynt < n){ ljud('nej'); const saknas = Math.ceil(n - S.mynt);
     if(S.guide.klar && !T.bristVisad){ T.bristVisad = true; P.h('pengar_racker_inte', { saknas }); M.oppna('brist', { saknas }); }
     else toast(L(['Not enough coins', 'Inte tillräckligt med mynt']), 'mynt');
     return false; } S.mynt -= n; ljud('mynt'); return true; }
-export function betalaDia(n){ if(S.dia < n){ ljud('nej'); M.oppna('butik', { flik: 'dia' }); return false; } S.dia -= n; ljud('mynt'); return true; }
+export function betalaDia(n){ if(S.dia < n){ window.balans8?.valutaSlut(); ljud('nej'); M.oppna('butik', { flik: 'dia' }); return false; } S.dia -= n; ljud('mynt'); return true; }
+export const salj = () => { if(T.salj) return false; return T.salj = true; };   // högst ett erbjudande som visar sig självt per besök
 const fx = (o) => T.fx.push({ t: 0, ...o });
 export function fest(x, y){ for(let i = 0; i < 40; i++) T.fx.push({ typ: 'konf', skarm: true, x, y, vx: (Math.random() - 0.5) * 360, vy: -Math.random() * 380 - 80, i, t: 0, liv: 2.2 }); }
 
@@ -605,19 +613,21 @@ cv.addEventListener('wheel', (e) => { if(C.modal) M.skroll?.(-e.deltaY, true); e
 
 // ---------- välkommen tillbaka, erbjudanden ----------
 export const kassaTim = () => (S.kop.helikopter || S.kop.helasjukhuset ? KASSA_TIM_HELI : KASSA_TIM);
+// Den som köpte Ambulanshelikoptern före 1.1.1 behåller den gamla, större kassan. Alla får den gamla kassan en sista gång.
+const kassan = (min) => S.heliForr ? Math.min(min, KASSA_TIM_HELI * 60) * 0.5 : kassaMin(min, S.kop.helikopter || S.kop.helasjukhuset);
 function valkommenTillbaka(){
   const borta = Date.now() - (S.sistSedd || Date.now());
   if(borta < 3 * 60e3 || !S.guide.klar) return;
-  const min = Math.min(kassaTim() * 60, borta / 60e3), summa = Math.round((S.takt || 0) * min * 0.5);
+  const summa = Math.round((S.takt || 0) * (gammalKassa ? Math.min(kassaTim() * 60, borta / 60e3) * 0.5 : kassan(borta / 60e3))); gammalKassa = false;
   if(summa < 5) return;
   M.oppna('valkommen', { rond: T.rond, summa, full: borta > kassaTim() * 3600e3, tim: Math.round(borta / 3600e3) });
 }
 // p1 + s3: ett nytt besök räknas vid start och när appen har varit i bakgrunden i 30 minuter. Då sparas förra passet till ronden.
 const NYTT_BESOK = 30 * 60e3;
-function nyttBesok(){ S.sessioner++; const q = S.pass; T.rond = q && q.bota + q.arg >= 3 && S.guide.klar ? q : null; S.pass = { bota: 0, arg: 0, ko: {} }; }
+function nyttBesok(){ S.sessioner++; T.salj = false; const q = S.pass; T.rond = q && q.bota + q.arg >= 3 && S.guide.klar ? q : null; S.pass = { bota: 0, arg: 0, ko: {} }; }
 export function visaRond(){ const q = T.rond; T.rond = null; if(q) M.oppna('rond', { q }); }
 function kollaErbjudande(){
-  if(S.kop.startpaket || S.kop.helasjukhuset || S.startpaket.visad || S.niva < 2 || S.sessioner < 3 || !S.guide.klar || C.modal) return;
+  if(S.kop.startpaket || S.kop.helasjukhuset || S.startpaket.visad || S.niva < 2 || S.sessioner < 3 || !S.guide.klar || C.modal || !salj()) return;
   S.startpaket.visad = Date.now(); P.h('erbjudande_visat', { kop: 'startpaket' }); M.oppna('erbjudande'); spara();
 }
 
@@ -647,6 +657,10 @@ function ritaFlyg(dt){
   T.flyg = T.flyg.filter((f) => !f.klar);
 }
 
+// ---------- balansagentens händelse: allt som är upplåst är köpt ----------
+const alltKopt = () => { const n = NIVAER[S.niva]; return RUMORDNING.every((t) => rumNiva(t) > S.niva || S.rum.some((r) => r.typ === t)) && S.personal.every((p) => p.skill >= 5)
+  && S.saker.every((q) => SAKER[q.sak].pryd || q.tier >= n.tier) && S.rum.every((r) => r.typ === 'ambulans' || r.steg >= Math.min(3, n.steg)); };
+
 // ---------- huvudloopen ----------
 let sist = performance.now(), sparTid = 0, minutTid = 0;
 function loop(nu){
@@ -657,7 +671,7 @@ function loop(nu){
   if(T.prov){ T.prov.t -= dt; if(T.prov.t <= 0) provSlut(false); }
   if(T.ko) for(const k in T.ko){ const o = passet().ko; if(T.ko[k] > (o[k] || 0)) o[k] = T.ko[k]; }
   for(const r of S.rum) if(r.bygger && r.bygger <= Date.now()){ if(Date.now() - r.bygger < 5000) (T.klara || (T.klara = [])).push({ id: r.id, t: 0 }); r.bygger = 0; spara(); }
-  minutTid += dt; if(minutTid >= 60){ minutTid = 0; const m = T.myntMinut || 0; T.myntMinut = 0; S.takt = Math.round((S.takt ? S.takt * 0.7 + m * 0.3 : m) * 10) / 10; }
+  minutTid += dt; if(!document.hidden) window.balans8?.tick(dt); if(minutTid >= 60){ minutTid = 0; if(S.guide.klar && alltKopt()) window.balans8?.ingetAttKopa(); const m = T.myntMinut || 0; T.myntMinut = 0; S.takt = rimligTakt(Math.round((S.takt ? S.takt * 0.7 + m * 0.3 : m) * 10) / 10, S, S.ort | 0, S.kop); }
   sparTid += dt; if(sparTid > 5){ sparTid = 0; spara(); }
   g.setTransform(C.dpr, 0, 0, C.dpr, 0, 0); g.imageSmoothingEnabled = false;
   C.KN.length = 0;
@@ -677,7 +691,7 @@ function loop(nu){
 storlekar(); centrera();
 lakarna(S); nyttBesok(); dagen(); kollaBok();
 P.startaStats(befintlig);
-M.init({ bytOrt, parkKassa, toppen, operaKlar, prydKvar, smittStart, visaRond, provaTema, gratisTurbo, glimtSak, hoppa, farPlats, ordnaGolvet, flyg, spara, borjaBygga, borjaSak, flyttaRum, betala, betalaDia, mynt, malVarde, malText, malKlara, nivaKlar, nastaNiva, personalTak, sjukhusNamn, uppdragVarde, guideStart, kassaTim, startpaketAktivt, fest, centrera, krokar });
+M.init({ salj, bytOrt, parkKassa, toppen, operaKlar, prydKvar, smittStart, visaRond, provaTema, gratisTurbo, glimtSak, hoppa, farPlats, ordnaGolvet, flyg, spara, borjaBygga, borjaSak, flyttaRum, betala, betalaDia, mynt, malVarde, malText, malKlara, nivaKlar, nastaNiva, personalTak, sjukhusNamn, uppdragVarde, guideStart, kassaTim, startpaketAktivt, fest, centrera, krokar });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => ({ kassaFull: S.takt > 0 ? Date.now() + kassaTim() * 3600e3 : null, sjukhus: sjukhusNamn() }), serverInfo: () => ({ stjarnor: rang(), svit: S.gava.svit | 0, idag: S.dag?.st.bota | 0 }), oppnad: () => {} });
 P.startaUppdatering();
