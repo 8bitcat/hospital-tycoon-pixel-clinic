@@ -6,6 +6,10 @@
   Bygge 6 är IN_BETA_TESTING och Carl INSTALLED.
 - **Apprapporten:** alla 39 förslagen är byggda och avbockade.
 
+## Nästa steg (skrivet före tornets omstart 23 dec)
+1. Inget bygge, ingen uppladdning och inget prov körs. Allt är committat och pushat.
+2. Kolla granskningen: `node asc/asc-app.mjs inskick` (610c4acd). Följ sedan «När jag väcks».
+
 ## När jag väcks
 - **1.1 godkänd:** nästa självuppdatering är 1.1.1 (`node tools/slapp.mjs 1.1.1 "<titel>"`).
 - **1.1 avvisad:** läs svaret, rätta, skriv i BESLUT.md och skicka in igen.
