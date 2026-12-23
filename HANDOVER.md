@@ -6,6 +6,8 @@
   Bygge 6 är IN_BETA_TESTING och Carl INSTALLED.
 - **Apprapporten:** alla 39 förslagen är byggda och avbockade.
 
+- **Balansen ligger klar på grenen `balans`** och ska ut som självuppdatering 1.1.1 när 1.1 är godkänd. Prov: `node tools/balans-test.cjs <mapp med sparfiler från 1.0.1> [del 1–7]`.
+
 ## Nästa steg (skrivet före tornets omstart 23 dec)
 1. Inget bygge, ingen uppladdning och inget prov körs. Allt är committat och pushat.
 2. Kolla granskningen: `node asc/asc-app.mjs inskick` (610c4acd). Följ sedan «När jag väcks».

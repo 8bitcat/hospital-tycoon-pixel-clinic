@@ -123,3 +123,12 @@ Alla 39 valda, en rad per del. Går ut i TestFlight 1.0 (4) medan 1.0 granskas.
 - **Inskicket av 1.1 gjordes om en gång:** första inskicket (1a3b7414) saknade topplistan, så det drogs tillbaka efter några
   minuter och ersattes av 610c4acd med både appen och topplistan. Verktygen är rättade, ordningen står i asc-gamecenter.mjs.
 - Namnet behålls (spelet finns inte i NAMNVAL.md). Inga priser är ändrade.
+
+## 2026-12-23 – balansrundan (grenen balans, blir 1.1.1)
+- **Räknefelet:** bortakassan räknades in i farten (S.takt), så varje kassa blev större än den förra och mynten exploderade. Kassan räknas nu i mynt och mål, men inte i farten. Farten har ett tak efter nivån (rimligTakt).
+- **Kassan borta:** halva farten i 10 minuter, sedan långsamt i 8 timmar (24 med helikoptern). Den som köpte helikoptern eller Hela sjukhuset före 1.1.1 behåller sin gamla kassa (S.heliForr).
+- **Gamla sparfiler:** inget tas bort. Nivån man redan är inne på behåller sitt gamla patientmål (S.gamlaMal), nästa nivå får det nya. Fjällsjukhuset har egna mynt, så även den med orimligt många mynt har mål kvar.
+- **Patientmålen är större från nivå 5.** Pengar går att köpa, men patienter måste botas. Då kommer köparen fram högst dubbelt så fort.
+- **Sällsynta patienter:** de sju sista som saknas i journalen sparas till dagar utan annat nytt. En som inte hann bli botad kommer tillbaka samma dag.
+- **Rättad krasch:** att riva ett rum medan en botad patient gick ut stoppade spelet.
+- Priser i App Store är orörda. Mätning: C:/GamesProjects/balansagenten (spel och adapter hospitaltycoonpixelclinic).
